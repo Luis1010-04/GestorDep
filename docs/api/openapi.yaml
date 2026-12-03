@@ -462,7 +462,8 @@ paths:
       summary: Elimina logicamente un periodo escolar
       description: >-
         Solo docentes (HU-28, DD-49). Fija eliminado_en y eliminado_por; la fila se conserva y las materias que
-        lo usan siguen mostrandolo. El nombre puede darse de alta de nuevo.
+        lo usan siguen mostrandolo. El nombre puede darse de alta de nuevo. El periodo vigente no se puede eliminar
+        (409 periodo_vigente; excepcion a HU-28 c4, DA-164).
       tags: [Periodos escolares]
       parameters:
         - name: id
@@ -486,6 +487,14 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: El periodo no existe o ya estaba eliminado (codigo recurso_no_encontrado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: >-
+            Es el periodo vigente (DD-45: el no eliminado cuyo rango contiene el dia de negocio; con varios, el de
+            fecha_inicio mas reciente) y no se puede eliminar (codigo periodo_vigente).
           content:
             application/json:
               schema:
@@ -3010,7 +3019,8 @@ paths:
       summary: Elimina logicamente una temporada
       description: >-
         Solo entrenadores (HU-28). Fija eliminado_en y eliminado_por y escribe el historial; la fila se conserva y lo que
-        ya la usa sigue mostrandola. El nombre puede darse de alta de nuevo. Un UUID que no es v7 responde 404.
+        ya la usa sigue mostrandola. El nombre puede darse de alta de nuevo. Un UUID que no es v7 responde 404. La
+        temporada vigente no se puede eliminar (409 temporada_vigente; excepcion a HU-28 c4, DA-164).
       tags: [Temporadas]
       parameters:
         - name: temporada
@@ -3034,6 +3044,14 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: La temporada no existe o ya estaba eliminada (codigo recurso_no_encontrado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: >-
+            Es la temporada vigente (la no eliminada que contiene el dia de negocio) y no se puede eliminar (codigo
+            temporada_vigente).
           content:
             application/json:
               schema:

@@ -2,11 +2,15 @@
 
 use Osteel\OpenApi\Testing\ValidatorBuilder;
 use Src\Compartido\Dominio\Identificador;
+use Src\Compartido\Dominio\Reloj;
+use Src\Compartido\Infraestructura\RelojFijo;
 use Tests\TestCase;
 
 /** Las respuestas reales de las rutas de Competencia cumplen docs/api/openapi.yaml (como en H1 y H2). */
 beforeEach(function () {
     sesionesPrepararBase();
+    // Reloj fijo: con la fecha real, la temporada T2 (2027) llegaría a ser la vigente y su borrado daría 409 (AS-02, DA-164).
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-07-15 15:00:00', new DateTimeZone('UTC'))));
     sesionesCrearUsuario('e1@x.com', ['entrenador']);
     sesionesCrearUsuario('d@x.com', ['docente']);
 });
@@ -58,4 +62,16 @@ test('DD-07: el 409 temporada_solapada cumple el contrato', function () {
         ->assertStatus(409);
 
     expect($validador->validate($respuesta->baseResponse, '/temporadas', 'post'))->toBeTrue();
+});
+
+test('AS-02: el 409 temporada_vigente cumple el contrato', function () {
+    /** @var TestCase $this */
+    $validador = ValidatorBuilder::fromYamlFile(base_path('../docs/api/openapi.yaml'))->getValidator();
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-09-01 15:00:00', new DateTimeZone('UTC'))));
+    $vigente = mundoInsertar('temporadas', ['nombre' => 'T1', 'fecha_inicio' => '2026-08-01', 'fecha_fin' => '2026-12-15']);
+
+    $respuesta = sesionesPeticion($this, 'DELETE', "/api/v1/temporadas/$vigente", idDeSesion: sesionesIniciar($this, 'e1@x.com'))
+        ->assertStatus(409);
+
+    expect($validador->validate($respuesta->baseResponse, '/temporadas/{temporada}', 'delete'))->toBeTrue();
 });

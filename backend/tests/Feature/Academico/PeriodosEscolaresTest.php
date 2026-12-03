@@ -148,7 +148,10 @@ test('DD-45: los extremos del rango cuentan como vigentes y sin periodo que cont
 test('DD-45: un periodo eliminado no puede ser el vigente', function () {
     /** @var TestCase $this */
     $ids = periodosDePartida();
+    // El vigente no se puede borrar (AS-02, DA-164): P1 se borra antes de empezar, cuando ningún periodo es vigente.
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-01-05 12:00:00', new DateTimeZone('UTC'))));
     sesionesPeticion($this, 'DELETE', '/api/v1/periodos-escolares/'.$ids['p1'], idDeSesion: sesionesIniciar($this, 'd1@x.com'))->assertNoContent();
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-03-10 12:00:00', new DateTimeZone('UTC'))));
 
     expect(app(PeriodoVigente::class)->identificador())->toBeNull();
 });
@@ -237,4 +240,31 @@ test('HU-28: si otra petición ganó la carrera por el mismo nombre, el índice 
     expect(fn () => $repositorio->guardarNuevo(new PeriodoEscolar(Identificador::generar(), '2026-a', $inicio, $fin, app(Reloj::class)->ahora())))
         ->toThrow(PeriodoDuplicado::class);
     expect(DB::table('periodos_escolares')->count())->toBe(1);
+});
+
+test('AS-02: eliminar el periodo escolar vigente responde 409 periodo_vigente y no lo borra', function () {
+    /** @var TestCase $this */
+    $ids = periodosDePartida();
+
+    sesionesPeticion($this, 'DELETE', '/api/v1/periodos-escolares/'.$ids['p1'], idDeSesion: sesionesIniciar($this, 'd1@x.com'))
+        ->assertStatus(409)
+        ->assertJsonPath('codigo', 'periodo_vigente')
+        ->assertJsonPath('mensaje', 'No se puede eliminar el periodo escolar vigente.');
+
+    expect(DB::table('periodos_escolares')->where('id', $ids['p1'])->value('eliminado_en'))->toBeNull()
+        ->and(app(PeriodoVigente::class)->identificador()?->valor())->toBe($ids['p1']);
+});
+
+test('AS-02: un periodo escolar no vigente sí se borra, también uno que contiene hoy sin ser el vigente de DD-45', function () {
+    /** @var TestCase $this */
+    $ids = periodosDePartida();
+    $anual = mundoInsertar('periodos_escolares', ['nombre' => 'Anual', 'fecha_inicio' => '2026-01-05', 'fecha_fin' => '2026-12-18']);
+    $sesion = sesionesIniciar($this, 'd1@x.com');
+
+    foreach ([$ids['p0'], $ids['p2'], $anual] as $id) {
+        sesionesPeticion($this, 'DELETE', "/api/v1/periodos-escolares/$id", idDeSesion: $sesion)->assertNoContent();
+    }
+
+    expect(DB::table('periodos_escolares')->whereNotNull('eliminado_en')->count())->toBe(3)
+        ->and(app(PeriodoVigente::class)->identificador()?->valor())->toBe($ids['p1']);
 });

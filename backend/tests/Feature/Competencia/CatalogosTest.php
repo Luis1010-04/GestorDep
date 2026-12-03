@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Src\Compartido\Aplicacion\TemporadaDeFecha;
+use Src\Compartido\Dominio\HoyDeNegocio;
 use Src\Compartido\Dominio\Identificador;
 use Src\Compartido\Dominio\Reloj;
 use Src\Compartido\Infraestructura\RelojFijo;
@@ -103,6 +105,8 @@ test('DD-07: una temporada que empieza el día en que termina otra se cruza; la 
 test('DD-07: una temporada eliminada no cuenta para el cruce', function () {
     /** @var TestCase $this */
     $c = catalogosDePartida();
+    // La vigente no se puede borrar (AS-02, DA-164): T1 se borra antes de empezar.
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-07-15 15:00:00', new DateTimeZone('UTC'))));
 
     catalogoPeticion($this, 'DELETE', '/temporadas/'.$c['t1'])->assertNoContent();
 
@@ -324,3 +328,29 @@ test('HU-28: borrar un id inexistente o un UUID que no es v7 da el mismo 404', f
         ->and($v7->json('codigo'))->toBe('recurso_no_encontrado');
     catalogoPeticion($this, 'DELETE', "$ruta/no-es-uuid")->assertNotFound();
 })->with(['/lugares', '/rivales', '/temporadas', '/torneos']);
+
+test('AS-02: eliminar la temporada vigente responde 409 temporada_vigente y no la borra', function () {
+    /** @var TestCase $this */
+    $c = catalogosDePartida();
+
+    catalogoPeticion($this, 'DELETE', '/temporadas/'.$c['t1'])
+        ->assertStatus(409)
+        ->assertJsonPath('codigo', 'temporada_vigente')
+        ->assertJsonPath('mensaje', 'No se puede eliminar la temporada vigente.');
+
+    expect(DB::table('temporadas')->where('id', $c['t1'])->value('eliminado_en'))->toBeNull()
+        ->and(app(TemporadaDeFecha::class)->de(app(HoyDeNegocio::class)->hoy())?->valor())->toBe($c['t1']);
+});
+
+test('AS-02: una temporada no vigente sí se borra', function () {
+    /** @var TestCase $this */
+    $c = catalogosDePartida();
+    $pasada = mundoInsertar('temporadas', ['nombre' => 'T0', 'fecha_inicio' => '2026-01-01', 'fecha_fin' => '2026-07-31']);
+    $futura = mundoInsertar('temporadas', ['nombre' => 'T2', 'fecha_inicio' => '2026-12-16', 'fecha_fin' => '2027-06-30']);
+
+    catalogoPeticion($this, 'DELETE', "/temporadas/$pasada")->assertNoContent();
+    catalogoPeticion($this, 'DELETE', "/temporadas/$futura")->assertNoContent();
+
+    expect(DB::table('temporadas')->whereNotNull('eliminado_en')->pluck('id')->sort()->values()->all())->toBe(collect([$pasada, $futura])->sort()->values()->all())
+        ->and(DB::table('temporadas')->where('id', $c['t1'])->value('eliminado_en'))->toBeNull();
+});

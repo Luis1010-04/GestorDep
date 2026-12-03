@@ -17,6 +17,7 @@ use Src\Academico\Aplicacion\JugadorNoRegistrado;
 use Src\Academico\Aplicacion\JugadorYaInscrito;
 use Src\Academico\Aplicacion\MateriaDuplicada;
 use Src\Academico\Aplicacion\PeriodoDuplicado;
+use Src\Academico\Aplicacion\PeriodoVigenteNoEliminable;
 use Src\Compartido\Dominio\ReglaDeNegocioViolada;
 use Src\Competencia\Aplicacion\AsistenciaYaRegistrada;
 use Src\Competencia\Aplicacion\EntrenamientoNoRealizado;
@@ -26,6 +27,7 @@ use Src\Competencia\Aplicacion\RecursoNoEncontrado;
 use Src\Competencia\Aplicacion\RivalDuplicado;
 use Src\Competencia\Aplicacion\TemporadaDuplicada;
 use Src\Competencia\Aplicacion\TemporadaSolapada;
+use Src\Competencia\Aplicacion\TemporadaVigenteNoEliminable;
 use Src\Competencia\Aplicacion\TorneoDuplicado;
 use Src\Competencia\Dominio\EntrenamientoNoProgramado;
 use Src\Competencia\Dominio\PartidoNoProgramado;
@@ -90,6 +92,7 @@ final class FormatoDeError
             $e instanceof ContrasenaNuevaMuyCorta => self::contrasenaNuevaMuyCorta($e),
             $e instanceof CalificacionFueraDeRango => self::calificacionFueraDeRango($e),
             $e instanceof CategoriaDuplicada, $e instanceof PeriodoDuplicado, $e instanceof AsignaturaDuplicada, $e instanceof MateriaDuplicada, $e instanceof JugadorYaInscrito, $e instanceof JugadorEnBajaNoInscribible => self::reglaDeNegocio($e, 409),
+            $e instanceof PeriodoVigenteNoEliminable, $e instanceof TemporadaVigenteNoEliminable => self::reglaDeNegocio($e, 409),
             $e instanceof CalificacionDuplicada, $e instanceof AsistenciaDuplicada, $e instanceof JugadorEnBajaSinCaptura => self::reglaDeNegocio($e, 409),
             $e instanceof EquipoDuplicado => self::reglaDeNegocio($e, 409),
             $e instanceof LugarDuplicado, $e instanceof RivalDuplicado, $e instanceof TemporadaDuplicada, $e instanceof TemporadaSolapada, $e instanceof TorneoDuplicado => self::reglaDeNegocio($e, 409),
