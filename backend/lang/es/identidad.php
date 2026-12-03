@@ -9,4 +9,7 @@ return [
     'demo' => [
         'produccion' => 'Los usuarios de demostración no se pueden crear con APP_ENV=production.',
     ],
+    'volumen' => [
+        'fuera_de_pruebas' => 'VolumenSeeder solo corre con APP_ENV=testing.',
+    ],
 ];

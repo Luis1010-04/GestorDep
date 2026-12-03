@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use LogicException;
+use RuntimeException;
 use Src\Academico\Aplicacion\InscribirJugador;
 use Src\Academico\Aplicacion\RegistrarCalificacion;
 use Src\Academico\Dominio\TipoDeCalificacion;
@@ -63,8 +64,17 @@ final class VolumenSeeder extends Seeder
     /** @var array<string, UsuarioModelo> */
     private array $modelos = [];
 
+    /**
+     * Solo con `APP_ENV=testing` (AS-01): sus 25 usuarios activos comparten una contraseña que está en el repositorio.
+     *
+     * @throws RuntimeException en cualquier otro entorno, antes de escribir nada
+     */
     public function run(): void
     {
+        if (! app()->environment('testing')) {
+            throw new RuntimeException(__('identidad.volumen.fuera_de_pruebas'));
+        }
+
         $this->call([
             RolesSeeder::class, PosicionesSeeder::class, CriterioGeneralSeeder::class, ParametrosInstitucionalesSeeder::class,
             MetricasSeeder::class, PlantillasDeFabricaSeeder::class, TiposPruebaSeeder::class, RangosMedicionesCorporalesSeeder::class,

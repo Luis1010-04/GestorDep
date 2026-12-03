@@ -212,6 +212,8 @@ test('HU-28: las respuestas de asignaturas cumplen el contrato', function () {
 
 test('HU-28: las respuestas de periodos escolares cumplen el contrato', function () {
     /** @var TestCase $this */
+    // Reloj fijo antes del periodo creado, para que no sea el vigente (AS-02, DA-164) con ninguna fecha real.
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-07-15 12:00:00', new DateTimeZone('UTC'))));
     $validador = ValidatorBuilder::fromYamlFile(base_path('../docs/api/openapi.yaml'))->getValidator();
     $sesion = sesionesIniciar($this, 'd1@x.com');
     $cuerpo = ['nombre' => '2026-2', 'fecha_inicio' => '2026-08-03', 'fecha_fin' => '2026-12-18'];
@@ -233,4 +235,16 @@ test('HU-28: las respuestas de periodos escolares cumplen el contrato', function
     foreach ($respuestas as [$ruta, $metodo, $respuesta]) {
         expect($validador->validate($respuesta->baseResponse, $ruta, $metodo))->toBeTrue("$metodo $ruta {$respuesta->getStatusCode()}");
     }
+});
+
+test('AS-02: el 409 periodo_vigente cumple el contrato', function () {
+    /** @var TestCase $this */
+    $validador = ValidatorBuilder::fromYamlFile(base_path('../docs/api/openapi.yaml'))->getValidator();
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-03-10 12:00:00', new DateTimeZone('UTC'))));
+    $vigente = mundoInsertar('periodos_escolares', ['nombre' => '2026-1', 'fecha_inicio' => '2026-01-12', 'fecha_fin' => '2026-06-30']);
+
+    $respuesta = sesionesPeticion($this, 'DELETE', "/api/v1/periodos-escolares/$vigente", idDeSesion: sesionesIniciar($this, 'd1@x.com'))
+        ->assertStatus(409);
+
+    expect($validador->validate($respuesta->baseResponse, '/periodos-escolares/{id}', 'delete'))->toBeTrue();
 });
