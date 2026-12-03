@@ -1,13 +1,18 @@
 # Reporte de H7: Cierre de la Fase 1
 
-**Fecha:** 27 de noviembre de 2026 · **Especificación:** `docs/hitos/f1-h7.md` v0.6 · **Rama:** `tecnico/f1-h7-t09` (PR en borrador)
+**Fecha:** 27 de noviembre de 2026; actualizado el 3 de diciembre de 2026 (F1-H7-T09b) · **Especificación:** `docs/hitos/f1-h7.md` v0.7 · **Rama:** `tecnico/f1-h7-t09b` (T09 se fusionó con #44)
 
-**Estado: H7 NO está cerrado.** Quedan tres cosas que no hace el agente:
-- la auditoría independiente de sistema (§10, punto 10);
-- la revisión del responsable, la etiqueta `f1-h7` y la fusión (punto 11);
+**Estado: H7 NO está cerrado.** Quedan dos cosas que no hace el agente:
+- la revisión del responsable, su prueba de `make humo`, su aprobación y la etiqueta `f1-h7` (§10, punto 11);
 - la firma de los riesgos aceptados (§6 de este reporte).
 
-Los PR de T08 (#43) y T09 siguen en borrador. Este reporte registra el estado de cada punto de la compuerta; no la declara cumplida.
+**Punto 1 abierto de nuevo.** Desde el 03/12/2026, `make verificar` falla en `composer audit` por un aviso nuevo contra `laravel/framework` (CVE-2026-142611; §2, punto 1). Todo lo demás pasa.
+
+**Auditoría de sistema (punto 10).** Se entregó el 27/11/2026 sobre `6b275c7` y está en `docs/reportes/f1-h7-auditoria-sistema.md`. Encontró cinco hallazgos abiertos, ninguno de severidad alta (AS-01 a AS-05), que T09b corrige (§2, punto 10).
+
+**Fusiones antes de la auditoría.** #43 (T08) y #44 (T09) se fusionaron el 27/11/2026 a las 14:29 y a las 14:40 UTC. Fue antes de la auditoría y de la aprobación, que §10 punto 11 pone primero. Lo autorizó el responsable en su orden del 27/11/2026, 08:29.
+
+Este reporte registra el estado de cada punto de la compuerta; no la declara cumplida.
 
 ## 1. Qué entrega H7
 
@@ -32,17 +37,17 @@ Los PR de T08 (#43) y T09 siguen en borrador. Este reporte registra el estado de
 
 | # | Punto | Estado | Evidencia |
 |---|---|---|---|
-| 1 | `make verificar` pasa en local y en la integración continua; `make mutacion` pasa al cerrar, con log | **Local: cumplido. CI: cumplido en `main` (`c419503`) y en T08 (#43); el de T09 lo informa el mensaje de cierre** | `make verificar` de T09: §5 y `docs/reportes/logs/f1-h7/f1-h7-t09-verificar.log`. CI de `main` en verde tras #42 (corrida 45944983275); el de #41 (`b4ad2b3`) había fallado solo en `composer audit` (PB-07). `make mutacion`: código 0, 999 mutantes muertos, MSI 100 % (`f1-h7-t09-mutacion-20261127-0530.log`) |
+| 1 | `make verificar` pasa en local y en la integración continua; `make mutacion` pasa al cerrar, con log | **Cumplido hasta el 27/11/2026, en local y en CI. Desde el 03/12/2026 falla solo `composer audit`**, por un aviso nuevo contra `laravel/framework` | **Hasta el 27/11:** `make verificar` de T09 pasó (§5 y `docs/reportes/logs/f1-h7/f1-h7-t09-verificar.log`). El CI de `main` pasó en `e03e520` (#43, corrida 46016431291) y en `6b275c7` (#44, corrida 46018050460). El de #41 (`b4ad2b3`) había fallado solo en `composer audit` y se corrigió con #42 (PB-07, corrida 45944983275). **03/12, `make verificar` de T09b** (`docs/reportes/logs/f1-h7/f1-h7-t09b-verificar.log`): código 2. Estilo, PHPStan, las 2447 pruebas y la cobertura pasan. `composer audit` encuentra CVE-2026-142611, publicado el 03/12/2026 a las 00:16 UTC, que afecta a `laravel/framework` desde 13.0.0 hasta antes de 13.43.0; la instalada es v13.42.0. Corregirlo es una actualización de versión menor y espera decisión del responsable. `make mutacion` (T09): código 0, 999 mutantes muertos, MSI 100 % (`f1-h7-t09-mutacion-20261127-0530.log`) |
 | 2 | HU-26 tiene pruebas con su identificador; la trazabilidad relaciona HU-26, RN-17 (consulta) y RNF-06 con sus pruebas | **Cumplido** | `docs/trazabilidad.md` (`c3c6da7`): filas de HU-26, RN-17, RNF-06 y RNF-01, y «Estado al cierre de H7» con T06, T06b, T06c, T07, T08 y T09 |
 | 3 | OpenAPI incluye las rutas de §6.1 y las descripciones de orden de T07, y las respuestas coinciden | **Cumplido** | Las siete rutas están en `docs/api/openapi.yaml`. Las tres pruebas «HU-26: el historial … cumple el contrato de OpenAPI» validan las respuestas reales. Las cuatro descripciones de orden de T07 entraron con #40 (`1d59453`) |
 | 4 | `make fresh` y `migrate:rollback` funcionan sin errores, con autorización explícita | **Cumplido** (autorizados el 26/11/2026 a las 22:38, un uso cada uno) | `make fresh`: código 0. `migrate:rollback`: código 0, de `Ran=76` a `Ran=0`. `make migrar`: código 0, `Ran=76`, `Pending=0`. Logs en `docs/reportes/logs/humo/f1-h7-t09-20261127-05*` |
 | 5 | Las tablas de §7 pasan, una prueba por fila | **Cumplido** | §7.1: filas 1, 2, 3, 11 y 12 en `HistorialAcademicoTest`; 4, 5, 6, 8, 9 y 10 en `HistorialDeSaludTest`; 7 en `HistorialDeCondicionFisicaTest`. Cada título lleva su fila. Las filas 11 y 12 se repiten en las siete rutas en `RecorridoDeHistorialH7Test`. §7.2: fila 1 en «HU-26 c1: el historial de una calificación muestra autor…»; fila 2 en «HU-26 c1 (§7.2 fila 2): …»; fila 3 en las siete «HU-26 c2…»; fila 4 en «HU-26 c1 (§7.2 fila 4, DA-125): …» |
 | 6 | `make humo` (H0 a H7) termina sin fallas | **Cumplido** (a la espera de que el responsable lo pruebe, punto 11) | Código 0: `HUMO H0 OK` a `HUMO H7 OK: 9 pasos` (`f1-h7-t09-20261127-0528-humo-h0-h7.log`) |
-| 7 | Criterios propios de H7 | **Cumplido** con las desviaciones documentadas de §12 | **Historial con autor, fecha y valores según la visibilidad:** T02 a T05. En H5, sin autor (DA-125). **Borrado lógico:** las siete «HU-26 c2». **Seguridad sin hallazgos abiertos:** las seis AB de T06 corregidas con prueba; A6-10, A6-16 y el hallazgo 5 corregidos; PB-07 corregido; los riesgos aceptados de §6 no cuentan. **Volumen:** las dos «RNF-06» de T08. **Valores de fábrica:** por escrito en el registro §12 |
+| 7 | Criterios propios de H7 | **Cumplido** con las desviaciones documentadas de §12 | **Historial con autor, fecha y valores según la visibilidad:** T02 a T05. En H5, sin autor (DA-125). **Borrado lógico:** las siete «HU-26 c2». **Seguridad sin hallazgos abiertos:** las seis AB de T06 corregidas con prueba; A6-10, A6-16 y el hallazgo 5 corregidos; PB-07 corregido; los cinco hallazgos de la auditoría de sistema (AS-01 a AS-05) corregidos en T09b; los riesgos aceptados de §6 no cuentan. **Volumen:** las dos «RNF-06» de T08. **Valores de fábrica:** por escrito en el registro §12 |
 | 8 | El registro de decisiones queda cerrado | **Cumplido** | AB-02 y AB-03 con su supuesto marcado (`b51319c`). Cada AB de T06 evaluada y atendida (filas del registro, `b5e5962`). Valores de fábrica en el registro §12: todos **pendientes** de la institución, ninguno validado. DA-157 a DA-161 registradas (§3.3) |
-| 9 | Los riesgos aceptados se listan en el reporte de cierre | **Cumplido; falta la firma** | §6 de este reporte, con todos los de §12 de la especificación |
-| 10 | Auditoría independiente de sistema entregada, sin bloqueantes abiertos | **PENDIENTE** | No la hace el agente: la pide el responsable sobre este reporte |
-| 11 | El responsable revisa, prueba `make humo` y aprueba; etiqueta `f1-h7` y fusión | **PENDIENTE** | Las ordena el responsable. Para probar `make humo` hace falta un `make fresh` antes: tras el rollback, la base quedó migrada y sin datos sembrados |
+| 9 | Los riesgos aceptados se listan en el reporte de cierre | **Cumplido; falta la firma** | §6 de este reporte, con todos los de §12 de la especificación v0.7. Los riesgos 1 y 10 se ampliaron por AS-03 y AS-02, y A6-09 pasó a «Evaluados y sin cambio» por AS-04 |
+| 10 | Auditoría independiente de sistema entregada, sin bloqueantes abiertos | **Entregada; sus cinco hallazgos se corrigen en T09b**. Que queden cerrados lo confirma el responsable | `docs/reportes/f1-h7-auditoria-sistema.md` (27/11/2026, sobre `6b275c7`): AS-01 a AS-05, ninguno alto. T09b los corrige así. **AS-01:** `VolumenSeeder` solo corre con `APP_ENV=testing` (prueba «AS-01: …»). **AS-02:** opción A (DA-164): borrar el periodo o la temporada vigentes responde 409, con seis pruebas «AS-02: …». **AS-03 y AS-04:** el texto de §6. **AS-05:** este reporte. Detalle en `docs/reportes/f1-h7-t09b.md` |
+| 11 | El responsable revisa, prueba `make humo` y aprueba; etiqueta `f1-h7` y fusión | **PENDIENTE**: revisión, aprobación y etiqueta. Las fusiones de #43 y #44 ya se hicieron | Las fusiones las autorizó el responsable el 27/11/2026 a las 08:29 (§3). Ese mismo día, con un `make fresh` autorizado, la base de desarrollo se volvió a sembrar y `make humo` de H0 a H7 terminó con código 0 (`backend/build/f1-h7-cierre-20261127-1544-humo-h0-h7.log`, sin versionar). La base quedó con los datos del humo, así que repetirlo exige otro `make fresh` |
 
 ## 3. Por tarea
 
@@ -58,8 +63,9 @@ Los PR de T08 (#43) y T09 siguen en borrador. Este reporte registra el estado de
 | T06c `make levantar` con Compose v5.6.1; reinicio e `init` | #36 y #41 | `ae680a7`, `b4ad2b3` | `f1-h7-t06c.md` |
 | T07 Deudas de orden y documentación de H6 | #40 | `1f05537` | `f1-h7-t07.md` |
 | PB-07 Seguridad de Symfony | #42 | `c419503` | Mensaje del commit `72ca80b` |
-| T08 Capacidad (RNF-06) | #43 (borrador) | Sin fusionar | `f1-h7-t08.md` |
-| T09 Valores de fábrica, humo, trazabilidad y cierre | PR en borrador | Sin fusionar | `f1-h7-t09.md` |
+| T08 Capacidad (RNF-06) | #43 | `e03e520` (27/11/2026, 14:29 UTC; CI de `main`, corrida 46016431291) | `f1-h7-t08.md` |
+| T09 Valores de fábrica, humo, trazabilidad y cierre | #44 | `6b275c7` (27/11/2026, 14:40 UTC; CI de `main`, corrida 46018050460) | `f1-h7-t09.md` |
+| T09b Hallazgos de la auditoría de sistema (AS-01 a AS-05) | Su PR | Sin fusionar al escribir este reporte | `f1-h7-t09b.md` |
 
 ## 4. Tiempos
 
@@ -84,7 +90,7 @@ No cuentan como hallazgos abiertos (§3.1). Los toma de `docs/hitos/f1-h7.md` §
 
 | # | Riesgo | Fuente | Aceptado |
 |---|---|---|---|
-| 1 | **M-3:** sin límite de tasa por IP ni por origen en `POST /sesion`; el único freno es el bloqueo por cuenta (RNF-10, DD-29) | `docs/reportes/pt-12-reporte.md` | ☐ |
+| 1 | **M-3:** sin límite de tasa por IP ni por origen en `POST /sesion`; el único freno es el bloqueo por cuenta (RNF-10, DD-29). Ninguna ruta tiene límite de tasa (AS-03): tampoco las rutas autenticadas costosas, como el listado de estatus, los gráficos y la vista para convocar | `docs/reportes/pt-12-reporte.md`; auditoría de sistema, AS-03 | ☐ |
 | 2 | **429 de DD-29:** una cuenta bloqueada responde 429 sin generar hash y revela que el correo existe; se pueden enumerar cuentas con intentos fallidos. El `UPDATE` de `guardarAcceso` cambia el tiempo de respuesta | `docs/reportes/pt-14-reporte.md` | ☐ |
 | 3 | **PT-16:** las visitas anónimas siguen recibiendo una `XSRF-TOKEN` que no corresponde a una sesión guardada; la lista de páginas está fija en el middleware; `url.intended` ya no se guarda; `/sanctum/csrf-cookie` y `POST /sesion` escriben una fila por llamada; la recolección de basura no corre en las visitas anónimas | `docs/reportes/pt-16-reporte.md` | ☐ |
 | 4 | **Autor visible (D-3):** en los historiales de H2, un usuario ve el nombre de quien capturó o modificó un dato, que ninguna otra ruta le entrega | §3.1 de la especificación | ☐ |
@@ -93,7 +99,7 @@ No cuentan como hallazgos abiertos (§3.1). Los toma de `docs/hitos/f1-h7.md` §
 | 7 | **Búsqueda por matrícula y 409 que revela una baja** (RN-20, DD-52; A6-11, A6-03 y la primera mitad de AB-26): sin alcance, devuelve también a los jugadores en baja y no tiene límite de tasa; inscribir o asignar una matrícula ajena en baja responde 409 `jugador_en_baja` | DA-129; `docs/reportes/etapa-0-conciliacion.md` | ☐ |
 | 8 | **Autoconcesión** (RN-20; A6-12): asignar a un jugador a un equipo o inscribirlo en una materia da acceso completo a quien lo hace | Ídem | ☐ |
 | 9 | **Historial en catálogos y seeders** (A6-07 y A6-08): las tablas con `eliminado_en` sin (H) en `docs/arquitectura.md` §7 no tienen `_historial`, y los seeders no escriben historial | Ídem | ☐ |
-| 10 | **A6-06:** cualquier usuario del rol puede eliminar un catálogo compartido, aunque esté en uso o sea el periodo vigente (HU-28 c4, borrado lógico) | Ídem | ☐ |
+| 10 | **A6-06:** cualquier usuario del rol puede eliminar un catálogo compartido aunque esté en uso (HU-28 c4, borrado lógico). **Excepción (DA-164, AS-02):** el periodo escolar vigente y la temporada vigente no se pueden eliminar y responden 409 `periodo_vigente` o `temporada_vigente`. Borrarlos apagaba en todos los equipos las alertas del MVP: la académica (RN-21), la acumulación de sanciones (RN-09) y el riesgo de baja deportiva (RN-10). **Queda:** un periodo o una temporada que todavía no empieza sí se puede borrar, y al llegar su fecha no habrá uno vigente, con el mismo efecto, hasta que se dé de alta otro | Ídem; auditoría de sistema, AS-02; DA-164 | ☐ |
 | 11 | **A6-13:** los periodos escolares pueden solaparse, y con solapamiento DD-45 y DA-89 pueden elegir periodos distintos | Ídem | ☐ |
 | 12 | **A6-17:** `usuarios:crear --contrasena=` deja la contraseña en el historial del shell y en la lista de procesos | Ídem | ☐ |
 | 13 | **A6-18:** el cambio de contraseña no limita los intentos con una `contrasena_actual` errónea | Ídem | ☐ |
@@ -105,7 +111,7 @@ No cuentan como hallazgos abiertos (§3.1). Los toma de `docs/hitos/f1-h7.md` §
 - **DA-125:** en H5 el historial no entrega el autor.
 - **D-5:** HU-26 c2 se demuestra con filas creadas por la prueba.
 
-**Evaluados y sin cambio** (§12): A6-14 (DA-20 del registro, sección 5), A6-15 (DD-35) y A6-19 (`docs/convenciones-api.md` §2).
+**Evaluados y sin cambio** (§12): A6-14 (DA-20 del registro, sección 5), A6-15 (DD-35), A6-19 (`docs/convenciones-api.md` §2) y A6-09 (AS-04): el alcance de varias escrituras se comprueba en el `authorize()` del FormRequest y no en el caso de uso; la conciliación lo matizó como «no es un defecto» (`docs/reportes/etapa-0-conciliacion.md:32`).
 
 Firma del responsable: ______________________ · Fecha: ____ / ____ / ________
 
@@ -128,3 +134,4 @@ Firma del responsable: ______________________ · Fecha: ____ / ____ / ________
 
 - **En el archivo de DA:** las del agente durante H7 son DA-134 a DA-156 y DA-162 a DA-163, en `docs/reportes/f1-h7-decisiones-del-agente.md`. Las de esta ronda son DA-154 (T06c), DA-155 y DA-156 (T08), y DA-162 y DA-163 (T09).
 - **En el registro:** DA-157 a DA-161 son las [Decisión por defecto] de §3.3 de la especificación, en `docs/decisiones/registro-decisiones.md` §11, por confirmar en la revisión de cierre.
+- **T09b:** DA-164 es la decisión del responsable sobre AS-02, la excepción a HU-28 c4 (registro §11). Las del agente son DA-165 a DA-169, en el archivo de DA.
