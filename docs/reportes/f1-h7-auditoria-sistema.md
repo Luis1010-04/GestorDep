@@ -147,3 +147,73 @@ Hay cinco hallazgos abiertos que no están aceptados, así que **hoy bloquean la
 No hay hallazgos altos. Las correcciones de T06 y T06b, y la seguridad de HU-26, se sostienen con lo que revisé y con las pruebas.
 
 Si te sirve, publico esta auditoría como una página privada para archivarla con la compuerta.
+
+---
+
+## Anexo: verificación del auditor del 03/12/2026 sobre `2ee1359`
+
+Texto del auditor, sin cambios. Es la única verificación posterior a la auditoría; el responsable indicó anexar solo esta (03/12/2026).
+
+# Verificación de AS-01 a AS-05 sobre `main` en `2ee1359`
+
+AS-01 a AS-05 quedaron cerrados. Al verificarlos encontré **dos hallazgos nuevos que no están aceptados**, AS-06 y AS-07. Los dos se cierran con texto.
+
+Trabajé solo en lectura: `git show` y `git diff` sobre el commit, y `gh run list` para el CI. No modifiqué archivos ni corrí `make`.
+
+## 1. AS-01 a AS-05
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| **AS-01** `VolumenSeeder` sin guarda de entorno | **Cerrado** | `VolumenSeeder.php:74`: lanza `RuntimeException` si `APP_ENV` no es `testing`, antes de escribir nada (ni siquiera los catálogos). El mensaje está en `lang/es`. Prueba «AS-01: con APP_ENV=staging, VolumenSeeder no siembra» (`CapacidadTest.php:89`): comprueba la excepción y que `usuarios`, `equipos`, `jugadores` y `roles` quedan en 0. Que no sea idempotente quedó anotado como «fuera de alcance» en `f1-h7-t09b.md` §6. Mi criterio de cierre era solo la guarda con su prueba, así que no lo cuento como abierto |
+| **AS-02** Riesgo 10 incompleto | **Cerrado** para el borrado (ver AS-06) | Se borra con `EliminarPeriodo.php:26` y `EliminarTemporada.php:29`, que responden 409 si el registro es el vigente. Usan la misma definición que las alertas: `PeriodoVigente` y `TemporadaDeFecha` con el día de negocio. `FormatoDeError` los convierte en 409, los mensajes están en `lang/es/errores.php` y OpenAPI documenta los dos 409. Hay seis pruebas «AS-02»: `PeriodosEscolaresTest.php:245` y `:258`, `CatalogosTest.php:332` y `:345`, y una de contrato en cada archivo de contrato. El texto del riesgo 10 está ampliado en `f1-h7.md:425-428` y en la fila 10 del reporte (línea 102), y dice lo que queda: se puede borrar un periodo o una temporada que aún no empieza |
+| **AS-03** Riesgo 1 sin «ninguna ruta» | **Cerrado** | `f1-h7.md:414` y fila 1 del reporte (línea 93): «Ninguna ruta tiene límite de tasa», con estatus, gráficos y vista para convocar |
+| **AS-04** A6-09 sin destino | **Cerrado** | Está en «Evaluados y sin cambio» de la especificación (`f1-h7.md:435`) y del reporte (línea 114) |
+| **AS-05** Reporte de cierre desactualizado | **Cerrado** en lo que señalé (ver AS-07) | El encabezado se corrigió (línea 3) y el párrafo «Fusiones antes de la auditoría» quedó registrado (línea 13). El punto 1 cita los CI de `e03e520` y `6b275c7`, y §3 da las fusiones de #43 y #44 con hora y corrida |
+
+## 2. Las cinco pruebas que T09b adaptó
+
+Ninguno de los archivos de prueba tocados tiene líneas borradas: solo se agregaron líneas. Ninguna aserción se quitó ni se cambió.
+
+| Prueba | Cambio | ¿Mide lo mismo? |
+|---|---|---|
+| «DD-45: un periodo eliminado no puede ser el vigente» (`PeriodosEscolaresTest.php:148`) | Borra P1 con el reloj en 2026-01-05, antes de que empiece, y lo devuelve a 2026-03-10 | Sí. Afirma `toBeNull()` en el mismo instante que antes |
+| «HU-06 (§7.3 fila 8)» (`MateriasTest.php`) | Fija el reloj en 2026-07-15 antes de borrar el periodo | Sí. Las cuatro aserciones que siguen no dependen de la fecha |
+| «DD-07: una temporada eliminada no cuenta para el cruce» (`CatalogosTest.php:105`) | Borra T1 con el reloj en 2026-07-15, antes de que empiece | Sí. El cruce se prueba con fechas fijas |
+| Contrato de periodos escolares (`ContratoDeAcademicoTest.php`) | Reloj en 2026-07-15 | Sí. Valida las mismas respuestas |
+| Contrato de catálogos de Competencia (`ContratoDeCompetenciaTest.php`) | Reloj fijo en `beforeEach`, que aplica a las tres pruebas del archivo | Sí. Las dos pruebas que ya existían validan las mismas rutas y respuestas |
+
+## 3. Laravel 13.43.0 (#46)
+
+- **El commit:** `2e2791a` (padre `6b275c7`) y su fusión `2179d90` cambian un solo archivo, `backend/composer.lock`: 7 líneas agregadas y 6 quitadas.
+- **El contenido del cambio:** solo `laravel/framework`, de v13.42.0 a v13.43.0. Cambian su referencia, su URL, sus fechas y un conflicto nuevo con `laravel/horizon <5.47.0`.
+- **`composer.json`:** no cambia.
+- **Después de #46:** el lock de `2ee1359` es idéntico al de #46; actualizar T09b con `main` no le agregó nada.
+- **CI en verde:** en `2e2791a` (PR), en `2179d90` (`main`) y en `2ee1359` (`main`, corrida 47158241031).
+
+## 4. Veredicto
+
+**Sí quedan dos hallazgos nuevos que no están aceptados**, y los dos se cierran con texto:
+
+| ID | Severidad | Archivo:línea | Observado o inferido | Descripción | Corrección |
+|---|---|---|---|---|---|
+| AS-06 | Media | `CrearPeriodo.php:23-34`; `RepositorioDePeriodosEloquent.php:104`; `RecalcularAlertaAcademicaDeJugador.php:30` | El código lo observé; el cierre de las alertas lo infiero (no lo ejecuté) | **Hay un rodeo de AS-02 por el lado de crear.** Ver el detalle debajo de la tabla | Ampliar el texto del riesgo 11. Impedir el solape sería un cambio de regla y necesita una decisión |
+| AS-07 | Baja | `f1-h7-reporte.md:9`, `:40`, `:68`, y §3 | Observado | **El reporte de cierre está desactualizado otra vez, ahora por #45 y #46.** Ver el detalle debajo de la tabla | Actualizar el encabezado, §2 punto 1 y §3 |
+
+**Detalle de AS-06: rodeo por el lado de crear.**
+- **Qué pasa.**
+  - `CrearPeriodo` no impide que un periodo se solape con otro.
+  - DD-45 toma como vigente el periodo de `fecha_inicio` más reciente.
+  - Por eso, cualquier docente que cree un periodo que contenga hoy y empiece después que el vigente lo convierte en el vigente para todos.
+- **Consecuencia.**
+  - La alerta académica (RN-21) se calcula sobre ese periodo nuevo, que no tiene calificaciones, y se cierra en todos los equipos.
+  - Después, el periodo anterior se puede borrar, porque ya no es el vigente.
+- **Qué falta en el texto.** El riesgo 11 solo dice que «DD-45 y DA-89 pueden elegir periodos distintos».
+- **La temporada no tiene este rodeo:** DD-07 impide que se solape.
+
+**Detalle de AS-07: reporte de cierre desactualizado otra vez.**
+- El encabezado dice «Punto 1 abierto de nuevo» porque `composer audit` falla. §2 punto 1 dice lo mismo.
+- Ya no es así: #46 corrigió el aviso y el CI de `2ee1359` pasó.
+- La fila de T09b en §3 dice «Su PR / Sin fusionar», pero ya se fusionó con #45.
+- #46 no aparece en §3.
+
+**Hash verificado:** `2ee1359c2a8a37a7a7a20f60fdd094ff94f30a15`
