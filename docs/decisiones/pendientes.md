@@ -412,3 +412,9 @@ Para desbloquear: aprobar el plan de T05 (y decidir sus puntos 1 a 6) y el de T0
 ## Deuda para H7, registrada tras la auditoría de H6 (17 de noviembre de 2026)
 
 - **Título de la prueba de DA-106:** en `backend/tests/Feature/Consultas/OrdenPorDesempenoTest.php`, la prueba de la línea 52, «RN-18 (DA-106): el orden usa la última evaluación de cada jugador, no las anteriores», y el comentario de la línea 8 («El promedio sale de la última evaluación de E1 en A (DA-106)») hablan de «la última evaluación». DA-106 decidió que el orden usa **el promedio de las últimas N calificaciones generales de partido del jugador**, con N igual a la ventana del umbral, y corrigió el texto anterior que decía «promedio de la última evaluación». **El título debe reflejar la decisión de DA-106.** Se resuelve en H7; por orden del responsable no se toca el archivo en H6. **Resuelta por H7 (T07):** el título y el comentario dicen ahora «el promedio de las últimas N calificaciones de partido».
+
+## Deuda de la etapa 2, registrada al cierre de H7 (3 de diciembre de 2026)
+
+- **Solapamiento de periodos escolares (AS-06):** `CrearPeriodo` no impide que un periodo se solape con otro, y DD-45 toma como vigente el de `fecha_inicio` más reciente. Así, cualquier docente que cree un periodo que contenga hoy y empiece después que el vigente lo convierte en el vigente para todos. Eso cierra la alerta académica (RN-21) en todos los equipos y deja borrable el periodo anterior, lo que rodea la excepción de DA-164.
+  - **Decisión:** prohibir el solapamiento, como DD-07 hace con las temporadas, es un cambio de regla. Queda como deuda de la etapa 2, posterior a H7 (DA-133); mientras tanto es parte del riesgo aceptado A6-13 (`docs/hitos/f1-h7.md` §12, riesgo 11 del reporte de cierre).
+  - **Origen:** verificación del auditor del 03/12/2026 sobre `2ee1359` (anexo de `docs/reportes/f1-h7-auditoria-sistema.md`) y orden del responsable del 03/12/2026, 11:47.
