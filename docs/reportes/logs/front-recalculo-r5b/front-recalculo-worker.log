@@ -1,0 +1,56 @@
+# Worker encendido solo para comprobar el recalculo del resumen academico (orden del 04/12/2026)
+# Encendido: docker compose -p gestordep-front --profile apagado up -d --no-deps worker (2026-12-04T19:02:31Z)
+# Registro del worker:
+worker-1  | 2026-12-04T19:02:33.227173270Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.496932966Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  269.43ms DONE
+worker-1  | 2026-12-04T19:02:33.507315172Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.643883723Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  136.53ms DONE
+worker-1  | 2026-12-04T19:02:33.652024249Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.668786964Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  16.69ms DONE
+worker-1  | 2026-12-04T19:02:33.678096224Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.687839775Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  9.76ms DONE
+worker-1  | 2026-12-04T19:02:33.696009508Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.714773142Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  18.80ms DONE
+worker-1  | 2026-12-04T19:02:33.724133647Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.736483528Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  12.08ms DONE
+worker-1  | 2026-12-04T19:02:33.744545070Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.754402659Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  9.81ms DONE
+worker-1  | 2026-12-04T19:02:33.762838582Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.774072498Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  11.32ms DONE
+worker-1  | 2026-12-04T19:02:33.782139349Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.792389237Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  10.24ms DONE
+worker-1  | 2026-12-04T19:02:33.800388576Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.811246796Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  10.91ms DONE
+worker-1  | 2026-12-04T19:02:33.819117306Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.829378331Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  10.24ms DONE
+worker-1  | 2026-12-04T19:02:33.836953740Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.846978691Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  9.83ms DONE
+worker-1  | 2026-12-04T19:02:33.854568033Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.871413215Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  16.87ms DONE
+worker-1  | 2026-12-04T19:02:33.879105717Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.887845236Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  8.73ms DONE
+worker-1  | 2026-12-04T19:02:33.895681776Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.905428890Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  9.75ms DONE
+worker-1  | 2026-12-04T19:02:33.912644894Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.922385995Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  9.73ms DONE
+worker-1  | 2026-12-04T19:02:33.930136422Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:02:33.939196684Z   2026-12-04 19:02:33 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  9.07ms DONE
+worker-1  | 2026-12-04T19:02:33.947013605Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:02:33.957630031Z   2026-12-04 19:02:33 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  10.74ms DONE
+worker-1  | 2026-12-04T19:03:01.037672068Z   2026-12-04 19:03:01 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:03:01.050072949Z   2026-12-04 19:03:01 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  12.28ms DONE
+worker-1  | 2026-12-04T19:03:01.062210581Z   2026-12-04 19:03:01 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:03:01.073532696Z   2026-12-04 19:03:01 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  11.22ms DONE
+worker-1  | 2026-12-04T19:03:40.186009559Z   2026-12-04 19:03:40 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  RUNNING
+worker-1  | 2026-12-04T19:03:40.197201803Z   2026-12-04 19:03:40 Src\Academico\Infraestructura\Escuchas\RecalcularResumenAcademico  11.19ms DONE
+worker-1  | 2026-12-04T19:03:40.205940472Z   2026-12-04 19:03:40 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  RUNNING
+worker-1  | 2026-12-04T19:03:40.217214326Z   2026-12-04 19:03:40 Src\Alertas\Infraestructura\Escuchas\RecalcularAlertaAcademica  11.26ms DONE
+# Apagado: docker compose -p gestordep-front --profile apagado stop worker (2026-12-04T19:03:59Z)
+# Estado despues de apagarlo:
+app	running	Up About an hour (healthy)
+db	running	Up About an hour (healthy)
+web	running	Up About an hour (healthy)
+worker	exited	Exited (143) Less than a second ago
+# trabajos y trabajos_fallidos despues de apagarlo:
+0
+0
