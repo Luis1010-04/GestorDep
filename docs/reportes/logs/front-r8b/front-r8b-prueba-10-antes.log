@@ -1,0 +1,871 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 10: después de guardar se…   
+[39;1m  Failed asserting that '/*\n
+ * Ficha del jugador (FRONT-R3). Solo lectura: GET /jugadores/{id}, /situacion-academica y /asistencia-entrenamientos.\n
+ * Cada pestaña pide sus datos la primera vez que se abre (D9: php -S atiende una solicitud a la vez). Los decimales y\n
+ * las fechas AAAA-MM-DD se muestran tal como llegan (DAF-13); las fechas con hora, en la zona de presentación de la\n
+ * aplicación (config app.zona_presentacion, DAF-18), sin cambiar el dato.\n
+ */\n
+(function () {\n
+    'use strict';\n
+\n
+    var textos = window.Api.textos();\n
+    var tj = textos.jugadores;\n
+    var ficha = document.getElementById('ficha');\n
+    var id = ficha.dataset.jugador;\n
+    var zona = ficha.dataset.zona;\n
+    var ruta = '/jugadores/' + encodeURIComponent(id);\n
+\n
+    function panel(nombre) {\n
+        return document.getElementById('pestana-' + nombre);\n
+    }\n
+\n
+    function poner(contenedor, campo, texto) {\n
+        contenedor.querySelector('[data-campo="' + campo + '"]').textContent = texto;\n
+    }\n
+\n
+    function conDato(valor) {\n
+        return valor === null || valor === undefined ? tj.sin_dato : String(valor);\n
+    }\n
+\n
+    function fechaHora(valor) {\n
+        if (!valor) {\n
+            return tj.sin_dato;\n
+        }\n
+        return new Intl.DateTimeFormat('es-MX', { timeZone: zona, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(valor));\n
+    }\n
+\n
+    function mensaje(contenedor, texto) {\n
+        contenedor.querySelector('[data-mensaje]').textContent = texto;\n
+        contenedor.querySelector('[data-mensaje]').hidden = false;\n
+        contenedor.querySelector('[data-contenido]').hidden = true;\n
+    }\n
+\n
+    function listo(contenedor) {\n
+        contenedor.querySelector('[data-mensaje]').hidden = true;\n
+        contenedor.querySelector('[data-contenido]').hidden = false;\n
+    }\n
+\n
+    /** 404 o 401 en la ficha: no se revela nada del jugador (CA-GEN-003). */\n
+    function noDisponible() {\n
+        var aviso = document.getElementById('aviso-ficha');\n
+        aviso.textContent = tj.no_disponible;\n
+        aviso.classList.remove('d-none');\n
+        document.getElementById('tarjeta-ficha').hidden = true;\n
+        // d-none y no hidden: sesion.js quita hidden a los elementos por rol cuando llega la sesión.\n
+        document.getElementById('acciones-del-entrenador').classList.add('d-none');\n
+    }\n
+\n
+    function cargarDatos() {\n
+        var contenedor = panel('datos');\n
+        window.Api.solicitar('GET', ruta).then(function (respuesta) {\n
+            var jugador = respuesta.datos;\n
+            document.getElementById('titulo-ficha').textContent = jugador.apellidos + ', ' + jugador.nombres;\n
+            ['apellidos', 'nombres', 'matricula', 'fecha_nacimiento'].forEach(function (campo) {\n
+                poner(contenedor, campo, jugador[campo]);\n
+            });\n
+            poner(contenedor, 'estatus_academico', tj.estatus[jugador.estatus_academico]);\n
+            poner(contenedor, 'estatus_deportivo', tj.estatus[jugador.estatus_deportivo]);\n
+\n
+            var cuerpo = document.getElementById('equipos-del-jugador');\n
+            cuerpo.textContent = '';\n
+            if (jugador.equipos.length === 0) {\n
+                var fila = cuerpo.insertRow();\n
+                var celda = fila.insertCell();\n
+                celda.colSpan = 3;\n
+                celda.className = 'text-muted';\n
+                celda.textContent = tj.sin_equipos;\n
+            }\n
+            jugador.equipos.forEach(function (equipo) {\n
+                var fila = cuerpo.insertRow();\n
+                fila.insertCell().textContent = equipo.nombre;\n
+                fila.insertCell().textContent = equipo.categoria.nombre;\n
+                fila.insertCell().textContent = tj.posiciones[equipo.posicion];\n
+            });\n
+            nombreDelJugador = jugador.nombres + ' ' + jugador.apellidos;\n
+            equiposDelJugador = jugador.equipos;\n
+            if (jugador.estatus_deportivo === 'baja' || jugador.estatus_academico === 'baja') {\n
+                document.getElementById('boton-baja').classList.add('d-none');\n
+            }\n
+            listo(contenedor);\n
+        }, function (error) {\n
+            if (error.status === 404) {\n
+                noDisponible();\n
+                return;\n
+            }\n
+            mensaje(contenedor, tj.error_de_carga);\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    function cargarSituacionAcademica() {\n
+        var contenedor = panel('academica');\n
+        window.Api.solicitar('GET', ruta + '/situacion-academica').then(function (respuesta) {\n
+            var situacion = respuesta.datos;\n
+            poner(contenedor, 'periodo.nombre', situacion.periodo ? situacion.periodo.nombre : tj.sin_periodo);\n
+            poner(contenedor, 'promedio', conDato(situacion.promedio));\n
+            poner(contenedor, 'materias_reprobadas', String(situacion.materias_reprobadas));\n
+            poner(contenedor, 'materias_sin_calificar', String(situacion.materias_sin_calificar));\n
+            poner(contenedor, 'porcentaje_asistencia', conDato(situacion.porcentaje_asistencia));\n
+            poner(contenedor, 'nivel_riesgo', situacion.nivel_riesgo ? tj.niveles[situacion.nivel_riesgo] : tj.sin_dato);\n
+            poner(contenedor, 'dato_incompleto', situacion.dato_incompleto ? tj.si : tj.no);\n
+            poner(contenedor, 'calculado_en', fechaHora(situacion.calculado_en));\n
+\n
+            // materias solo llega a quien es docente del jugador (DD-48); si no llega, la tabla no se muestra.\n
+            if (Array.isArray(situacion.materias)) {\n
+                document.getElementById('bloque-materias').hidden = false;\n
+                window.Tabla.crear(document.getElementById('tabla-materias'), {\n
+                    datos: situacion.materias,\n
+                    archivo: 'materias',\n
+                    titulo: function () { return tj.materias_titulo + ' · ' + document.getElementById('titulo-ficha').textContent; },\n
+                    columnas: [\n
+                        { data: 'asignatura.clave' },\n
+                        { data: 'asignatura.nombre' },\n
+                        { data: 'calificacion', texto: conDato },\n
+                        { data: 'criterio.calificacion_minima' },\n
+                        { data: 'aprobada', texto: function (aprobada) { return aprobada === null ? tj.sin_dato : (aprobada ? tj.si : tj.no); } }\n
+                    ]\n
+                });\n
+            }\n
+            listo(contenedor);\n
+        }, function (error) {\n
+            if (error.status === 404) {\n
+                noDisponible();\n
+                return;\n
+            }\n
+            mensaje(contenedor, tj.error_de_carga);\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    function cargarAsistencia() {\n
+        var contenedor = panel('asistencia');\n
+        window.Api.solicitar('GET', ruta + '/asistencia-entrenamientos').then(function (respuesta) {\n
+            var asistencia = respuesta.datos;\n
+            poner(contenedor, 'porcentaje', conDato(asistencia.porcentaje));\n
+            ['presentes', 'faltas', 'faltas_justificadas'].forEach(function (campo) {\n
+                poner(contenedor, campo, String(asistencia[campo]));\n
+            });\n
+            listo(contenedor);\n
+        }, function (error) {\n
+            if (error.status === 404) {\n
+                // Sin alcance de entrenador sobre el jugador (DA-20): la ficha sigue, la pestaña no tiene datos para él.\n
+                mensaje(contenedor, tj.asistencia_no_disponible);\n
+                return;\n
+            }\n
+            mensaje(contenedor, tj.error_de_carga);\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    function alAbrirPorPrimeraVez(boton, cargar) {\n
+        var cargada = false;\n
+        boton.addEventListener('shown.bs.tab', function () {\n
+            if (!cargada) {\n
+                cargada = true;\n
+                cargar();\n
+            }\n
+        });\n
+    }\n
+\n
+    /*\n
+     * Baja del jugador (FRONT-R6, entrenador): POST /jugadores/{id}/baja con motivo y fecha (HU-29, RN-23). Es definitiva\n
+     * y la API no ofrece forma de revertirla, así que pide confirmación de peligro antes de enviar (CA-FOR-003).\n
+     */\n
+    var tarjetaBaja = document.getElementById('tarjeta-baja');\n
+    var formularioBaja = document.getElementById('formulario-baja');\n
+    var avisoBaja = document.getElementById('aviso-baja');\n
+    var nombreDelJugador = '';\n
+\n
+    function mostrarBaja(visible) {\n
+        tarjetaBaja.hidden = !visible;\n
+        formularioBaja.hidden = !visible;\n
+    }\n
+\n
+    document.getElementById('boton-baja').addEventListener('click', function () {\n
+        window.Formularios.limpiar(formularioBaja);\n
+        window.Formularios.ocultarAviso(avisoBaja);\n
+        mostrarBaja(true);\n
+        formularioBaja.elements.motivo.focus();\n
+    });\n
+\n
+    document.getElementById('cancelar-baja').addEventListener('click', function () {\n
+        mostrarBaja(false);\n
+    });\n
+\n
+    formularioBaja.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioBaja.querySelector('button[type="submit"]');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        window.Avisos.confirmar({\n
+            titulo: textos.plantel.baja_titulo.replace(':nombre', nombreDelJugador),\n
+            texto: textos.plantel.baja_texto,\n
+            boton: textos.plantel.baja_boton,\n
+            peligro: true\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioBaja);\n
+            window.Formularios.ocultarAviso(avisoBaja);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('POST', ruta + '/baja', window.Formularios.datos(formularioBaja))\n
+                .then(function () {\n
+                    return window.Avisos.exito(textos.plantel.baja_registrada).then(function () {\n
+                        window.location.reload();\n
+                    });\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioBaja, avisoBaja, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    /*\n
+     * Alertas, disponibilidad y avisos de lesión (FRONT-R4, docente y entrenador). Solo se muestra lo que manda la API:\n
+     * cada quien ve las alertas que le corresponden (DA-89, DA-90) y la nota de un aviso solo si la escribió o lo confirmó\n
+     * (DD-58); para los demás llega nula y se dice que no es visible.\n
+     */\n
+    var te = textos.estatus;\n
+    var equiposDelJugador = [];\n
+\n
+    function nombreDeEquipo(equipoId) {\n
+        var equipo = equiposDelJugador.find(function (candidato) { return candidato.equipo_id === equipoId; });\n
+        return equipo ? equipo.nombre : tj.sin_dato;\n
+    }\n
+\n
+    function cargarAlertas() {\n
+        var contenedor = panel('alertas');\n
+        window.Api.solicitar('GET', ruta + '/alertas').then(function (respuesta) {\n
+            var cuerpo = document.getElementById('alertas-del-jugador');\n
+            cuerpo.textContent = '';\n
+            if (respuesta.datos.length === 0) {\n
+                var celda = cuerpo.insertRow().insertCell();\n
+                celda.colSpan = 4;\n
+                celda.className = 'text-muted';\n
+                celda.textContent = te.sin_alertas;\n
+            }\n
+            respuesta.datos.forEach(function (alerta) {\n
+                var fila = cuerpo.insertRow();\n
+                fila.insertCell().textContent = window.Estatus.textoDeTipo(alerta.tipo);\n
+                fila.insertCell().textContent = window.Estatus.textoDeCausa(alerta.causa);\n
+                fila.insertCell().textContent = alerta.equipo_id ? nombreDeEquipo(alerta.equipo_id) : tj.sin_dato;\n
+                fila.insertCell().textContent = fechaHora(alerta.activada_en);\n
+            });\n
+            listo(contenedor);\n
+        }, function (error) {\n
+            if (error.status === 404) {\n
+                // Un jugador en baja o fuera de alcance no tiene alertas visibles (RN-23).\n
+                mensaje(contenedor, te.alertas_no_disponibles);\n
+                return;\n
+            }\n
+            mensaje(contenedor, tj.error_de_carga);\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    function cargarDisponibilidad() {\n
+        var contenedor = panel('disponibilidad');\n
+        window.Api.solicitar('GET', ruta + '/estado-disponibilidad').then(function (respuesta) {\n
+            var estado = respuesta.datos;\n
+            poner(contenedor, 'estado', te.estados[estado.estado]);\n
+            poner(contenedor, 'fecha_estimada_regreso', conDato(estado.fecha_estimada_regreso));\n
+            poner(contenedor, 'vigente_desde', fechaHora(estado.vigente_desde));\n
+            poner(contenedor, 'es_implicito', estado.es_implicito ? te.es_implicito : te.registrado);\n
+            poner(contenedor, 'requiere_actualizacion', estado.requiere_actualizacion ? tj.si : tj.no);\n
+            // Cambiar el estado o dar de alta solo procede si no es apto (409 sin_lesion_vigente); la API decide el resto.\n
+            cambiosDeEstado.classList.toggle('d-none', estado.estado === 'apto');\n
+            if (estado.estado !== 'apto') {\n
+                formularioEstado.elements.estado.value = estado.estado;\n
+                formularioEstado.elements.fecha_estimada_regreso.value = estado.fecha_estimada_regreso || '';\n
+            }\n
+            disponibilidadCargada = true;\n
+            listo(contenedor);\n
+            if (historialDeEstados) {\n
+                historialDeEstados.recargar();\n
+            } else {\n
+                historialDeEstados = historialDeSalud('tabla-historial-estados', '/historial/estados-disponibilidad', 'historial-del-estado-oficial');\n
+            }\n
+        }, function (error) {\n
+            mensaje(contenedor, error.status === 404 ? tj.no_disponible : tj.error_de_carga);\n
+            if (error.status !== 404) {\n
+                window.Avisos.error(error);\n
+            }\n
+        });\n
+    }\n
+\n
+    var tablaDeAvisos = null;\n
+    var formularioAviso = document.getElementById('formulario-aviso');\n
+    var avisoDeLesion = document.getElementById('aviso-de-lesion');\n
+\n
+    /** La columna de acciones (FRONT-R8b) solo se ve si el usuario es entrenador: se espera a la sesión antes de crear la tabla. */\n
+    function prepararAvisos() {\n
+        window.Sesion.usuario.then(function (usuario) {\n
+            esEntrenador = usuario.roles.indexOf('entrenador') !== -1;\n
+        }, function () {\n
+            esEntrenador = false;\n
+        }).then(function () {\n
+            tablaDeAvisos = window.Tabla.crear(document.getElementById('tabla-avisos'), {\n
+                ruta: ruta + '/avisos-lesion',\n
+                archivo: 'avisos-de-lesion',\n
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },\n
+                descargas: false,\n
+                columnas: [\n
+                    { data: 'fecha_aviso' },\n
+                    { data: 'estado', texto: function (estado) { return te.estados_de_aviso[estado] || estado; } },\n
+                    { data: 'reportado_por_jugador', texto: function (valor) { return valor ? tj.si : tj.no; } },\n
+                    { data: 'nota', texto: function (nota) { return nota === null ? te.nota_no_visible : nota; } },\n
+                    { data: 'es_propio', texto: function (valor) { return valor ? tj.si : tj.no; } },\n
+                    { data: 'id', clase: 'no-exportar', visible: esEntrenador, html: botonesDeAviso }\n
+                ]\n
+            });\n
+            historialDeAvisos = historialDeSalud('tabla-historial-avisos', '/historial/avisos-lesion', 'historial-de-avisos-de-lesion');\n
+        });\n
+    }\n
+\n
+    formularioAviso.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioAviso.querySelector('button[type="submit"]');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        window.Formularios.limpiar(formularioAviso);\n
+        window.Formularios.ocultarAviso(avisoDeLesion);\n
+        window.Formularios.ocupar(boton);\n
+        window.Api.solicitar('POST', ruta + '/avisos-lesion', window.Formularios.datos(formularioAviso))\n
+            .then(function () {\n
+                formularioAviso.reset();\n
+                window.Avisos.aviso(te.aviso_creado);\n
+                if (tablaDeAvisos) {\n
+                    tablaDeAvisos.recargar();\n
+                }\n
+            }, function (error) {\n
+                return window.Formularios.mostrarError(formularioAviso, avisoDeLesion, error);\n
+            })\n
+            .then(function () {\n
+                window.Formularios.liberar(boton);\n
+            });\n
+    });\n
+\n
+    /*\n
+     * Salud (FRONT-R8b, entrenador): confirmar o descartar un aviso pendiente (HU-20, HU-30), cambiar el estado oficial o\n
+     * dar de alta (solo su registrante: 403 no_es_registrante, RN-16), y las lesiones que el usuario registró, con su\n
+     * detalle y su corrección (RN-15). Cada envío pide confirmación (CA-FOR-003). Los tres historiales de salud (HU-26) van\n
+     * en su pestaña y, como toda tabla de salud, sin descargas (DAF-16).\n
+     */\n
+    var esEntrenador = false;\n
+    var avisoElegido = null;\n
+    var lesionElegida = null;\n
+    var disponibilidadCargada = false;\n
+    var historialDeAvisos = null;\n
+    var historialDeEstados = null;\n
+    var historialDeLesiones = null;\n
+    var tablaDeLesiones = null;\n
+    var cambiosDeEstado = document.getElementById('cambios-de-estado');\n
+    var formularioEstado = document.getElementById('formulario-estado');\n
+    var formularioAlta = document.getElementById('formulario-alta');\n
+    var formularioConfirmar = document.getElementById('formulario-confirmar-aviso');\n
+    var formularioDescartar = document.getElementById('formulario-descartar-aviso');\n
+    var formularioLesion = document.getElementById('formulario-lesion');\n
+    var tarjetaLesion = document.getElementById('tarjeta-lesion');\n
+    var camposDelDetalle = ['tipo', 'zona', 'causa', 'fecha_estimada_regreso', 'nota'];\n
+\n
+    function textoDeValorDeSalud(campo, valor) {\n
+        if (valor === null || valor === undefined) {\n
+            return tj.sin_dato;\n
+        }\n
+        if (campo === 'estado') {\n
+            return te.estados[valor] || te.estados_de_aviso[valor] || String(valor);\n
+        }\n
+        if (campo === 'causa') {\n
+            return te.causas[valor] || String(valor);\n
+        }\n
+        if (campo === 'reportado_por_jugador') {\n
+            return valor ? tj.si : tj.no;\n
+        }\n
+        if (campo === 'vigente_desde' || campo === 'vigente_hasta') {\n
+            return fechaHora(valor);\n
+        }\n
+        return String(valor);\n
+    }\n
+\n
+    /** Como el historial académico: al crear, los valores; al corregir, solo lo que cambió, «campo: antes → después». */\n
+    function textoDeCambiosDeSalud(datosNuevos, entrada) {\n
+        var antes = entrada.datos_anteriores || {};\n
+        var despues = datosNuevos || {};\n
+        var campos = Object.keys(Object.assign({}, antes, despues)).filter(function (campo) {\n
+            return campo !== 'id' && !/_id$/.test(campo);\n
+        });\n
+        return campos.map(function (campo) {\n
+            var nombre = te.campos_historial[campo] || campo;\n
+            if (entrada.datos_anteriores && datosNuevos) {\n
+                if (JSON.stringify(antes[campo]) === JSON.stringify(despues[campo])) {\n
+                    return null;\n
+                }\n
+                return nombre + ': ' + textoDeValorDeSalud(campo, antes[campo]) + ' → ' + textoDeValorDeSalud(campo, despues[campo]);\n
+            }\n
+            return nombre + ': ' + textoDeValorDeSalud(campo, datosNuevos ? despues[campo] : antes[campo]);\n
+        }).filter(function (parte) { return parte !== null; }).join('; ');\n
+    }\n
+\n
+    function historialDeSalud(tabla, sufijo, archivo) {\n
+        return window.Tabla.crear(document.getElementById(tabla), {\n
+            ruta: ruta + sufijo,\n
+            archivo: archivo,\n
+            titulo: function () { return document.getElementById('titulo-ficha').textContent; },\n
+            descargas: false,\n
+            columnas: [\n
+                { data: 'ocurrido_en', texto: fechaHora },\n
+                { data: 'operacion', texto: function (operacion) { return ta.operaciones[operacion] || operacion; } },\n
+                { data: 'datos_nuevos', texto: textoDeCambiosDeSalud },\n
+                { data: 'motivo', texto: conDato }\n
+            ]\n
+        });\n
+    }\n
+\n
+    /** Tras un cambio de salud se recarga lo que ya estaba a la vista: el estado oficial, las lesiones y sus historiales. */\n
+    function refrescarSalud() {\n
+        if (disponibilidadCargada) {\n
+            cargarDisponibilidad();\n
+        }\n
+        [tablaDeAvisos, historialDeAvisos, tablaDeLesiones, historialDeLesiones].forEach(function (tabla) {\n
+            if (tabla) {\n
+                tabla.recargar();\n
+            }\n
+        });\n
+    }\n
+\n
+    function botonesDeAviso(id, aviso) {\n
+        if (!esEntrenador || aviso.estado !== 'pendiente') {\n
+            return '';\n
+        }\n
+        return '[39;22m[39;1m<button type="button" class="btn btn-sm btn-outline-primary me-1" data-accion="confirmar">[39;22m[39;1m' + window.Tabla.escapar(te.confirmar) + '[39;22m[39;1m</button>[39;22m[39;1m' +\n
+            '[39;22m[39;1m<button type="button" class="btn btn-sm btn-outline-danger" data-accion="descartar">[39;22m[39;1m' + window.Tabla.escapar(te.descartar) + '[39;22m[39;1m</button>[39;22m[39;1m';\n
+    }\n
+\n
+    /** Con apto, el contrato prohíbe el detalle de la lesión y la nota (DD-57): se deshabilitan y Formularios.datos no los envía. */\n
+    function ajustarConfirmacion() {\n
+        var apto = formularioConfirmar.elements.estado.value === 'apto';\n
+        camposDelDetalle.forEach(function (campo) {\n
+            formularioConfirmar.elements[campo].disabled = apto;\n
+        });\n
+        document.getElementById('detalle-de-confirmacion').hidden = apto;\n
+    }\n
+\n
+    function abrirTarjeta(id, formulario) {\n
+        ['tarjeta-confirmar-aviso', 'tarjeta-descartar-aviso'].forEach(function (otra) {\n
+            document.getElementById(otra).hidden = otra !== id;\n
+        });\n
+        formulario.reset();\n
+        window.Formularios.limpiar(formulario);\n
+        window.Formularios.ocultarAviso(document.getElementById(id.replace('tarjeta-', 'aviso-')));\n
+        document.getElementById(id).scrollIntoView({ block: 'nearest' });\n
+    }\n
+\n
+    formularioConfirmar.elements.estado.addEventListener('change', ajustarConfirmacion);\n
+\n
+    document.getElementById('tabla-avisos').addEventListener('click', function (evento) {\n
+        var boton = evento.target.closest('button[data-accion]');\n
+        if (!boton || !tablaDeAvisos) {\n
+            return;\n
+        }\n
+        avisoElegido = tablaDeAvisos.dt.row(boton.closest('tr')).data();\n
+        if (boton.dataset.accion === 'confirmar') {\n
+            abrirTarjeta('tarjeta-confirmar-aviso', formularioConfirmar);\n
+            ajustarConfirmacion();\n
+            formularioConfirmar.elements.estado.focus();\n
+        } else {\n
+            abrirTarjeta('tarjeta-descartar-aviso', formularioDescartar);\n
+            formularioDescartar.elements.nota_descarte.focus();\n
+        }\n
+    });\n
+\n
+    document.querySelectorAll('[data-cerrar]').forEach(function (boton) {\n
+        boton.addEventListener('click', function () {\n
+            document.getElementById(boton.dataset.cerrar).hidden = true;\n
+        });\n
+    });\n
+\n
+    formularioConfirmar.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioConfirmar.querySelector('button[type="submit"]');\n
+        var aviso = document.getElementById('aviso-confirmar-aviso');\n
+        if (boton.disabled || !avisoElegido) {\n
+            return;\n
+        }\n
+        var datos = window.Formularios.datos(formularioConfirmar);\n
+        window.Avisos.confirmar({\n
+            titulo: te.confirmar_aviso_titulo,\n
+            texto: te.confirmar_aviso_texto,\n
+            boton: te.confirmar_aviso_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioConfirmar);\n
+            window.Formularios.ocultarAviso(aviso);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/confirmacion', datos)\n
+                .then(function () {\n
+                    document.getElementById('tarjeta-confirmar-aviso').hidden = true;\n
+                    window.Avisos.aviso(te.aviso_confirmado);\n
+                    refrescarSalud();\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioConfirmar, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    formularioDescartar.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioDescartar.querySelector('button[type="submit"]');\n
+        var aviso = document.getElementById('aviso-descartar-aviso');\n
+        if (boton.disabled || !avisoElegido) {\n
+            return;\n
+        }\n
+        var datos = window.Formularios.datos(formularioDescartar);\n
+        window.Avisos.confirmar({\n
+            titulo: te.descartar_titulo.replace(':fecha', avisoElegido.fecha_aviso),\n
+            texto: te.descartar_texto,\n
+            boton: te.descartar_boton,\n
+            peligro: true\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioDescartar);\n
+            window.Formularios.ocultarAviso(aviso);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/descarte', datos)\n
+                .then(function () {\n
+                    document.getElementById('tarjeta-descartar-aviso').hidden = true;\n
+                    window.Avisos.aviso(te.aviso_descartado);\n
+                    refrescarSalud();\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioDescartar, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    formularioEstado.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioEstado.querySelector('button[type="submit"]');\n
+        var aviso = document.getElementById('aviso-estado');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        var datos = window.Formularios.datos(formularioEstado);\n
+        window.Avisos.confirmar({\n
+            titulo: te.cambiar_estado_titulo.replace(':estado', te.estados[datos.estado] || datos.estado),\n
+            texto: te.cambiar_estado_texto,\n
+            boton: te.cambiar_estado_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioEstado);\n
+            window.Formularios.ocultarAviso(aviso);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('PATCH', ruta + '/estado-disponibilidad', datos)\n
+                .then(function () {\n
+                    window.Avisos.aviso(te.estado_cambiado);\n
+                    refrescarSalud();\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioEstado, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    formularioAlta.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioAlta.querySelector('button[type="submit"]');\n
+        var aviso = document.getElementById('aviso-alta');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        var datos = window.Formularios.datos(formularioAlta);\n
+        window.Avisos.confirmar({\n
+            titulo: te.alta_titulo,\n
+            texto: te.alta_texto,\n
+            boton: te.alta_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioAlta);\n
+            window.Formularios.ocultarAviso(aviso);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('POST', ruta + '/estado-disponibilidad/alta', datos)\n
+                .then(function () {\n
+                    formularioAlta.reset();\n
+                    window.Avisos.aviso(te.alta_registrada);\n
+                    refrescarSalud();\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioAlta, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    function pintarLesion(lesion) {\n
+        var datos = document.getElementById('datos-lesion');\n
+        ['tipo', 'zona', 'fecha_inicio', 'fecha_estimada_regreso'].forEach(function (campo) {\n
+            poner(datos, campo, lesion[campo]);\n
+        });\n
+        poner(datos, 'causa', te.causas[lesion.causa] || lesion.causa);\n
+        poner(datos, 'fecha_alta', conDato(lesion.fecha_alta));\n
+        poner(datos, 'nota', lesion.nota === null ? te.sin_nota : lesion.nota);\n
+        poner(datos, 'actualizado_en', fechaHora(lesion.actualizado_en));\n
+        formularioLesion.elements.tipo.value = lesion.tipo;\n
+        formularioLesion.elements.zona.value = lesion.zona;\n
+        formularioLesion.elements.causa.value = lesion.causa;\n
+        formularioLesion.elements.nota.value = lesion.nota || '';\n
+    }\n
+\n
+    function verLesion(id) {\n
+        lesionElegida = id;\n
+        window.Formularios.limpiar(formularioLesion);\n
+        window.Formularios.ocultarAviso(document.getElementById('aviso-correccion-lesion'));\n
+        window.Api.solicitar('GET', '/lesiones/' + encodeURIComponent(id)).then(function (respuesta) {\n
+            pintarLesion(respuesta.datos);\n
+            tarjetaLesion.hidden = false;\n
+            tarjetaLesion.scrollIntoView({ block: 'nearest' });\n
+        }, function (error) {\n
+            tarjetaLesion.hidden = true;\n
+            window.Avisos.error(error.status === 404 ? te.lesion_no_disponible : error);\n
+        });\n
+    }\n
+\n
+    function prepararLesiones() {\n
+        tablaDeLesiones = window.Tabla.crear(document.getElementById('tabla-lesiones'), {\n
+            ruta: ruta + '/lesiones',\n
+            archivo: 'lesiones',\n
+            titulo: function () { return document.getElementById('titulo-ficha').textContent; },\n
+            descargas: false,\n
+            columnas: [\n
+                { data: 'tipo' },\n
+                { data: 'zona' },\n
+                { data: 'causa', texto: function (causa) { return te.causas[causa] || causa; } },\n
+                { data: 'fecha_inicio' },\n
+                { data: 'fecha_estimada_regreso' },\n
+                { data: 'fecha_alta', texto: conDato },\n
+                {\n
+                    data: 'id',\n
+                    clase: 'no-exportar',\n
+                    html: function () {\n
+                        return '[39;22m[39;1m<button type="button" class="btn btn-sm btn-outline-secondary boton-ver-lesion">[39;22m[39;1m' + window.Tabla.escapar(te.ver) + '[39;22m[39;1m</button>[39;22m[39;1m';\n
+                    }\n
+                }\n
+            ]\n
+        });\n
+        historialDeLesiones = historialDeSalud('tabla-historial-lesiones', '/historial/lesiones', 'historial-de-lesiones');\n
+    }\n
+\n
+    document.getElementById('tabla-lesiones').addEventListener('click', function (evento) {\n
+        var boton = evento.target.closest('.boton-ver-lesion');\n
+        if (boton && tablaDeLesiones) {\n
+            verLesion(tablaDeLesiones.dt.row(boton.closest('tr')).data().id);\n
+        }\n
+    });\n
+\n
+    formularioLesion.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioLesion.querySelector('button[type="submit"]');\n
+        var aviso = document.getElementById('aviso-correccion-lesion');\n
+        if (boton.disabled || !lesionElegida) {\n
+            return;\n
+        }\n
+        var datos = window.Formularios.datos(formularioLesion);\n
+        window.Avisos.confirmar({\n
+            titulo: te.corregir_lesion_titulo,\n
+            texto: te.corregir_lesion_texto,\n
+            boton: te.corregir_lesion_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioLesion);\n
+            window.Formularios.ocultarAviso(aviso);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('PATCH', '/lesiones/' + encodeURIComponent(lesionElegida), datos)\n
+                .then(function (respuesta) {\n
+                    pintarLesion(respuesta.datos);\n
+                    window.Avisos.aviso(te.lesion_corregida);\n
+                    refrescarSalud();\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioLesion, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    /*\n
+     * Historial académico (FRONT-R5b, docente): GET /jugadores/{id}/historial/calificaciones y /historial/asistencias-clase\n
+     * (HU-26). La API solo entrega los cambios de las materias del docente (DD-48). datos_anteriores y datos_nuevos son la\n
+     * fila completa (DD-39): al crear solo hay nuevos, al eliminar solo anteriores, y al corregir se muestran los campos\n
+     * que cambiaron, como «campo: antes → después». Los identificadores (*_id) no se muestran: no dicen nada a quien lee.\n
+     */\n
+    var ta = textos.academico;\n
+\n
+    function textoDeValorHistorico(campo, valor) {\n
+        if (valor === null || valor === undefined) {\n
+            return tj.sin_dato;\n
+        }\n
+        if (campo === 'estado') {\n
+            return ta.estados[valor] || String(valor);\n
+        }\n
+        if (campo === 'tipo') {\n
+            return ta.tipos[valor] || String(valor);\n
+        }\n
+        return String(valor);\n
+    }\n
+\n
+    function textoDeCambios(datosNuevos, entrada) {\n
+        var antes = entrada.datos_anteriores || {};\n
+        var despues = datosNuevos || {};\n
+        var campos = Object.keys(Object.assign({}, antes, despues)).filter(function (campo) {\n
+            return campo !== 'id' && !/_id$/.test(campo);\n
+        });\n
+        return campos.map(function (campo) {\n
+            var nombre = ta.campos_historial[campo] || campo;\n
+            if (entrada.datos_anteriores && datosNuevos) {\n
+                if (JSON.stringify(antes[campo]) === JSON.stringify(despues[campo])) {\n
+                    return null;\n
+                }\n
+                return nombre + ': ' + textoDeValorHistorico(campo, antes[campo]) + ' → ' + textoDeValorHistorico(campo, despues[campo]);\n
+            }\n
+            return nombre + ': ' + textoDeValorHistorico(campo, datosNuevos ? despues[campo] : antes[campo]);\n
+        }).filter(function (parte) { return parte !== null; }).join('; ');\n
+    }\n
+\n
+    function prepararHistorial() {\n
+        [['tabla-historial-calificaciones', '/historial/calificaciones', 'historial-de-calificaciones'],\n
+            ['tabla-historial-asistencias', '/historial/asistencias-clase', 'historial-de-asistencia-a-clase']].forEach(function (tabla) {\n
+            window.Tabla.crear(document.getElementById(tabla[0]), {\n
+                ruta: ruta + tabla[1],\n
+                archivo: tabla[2],\n
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },\n
+                columnas: [\n
+                    { data: 'ocurrido_en', texto: fechaHora },\n
+                    { data: 'operacion', texto: function (operacion) { return ta.operaciones[operacion] || operacion; } },\n
+                    { data: 'autor', texto: function (autor) { return autor === null ? ta.sin_autor : conDato(autor.nombre); } },\n
+                    { data: 'datos_nuevos', texto: textoDeCambios },\n
+                    { data: 'motivo', texto: conDato }\n
+                ]\n
+            });\n
+        });\n
+    }\n
+\n
+    /*\n
+     * Gráficos (FRONT-R9, docente y entrenador): GET /jugadores/{id}/graficos (HU-25, DA-105). La API omite el campo que el\n
+     * usuario no puede ver, y su bloque no se muestra; quien tiene los dos roles ve los de cada uno. Las series llegan ya\n
+     * calculadas: aquí solo se dibujan (comun/graficas.js).\n
+     */\n
+    var tg = textos.graficas;\n
+\n
+    function nombreDeMateria(serieDeMateria) {\n
+        return serieDeMateria.asignatura.clave + ' ' + serieDeMateria.asignatura.nombre;\n
+    }\n
+\n
+    function cargarGraficos() {\n
+        var contenedor = panel('graficos');\n
+        window.Api.solicitar('GET', ruta + '/graficos').then(function (respuesta) {\n
+            var graficos = respuesta.datos;\n
+            listo(contenedor);\n
+\n
+            function bloque(campo) {\n
+                return contenedor.querySelector('[data-campo="' + campo + '"]');\n
+            }\n
+\n
+            function sola(campo, datos, tipo, eje, alto) {\n
+                var elemento = bloque(campo);\n
+                if (!datos) {\n
+                    window.Graficas.ocultar(elemento);\n
+                    return;\n
+                }\n
+                window.Graficas.dibujar(elemento, {\n
+                    tipo: tipo,\n
+                    eje: eje,\n
+                    alto: alto,\n
+                    series: [{ nombre: elemento.querySelector('.card-title').textContent, datos: datos }]\n
+                });\n
+            }\n
+\n
+            function porMateria(campo, materias, tipo, eje) {\n
+                if (!Array.isArray(materias)) {\n
+                    window.Graficas.ocultar(bloque(campo));\n
+                    return;\n
+                }\n
+                window.Graficas.dibujar(bloque(campo), {\n
+                    tipo: tipo,\n
+                    eje: eje,\n
+                    series: materias.map(function (materia) { return { nombre: nombreDeMateria(materia), datos: materia.serie }; })\n
+                });\n
+            }\n
+\n
+            var mediciones = graficos.mediciones || {};\n
+            sola('rendimiento_partidos', graficos.rendimiento_partidos, 'line', 'fecha');\n
+            sola('asistencia_entrenamientos', graficos.asistencia_entrenamientos, 'bar', 'mes');\n
+            sola('mediciones.peso_kg', mediciones.peso_kg, 'line', 'mes', 200);\n
+            sola('mediciones.estatura_cm', mediciones.estatura_cm, 'line', 'mes', 200);\n
+            sola('mediciones.imc', mediciones.imc, 'line', 'mes', 200);\n
+            sola('resumen_academico', graficos.resumen_academico, 'bar', 'periodo');\n
+            porMateria('calificaciones', graficos.calificaciones, 'line', 'fecha');\n
+            porMateria('asistencia_clases', graficos.asistencia_clases, 'bar', 'mes');\n
+        }, function (error) {\n
+            if (error.status === 404) {\n
+                mensaje(contenedor, tg.no_disponible);\n
+                return;\n
+            }\n
+            mensaje(contenedor, tj.error_de_carga);\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-graficos'), cargarGraficos);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-historial'), prepararHistorial);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-academica'), cargarSituacionAcademica);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-asistencia'), cargarAsistencia);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-alertas'), cargarAlertas);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-disponibilidad'), cargarDisponibilidad);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-avisos'), prepararAvisos);\n
+    alAbrirPorPrimeraVez(document.getElementById('boton-lesiones'), prepararLesiones);\n
+    cargarDatos();\n
+})();\n
+' matches PCRE pattern "/window\.Avisos\.aviso\(te\.aviso_creado\);\s*if \(tablaDeAvisos\) \{\s*tablaDeAvisos\.recargar\(\);\s*\}\s*if \(historialDeAvisos\) \{\s*historialDeAvisos\.recargar\(\);\s*\}/".[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m237[39m
+    233▕     $script = scriptDeLaFicha();
+    234▕ 
+    235▕     expect($script)->toMatch('/function refrescarSalud\(\) \{\s*if \(disponibilidadCargada\) \{\s*cargarDisponibilidad\(\);\s*\}\s*\[tablaDeAvisos, historialDeAvisos, tablaDeLesiones, historialDeLesiones\]\.forEach\(function \(tabla\) \{\s*if \(tabla\) \{\s*tabla\.recargar\(\);/')
+    236▕         ->and(preg_match_all('/window\.Avisos\.aviso\(te\.(?:aviso_confirmado|aviso_descartado|estado_cambiado|alta_registrada|lesion_corregida)\);\s*refrescarSalud\(\);/', $script))->toBe(5)
+  ➜ 237▕         ->and($script)->toMatch('/window\.Avisos\.aviso\(te\.aviso_creado\);\s*if \(tablaDeAvisos\) \{\s*tablaDeAvisos\.recargar\(\);\s*\}\s*if \(historialDeAvisos\) \{\s*historialDeAvisos\.recargar\(\);\s*\}/');
+    238▕ });
+    239▕
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m237[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m9 passed[39;22m[90m (128 assertions)[39m
+  [90mDuration:[39m [39m2.50s[39m
+
+salida=1

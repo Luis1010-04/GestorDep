@@ -30,8 +30,9 @@
         if (detalle.status === 0) {
             return textos.sin_conexion;
         }
+        // no_es_registrante (FRONT-R8b): solo quien registró el estado oficial lo cambia; su mensaje dice por qué.
         if (detalle.status === 403) {
-            return textos.sin_autorizacion;
+            return detalle.codigo === 'no_es_registrante' && detalle.mensaje ? detalle.mensaje : textos.sin_autorizacion;
         }
         if (detalle.status === 404) {
             return textos.no_disponible;

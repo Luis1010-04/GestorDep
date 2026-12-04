@@ -70,6 +70,9 @@
                     <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>
                         <button class="nav-link" id="boton-avisos" data-bs-toggle="tab" data-bs-target="#pestana-avisos" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.avisos') }}</button>
                     </li>
+                    <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                        <button class="nav-link" id="boton-lesiones" data-bs-toggle="tab" data-bs-target="#pestana-lesiones" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.lesiones') }}</button>
+                    </li>
                     <li class="nav-item" role="presentation" data-roles="docente" hidden>
                         <button class="nav-link" id="boton-historial" data-bs-toggle="tab" data-bs-target="#pestana-historial" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.historial') }}</button>
                     </li>
@@ -192,6 +195,56 @@
                                 <dt class="col-sm-4">{{ __('interfaz.disponibilidad.requiere_actualizacion') }}</dt>
                                 <dd class="col-sm-8" data-campo="requiere_actualizacion"></dd>
                             </dl>
+                            <div id="acciones-de-disponibilidad" data-roles="entrenador" hidden>
+                                <div id="cambios-de-estado" class="d-none">
+                                    <h2 class="card-title">{{ __('interfaz.disponibilidad.cambiar_titulo') }}</h2>
+                                    <p class="text-muted small">{{ __('interfaz.disponibilidad.cambiar_ayuda') }}</p>
+                                    <div id="aviso-estado" class="alert alert-danger d-none" role="alert"></div>
+                                    <form id="formulario-estado" data-endpoint="PATCH /jugadores/{jugador}/estado-disponibilidad" class="row g-3" novalidate>
+                                        <div class="col-sm-6">
+                                            <label for="estado-oficial" class="form-label">{{ __('interfaz.avisos.estado') }}</label>
+                                            <select class="form-select" id="estado-oficial" name="estado">
+                                                @foreach (['con_molestia', 'lesionado'] as $estado)
+                                                    <option value="{{ $estado }}">{{ __('interfaz.js.estatus.estados.'.$estado) }}</option>
+                                                @endforeach
+                                            </select>
+                                            <div class="invalid-feedback" data-error-de="estado"></div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label for="regreso-estado" class="form-label">{{ __('interfaz.disponibilidad.fecha_estimada_regreso') }}</label>
+                                            <input type="date" class="form-control" id="regreso-estado" name="fecha_estimada_regreso">
+                                            <div class="invalid-feedback" data-error-de="fecha_estimada_regreso"></div>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-primary">{{ __('interfaz.disponibilidad.guardar_estado') }}</button>
+                                        </div>
+                                    </form>
+                                    <h2 class="card-title mt-3">{{ __('interfaz.disponibilidad.alta_titulo') }}</h2>
+                                    <p class="text-muted small">{{ __('interfaz.disponibilidad.alta_ayuda') }}</p>
+                                    <div id="aviso-alta" class="alert alert-danger d-none" role="alert"></div>
+                                    <form id="formulario-alta" data-endpoint="POST /jugadores/{jugador}/estado-disponibilidad/alta" class="row g-3" novalidate>
+                                        <div class="col-sm-6">
+                                            <label for="fecha-alta" class="form-label">{{ __('interfaz.disponibilidad.fecha_alta') }}</label>
+                                            <input type="date" class="form-control" id="fecha-alta" name="fecha_alta" data-opcional>
+                                            <div class="invalid-feedback" data-error-de="fecha_alta"></div>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-success">{{ __('interfaz.disponibilidad.guardar_alta') }}</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <h2 class="card-title mt-3">{{ __('interfaz.disponibilidad.historial_titulo') }}</h2>
+                            <table id="tabla-historial-estados" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/estados-disponibilidad">
+                                <thead>
+                                    <tr>
+                                        <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                        <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                        <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                        <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="pestana-avisos" role="tabpanel">
@@ -228,6 +281,171 @@
                                     <th data-campo="reportado_por_jugador">{{ __('interfaz.avisos.columnas.reportado_por_jugador') }}</th>
                                     <th data-campo="nota">{{ __('interfaz.avisos.columnas.nota') }}</th>
                                     <th data-campo="es_propio">{{ __('interfaz.avisos.columnas.es_propio') }}</th>
+                                    <th class="no-exportar" data-campo="id">{{ __('interfaz.avisos.columnas.acciones') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div id="tarjeta-confirmar-aviso" class="border rounded p-3 mt-3" hidden>
+                            <h2 class="card-title pt-0">{{ __('interfaz.avisos.confirmar_titulo') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.avisos.confirmar_ayuda') }}</p>
+                            <div id="aviso-confirmar-aviso" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-confirmar-aviso" data-endpoint="POST /avisos-lesion/{aviso}/confirmacion" class="row g-3" novalidate>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="estado-confirmado" class="form-label">{{ __('interfaz.avisos.estado') }}</label>
+                                    <select class="form-select" id="estado-confirmado" name="estado">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                        @foreach (['apto', 'con_molestia', 'lesionado'] as $estado)
+                                            <option value="{{ $estado }}">{{ __('interfaz.js.estatus.estados.'.$estado) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="estado"></div>
+                                </div>
+                                <div class="col-12 row g-3 m-0 p-0" id="detalle-de-confirmacion">
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label for="tipo-confirmado" class="form-label">{{ __('interfaz.avisos.tipo') }}</label>
+                                        <input type="text" class="form-control" id="tipo-confirmado" name="tipo">
+                                        <div class="invalid-feedback" data-error-de="tipo"></div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label for="zona-confirmada" class="form-label">{{ __('interfaz.avisos.zona') }}</label>
+                                        <input type="text" class="form-control" id="zona-confirmada" name="zona">
+                                        <div class="invalid-feedback" data-error-de="zona"></div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label for="causa-confirmada" class="form-label">{{ __('interfaz.avisos.causa') }}</label>
+                                        <select class="form-select" id="causa-confirmada" name="causa">
+                                            <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                            @foreach (['entrenamiento', 'partido', 'otra'] as $causa)
+                                                <option value="{{ $causa }}">{{ __('interfaz.js.estatus.causas.'.$causa) }}</option>
+                                            @endforeach
+                                        </select>
+                                        <div class="invalid-feedback" data-error-de="causa"></div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label for="regreso-confirmado" class="form-label">{{ __('interfaz.avisos.fecha_estimada_regreso') }}</label>
+                                        <input type="date" class="form-control" id="regreso-confirmado" name="fecha_estimada_regreso">
+                                        <div class="invalid-feedback" data-error-de="fecha_estimada_regreso"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="nota-confirmada" class="form-label">{{ __('interfaz.avisos.nota_opcional') }}</label>
+                                        <textarea class="form-control" id="nota-confirmada" name="nota" rows="2" data-opcional></textarea>
+                                        <div class="invalid-feedback" data-error-de="nota"></div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">{{ __('interfaz.avisos.guardar_confirmacion') }}</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cerrar="tarjeta-confirmar-aviso">{{ __('interfaz.formulario.cancelar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div id="tarjeta-descartar-aviso" class="border rounded p-3 mt-3" hidden>
+                            <h2 class="card-title pt-0">{{ __('interfaz.avisos.descartar_titulo') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.avisos.descartar_ayuda') }}</p>
+                            <div id="aviso-descartar-aviso" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-descartar-aviso" data-endpoint="POST /avisos-lesion/{aviso}/descarte" class="row g-3" novalidate>
+                                <div class="col-12">
+                                    <label for="nota-descarte" class="form-label">{{ __('interfaz.avisos.nota_descarte') }}</label>
+                                    <textarea class="form-control" id="nota-descarte" name="nota_descarte" rows="2"></textarea>
+                                    <div class="invalid-feedback" data-error-de="nota_descarte"></div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-danger">{{ __('interfaz.avisos.guardar_descarte') }}</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cerrar="tarjeta-descartar-aviso">{{ __('interfaz.formulario.cancelar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                        <h2 class="card-title mt-3">{{ __('interfaz.avisos.historial_titulo') }}</h2>
+                        <table id="tabla-historial-avisos" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/avisos-lesion">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="pestana-lesiones" role="tabpanel">
+                        <h2 class="card-title">{{ __('interfaz.lesiones.titulo') }}</h2>
+                        <p class="text-muted small">{{ __('interfaz.lesiones.ayuda') }}</p>
+                        <table id="tabla-lesiones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/lesiones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="tipo">{{ __('interfaz.lesiones.columnas.tipo') }}</th>
+                                    <th data-campo="zona">{{ __('interfaz.lesiones.columnas.zona') }}</th>
+                                    <th data-campo="causa">{{ __('interfaz.lesiones.columnas.causa') }}</th>
+                                    <th data-campo="fecha_inicio">{{ __('interfaz.lesiones.columnas.fecha_inicio') }}</th>
+                                    <th data-campo="fecha_estimada_regreso">{{ __('interfaz.lesiones.columnas.fecha_estimada_regreso') }}</th>
+                                    <th data-campo="fecha_alta">{{ __('interfaz.lesiones.columnas.fecha_alta') }}</th>
+                                    <th class="no-exportar" data-campo="id">{{ __('interfaz.lesiones.columnas.acciones') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div id="tarjeta-lesion" class="border rounded p-3 mt-3" hidden>
+                            <div id="datos-lesion" data-endpoint="GET /lesiones/{lesion}">
+                                <h2 class="card-title pt-0">{{ __('interfaz.lesiones.detalle_titulo') }}</h2>
+                                <dl class="row">
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.tipo') }}</dt>
+                                    <dd class="col-sm-8" data-campo="tipo"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.zona') }}</dt>
+                                    <dd class="col-sm-8" data-campo="zona"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.causa') }}</dt>
+                                    <dd class="col-sm-8" data-campo="causa"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.fecha_inicio') }}</dt>
+                                    <dd class="col-sm-8" data-campo="fecha_inicio"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.fecha_estimada_regreso') }}</dt>
+                                    <dd class="col-sm-8" data-campo="fecha_estimada_regreso"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.columnas.fecha_alta') }}</dt>
+                                    <dd class="col-sm-8" data-campo="fecha_alta"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.nota') }}</dt>
+                                    <dd class="col-sm-8" data-campo="nota"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.lesiones.actualizado_en') }}</dt>
+                                    <dd class="col-sm-8" data-campo="actualizado_en"></dd>
+                                </dl>
+                            </div>
+                            <h3 class="card-title">{{ __('interfaz.lesiones.corregir_titulo') }}</h3>
+                            <p class="text-muted small">{{ __('interfaz.lesiones.corregir_ayuda') }}</p>
+                            <div id="aviso-correccion-lesion" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-lesion" data-endpoint="PATCH /lesiones/{lesion}" class="row g-3" novalidate>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="tipo-lesion" class="form-label">{{ __('interfaz.avisos.tipo') }}</label>
+                                    <input type="text" class="form-control" id="tipo-lesion" name="tipo">
+                                    <div class="invalid-feedback" data-error-de="tipo"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="zona-lesion" class="form-label">{{ __('interfaz.avisos.zona') }}</label>
+                                    <input type="text" class="form-control" id="zona-lesion" name="zona">
+                                    <div class="invalid-feedback" data-error-de="zona"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="causa-lesion" class="form-label">{{ __('interfaz.avisos.causa') }}</label>
+                                    <select class="form-select" id="causa-lesion" name="causa">
+                                        @foreach (['entrenamiento', 'partido', 'otra'] as $causa)
+                                            <option value="{{ $causa }}">{{ __('interfaz.js.estatus.causas.'.$causa) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="causa"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="nota-lesion" class="form-label">{{ __('interfaz.lesiones.nota_opcional') }}</label>
+                                    <textarea class="form-control" id="nota-lesion" name="nota" rows="2" data-opcional></textarea>
+                                    <div class="invalid-feedback" data-error-de="nota"></div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">{{ __('interfaz.lesiones.guardar') }}</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-cerrar="tarjeta-lesion">{{ __('interfaz.lesiones.cerrar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                        <h2 class="card-title mt-3">{{ __('interfaz.lesiones.historial_titulo') }}</h2>
+                        <table id="tabla-historial-lesiones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/lesiones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
                                 </tr>
                             </thead>
                         </table>

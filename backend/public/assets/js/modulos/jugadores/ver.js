@@ -275,7 +275,19 @@
             poner(contenedor, 'vigente_desde', fechaHora(estado.vigente_desde));
             poner(contenedor, 'es_implicito', estado.es_implicito ? te.es_implicito : te.registrado);
             poner(contenedor, 'requiere_actualizacion', estado.requiere_actualizacion ? tj.si : tj.no);
+            // Cambiar el estado o dar de alta solo procede si no es apto (409 sin_lesion_vigente); la API decide el resto.
+            cambiosDeEstado.classList.toggle('d-none', estado.estado === 'apto');
+            if (estado.estado !== 'apto') {
+                formularioEstado.elements.estado.value = estado.estado;
+                formularioEstado.elements.fecha_estimada_regreso.value = estado.fecha_estimada_regreso || '';
+            }
+            disponibilidadCargada = true;
             listo(contenedor);
+            if (historialDeEstados) {
+                historialDeEstados.recargar();
+            } else {
+                historialDeEstados = historialDeSalud('tabla-historial-estados', '/historial/estados-disponibilidad', 'historial-del-estado-oficial');
+            }
         }, function (error) {
             mensaje(contenedor, error.status === 404 ? tj.no_disponible : tj.error_de_carga);
             if (error.status !== 404) {
@@ -288,19 +300,28 @@
     var formularioAviso = document.getElementById('formulario-aviso');
     var avisoDeLesion = document.getElementById('aviso-de-lesion');
 
+    /** La columna de acciones (FRONT-R8b) solo se ve si el usuario es entrenador: se espera a la sesión antes de crear la tabla. */
     function prepararAvisos() {
-        tablaDeAvisos = window.Tabla.crear(document.getElementById('tabla-avisos'), {
-            ruta: ruta + '/avisos-lesion',
-            archivo: 'avisos-de-lesion',
-            titulo: function () { return document.getElementById('titulo-ficha').textContent; },
-            descargas: false,
-            columnas: [
-                { data: 'fecha_aviso' },
-                { data: 'estado', texto: function (estado) { return te.estados_de_aviso[estado] || estado; } },
-                { data: 'reportado_por_jugador', texto: function (valor) { return valor ? tj.si : tj.no; } },
-                { data: 'nota', texto: function (nota) { return nota === null ? te.nota_no_visible : nota; } },
-                { data: 'es_propio', texto: function (valor) { return valor ? tj.si : tj.no; } }
-            ]
+        window.Sesion.usuario.then(function (usuario) {
+            esEntrenador = usuario.roles.indexOf('entrenador') !== -1;
+        }, function () {
+            esEntrenador = false;
+        }).then(function () {
+            tablaDeAvisos = window.Tabla.crear(document.getElementById('tabla-avisos'), {
+                ruta: ruta + '/avisos-lesion',
+                archivo: 'avisos-de-lesion',
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+                descargas: false,
+                columnas: [
+                    { data: 'fecha_aviso' },
+                    { data: 'estado', texto: function (estado) { return te.estados_de_aviso[estado] || estado; } },
+                    { data: 'reportado_por_jugador', texto: function (valor) { return valor ? tj.si : tj.no; } },
+                    { data: 'nota', texto: function (nota) { return nota === null ? te.nota_no_visible : nota; } },
+                    { data: 'es_propio', texto: function (valor) { return valor ? tj.si : tj.no; } },
+                    { data: 'id', clase: 'no-exportar', visible: esEntrenador, html: botonesDeAviso }
+                ]
+            });
+            historialDeAvisos = historialDeSalud('tabla-historial-avisos', '/historial/avisos-lesion', 'historial-de-avisos-de-lesion');
         });
     }
 
@@ -320,12 +341,380 @@
                 if (tablaDeAvisos) {
                     tablaDeAvisos.recargar();
                 }
+                if (historialDeAvisos) {
+                    historialDeAvisos.recargar();
+                }
             }, function (error) {
                 return window.Formularios.mostrarError(formularioAviso, avisoDeLesion, error);
             })
             .then(function () {
                 window.Formularios.liberar(boton);
             });
+    });
+
+    /*
+     * Salud (FRONT-R8b, entrenador): confirmar o descartar un aviso pendiente (HU-20, HU-30), cambiar el estado oficial o
+     * dar de alta (solo su registrante: 403 no_es_registrante, RN-16), y las lesiones que el usuario registró, con su
+     * detalle y su corrección (RN-15). Cada envío pide confirmación (CA-FOR-003). Los tres historiales de salud (HU-26) van
+     * en su pestaña y, como toda tabla de salud, sin descargas (DAF-16).
+     */
+    var esEntrenador = false;
+    var avisoElegido = null;
+    var lesionElegida = null;
+    var disponibilidadCargada = false;
+    var historialDeAvisos = null;
+    var historialDeEstados = null;
+    var historialDeLesiones = null;
+    var tablaDeLesiones = null;
+    var cambiosDeEstado = document.getElementById('cambios-de-estado');
+    var formularioEstado = document.getElementById('formulario-estado');
+    var formularioAlta = document.getElementById('formulario-alta');
+    var formularioConfirmar = document.getElementById('formulario-confirmar-aviso');
+    var formularioDescartar = document.getElementById('formulario-descartar-aviso');
+    var formularioLesion = document.getElementById('formulario-lesion');
+    var tarjetaLesion = document.getElementById('tarjeta-lesion');
+    var camposDelDetalle = ['tipo', 'zona', 'causa', 'fecha_estimada_regreso', 'nota'];
+
+    function textoDeValorDeSalud(campo, valor) {
+        if (valor === null || valor === undefined) {
+            return tj.sin_dato;
+        }
+        if (campo === 'estado') {
+            return te.estados[valor] || te.estados_de_aviso[valor] || String(valor);
+        }
+        if (campo === 'causa') {
+            return te.causas[valor] || String(valor);
+        }
+        if (campo === 'reportado_por_jugador') {
+            return valor ? tj.si : tj.no;
+        }
+        if (campo === 'vigente_desde' || campo === 'vigente_hasta') {
+            return fechaHora(valor);
+        }
+        return String(valor);
+    }
+
+    /** Como el historial académico: al crear, los valores; al corregir, solo lo que cambió, «campo: antes → después». */
+    function textoDeCambiosDeSalud(datosNuevos, entrada) {
+        var antes = entrada.datos_anteriores || {};
+        var despues = datosNuevos || {};
+        var campos = Object.keys(Object.assign({}, antes, despues)).filter(function (campo) {
+            return campo !== 'id' && !/_id$/.test(campo);
+        });
+        return campos.map(function (campo) {
+            var nombre = te.campos_historial[campo] || campo;
+            if (entrada.datos_anteriores && datosNuevos) {
+                if (JSON.stringify(antes[campo]) === JSON.stringify(despues[campo])) {
+                    return null;
+                }
+                return nombre + ': ' + textoDeValorDeSalud(campo, antes[campo]) + ' → ' + textoDeValorDeSalud(campo, despues[campo]);
+            }
+            return nombre + ': ' + textoDeValorDeSalud(campo, datosNuevos ? despues[campo] : antes[campo]);
+        }).filter(function (parte) { return parte !== null; }).join('; ');
+    }
+
+    function historialDeSalud(tabla, sufijo, archivo) {
+        return window.Tabla.crear(document.getElementById(tabla), {
+            ruta: ruta + sufijo,
+            archivo: archivo,
+            titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+            descargas: false,
+            columnas: [
+                { data: 'ocurrido_en', texto: fechaHora },
+                { data: 'operacion', texto: function (operacion) { return ta.operaciones[operacion] || operacion; } },
+                { data: 'datos_nuevos', texto: textoDeCambiosDeSalud },
+                { data: 'motivo', texto: conDato }
+            ]
+        });
+    }
+
+    /** Tras un cambio de salud se recarga lo que ya estaba a la vista: el estado oficial, las lesiones y sus historiales. */
+    function refrescarSalud() {
+        if (disponibilidadCargada) {
+            cargarDisponibilidad();
+        }
+        [tablaDeAvisos, historialDeAvisos, tablaDeLesiones, historialDeLesiones].forEach(function (tabla) {
+            if (tabla) {
+                tabla.recargar();
+            }
+        });
+    }
+
+    function botonesDeAviso(id, aviso) {
+        if (!esEntrenador || aviso.estado !== 'pendiente') {
+            return '';
+        }
+        return '<button type="button" class="btn btn-sm btn-outline-primary me-1" data-accion="confirmar">' + window.Tabla.escapar(te.confirmar) + '</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-danger" data-accion="descartar">' + window.Tabla.escapar(te.descartar) + '</button>';
+    }
+
+    /** Con apto, el contrato prohíbe el detalle de la lesión y la nota (DD-57): se deshabilitan y Formularios.datos no los envía. */
+    function ajustarConfirmacion() {
+        var apto = formularioConfirmar.elements.estado.value === 'apto';
+        camposDelDetalle.forEach(function (campo) {
+            formularioConfirmar.elements[campo].disabled = apto;
+        });
+        document.getElementById('detalle-de-confirmacion').hidden = apto;
+    }
+
+    function abrirTarjeta(id, formulario) {
+        ['tarjeta-confirmar-aviso', 'tarjeta-descartar-aviso'].forEach(function (otra) {
+            document.getElementById(otra).hidden = otra !== id;
+        });
+        formulario.reset();
+        window.Formularios.limpiar(formulario);
+        window.Formularios.ocultarAviso(document.getElementById(id.replace('tarjeta-', 'aviso-')));
+        document.getElementById(id).scrollIntoView({ block: 'nearest' });
+    }
+
+    formularioConfirmar.elements.estado.addEventListener('change', ajustarConfirmacion);
+
+    document.getElementById('tabla-avisos').addEventListener('click', function (evento) {
+        var boton = evento.target.closest('button[data-accion]');
+        if (!boton || !tablaDeAvisos) {
+            return;
+        }
+        avisoElegido = tablaDeAvisos.dt.row(boton.closest('tr')).data();
+        if (boton.dataset.accion === 'confirmar') {
+            abrirTarjeta('tarjeta-confirmar-aviso', formularioConfirmar);
+            ajustarConfirmacion();
+            formularioConfirmar.elements.estado.focus();
+        } else {
+            abrirTarjeta('tarjeta-descartar-aviso', formularioDescartar);
+            formularioDescartar.elements.nota_descarte.focus();
+        }
+    });
+
+    document.querySelectorAll('[data-cerrar]').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            document.getElementById(boton.dataset.cerrar).hidden = true;
+        });
+    });
+
+    formularioConfirmar.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var boton = formularioConfirmar.querySelector('button[type="submit"]');
+        var aviso = document.getElementById('aviso-confirmar-aviso');
+        if (boton.disabled || !avisoElegido) {
+            return;
+        }
+        var datos = window.Formularios.datos(formularioConfirmar);
+        window.Avisos.confirmar({
+            titulo: te.confirmar_aviso_titulo,
+            texto: te.confirmar_aviso_texto,
+            boton: te.confirmar_aviso_boton
+        }).then(function (confirmado) {
+            if (!confirmado) {
+                return;
+            }
+            window.Formularios.limpiar(formularioConfirmar);
+            window.Formularios.ocultarAviso(aviso);
+            window.Formularios.ocupar(boton);
+            window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/confirmacion', datos)
+                .then(function () {
+                    document.getElementById('tarjeta-confirmar-aviso').hidden = true;
+                    window.Avisos.aviso(te.aviso_confirmado);
+                    refrescarSalud();
+                }, function (error) {
+                    return window.Formularios.mostrarError(formularioConfirmar, aviso, error);
+                })
+                .then(function () {
+                    window.Formularios.liberar(boton);
+                });
+        });
+    });
+
+    formularioDescartar.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var boton = formularioDescartar.querySelector('button[type="submit"]');
+        var aviso = document.getElementById('aviso-descartar-aviso');
+        if (boton.disabled || !avisoElegido) {
+            return;
+        }
+        var datos = window.Formularios.datos(formularioDescartar);
+        window.Avisos.confirmar({
+            titulo: te.descartar_titulo.replace(':fecha', avisoElegido.fecha_aviso),
+            texto: te.descartar_texto,
+            boton: te.descartar_boton,
+            peligro: true
+        }).then(function (confirmado) {
+            if (!confirmado) {
+                return;
+            }
+            window.Formularios.limpiar(formularioDescartar);
+            window.Formularios.ocultarAviso(aviso);
+            window.Formularios.ocupar(boton);
+            window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/descarte', datos)
+                .then(function () {
+                    document.getElementById('tarjeta-descartar-aviso').hidden = true;
+                    window.Avisos.aviso(te.aviso_descartado);
+                    refrescarSalud();
+                }, function (error) {
+                    return window.Formularios.mostrarError(formularioDescartar, aviso, error);
+                })
+                .then(function () {
+                    window.Formularios.liberar(boton);
+                });
+        });
+    });
+
+    formularioEstado.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var boton = formularioEstado.querySelector('button[type="submit"]');
+        var aviso = document.getElementById('aviso-estado');
+        if (boton.disabled) {
+            return;
+        }
+        var datos = window.Formularios.datos(formularioEstado);
+        window.Avisos.confirmar({
+            titulo: te.cambiar_estado_titulo.replace(':estado', te.estados[datos.estado] || datos.estado),
+            texto: te.cambiar_estado_texto,
+            boton: te.cambiar_estado_boton
+        }).then(function (confirmado) {
+            if (!confirmado) {
+                return;
+            }
+            window.Formularios.limpiar(formularioEstado);
+            window.Formularios.ocultarAviso(aviso);
+            window.Formularios.ocupar(boton);
+            window.Api.solicitar('PATCH', ruta + '/estado-disponibilidad', datos)
+                .then(function () {
+                    window.Avisos.aviso(te.estado_cambiado);
+                    refrescarSalud();
+                }, function (error) {
+                    return window.Formularios.mostrarError(formularioEstado, aviso, error);
+                })
+                .then(function () {
+                    window.Formularios.liberar(boton);
+                });
+        });
+    });
+
+    formularioAlta.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var boton = formularioAlta.querySelector('button[type="submit"]');
+        var aviso = document.getElementById('aviso-alta');
+        if (boton.disabled) {
+            return;
+        }
+        var datos = window.Formularios.datos(formularioAlta);
+        window.Avisos.confirmar({
+            titulo: te.alta_titulo,
+            texto: te.alta_texto,
+            boton: te.alta_boton
+        }).then(function (confirmado) {
+            if (!confirmado) {
+                return;
+            }
+            window.Formularios.limpiar(formularioAlta);
+            window.Formularios.ocultarAviso(aviso);
+            window.Formularios.ocupar(boton);
+            window.Api.solicitar('POST', ruta + '/estado-disponibilidad/alta', datos)
+                .then(function () {
+                    formularioAlta.reset();
+                    window.Avisos.aviso(te.alta_registrada);
+                    refrescarSalud();
+                }, function (error) {
+                    return window.Formularios.mostrarError(formularioAlta, aviso, error);
+                })
+                .then(function () {
+                    window.Formularios.liberar(boton);
+                });
+        });
+    });
+
+    function pintarLesion(lesion) {
+        var datos = document.getElementById('datos-lesion');
+        ['tipo', 'zona', 'fecha_inicio', 'fecha_estimada_regreso'].forEach(function (campo) {
+            poner(datos, campo, lesion[campo]);
+        });
+        poner(datos, 'causa', te.causas[lesion.causa] || lesion.causa);
+        poner(datos, 'fecha_alta', conDato(lesion.fecha_alta));
+        poner(datos, 'nota', lesion.nota === null ? te.sin_nota : lesion.nota);
+        poner(datos, 'actualizado_en', fechaHora(lesion.actualizado_en));
+        formularioLesion.elements.tipo.value = lesion.tipo;
+        formularioLesion.elements.zona.value = lesion.zona;
+        formularioLesion.elements.causa.value = lesion.causa;
+        formularioLesion.elements.nota.value = lesion.nota || '';
+    }
+
+    function verLesion(id) {
+        lesionElegida = id;
+        window.Formularios.limpiar(formularioLesion);
+        window.Formularios.ocultarAviso(document.getElementById('aviso-correccion-lesion'));
+        window.Api.solicitar('GET', '/lesiones/' + encodeURIComponent(id)).then(function (respuesta) {
+            pintarLesion(respuesta.datos);
+            tarjetaLesion.hidden = false;
+            tarjetaLesion.scrollIntoView({ block: 'nearest' });
+        }, function (error) {
+            tarjetaLesion.hidden = true;
+            window.Avisos.error(error.status === 404 ? te.lesion_no_disponible : error);
+        });
+    }
+
+    function prepararLesiones() {
+        tablaDeLesiones = window.Tabla.crear(document.getElementById('tabla-lesiones'), {
+            ruta: ruta + '/lesiones',
+            archivo: 'lesiones',
+            titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+            descargas: false,
+            columnas: [
+                { data: 'tipo' },
+                { data: 'zona' },
+                { data: 'causa', texto: function (causa) { return te.causas[causa] || causa; } },
+                { data: 'fecha_inicio' },
+                { data: 'fecha_estimada_regreso' },
+                { data: 'fecha_alta', texto: conDato },
+                {
+                    data: 'id',
+                    clase: 'no-exportar',
+                    html: function () {
+                        return '<button type="button" class="btn btn-sm btn-outline-secondary boton-ver-lesion">' + window.Tabla.escapar(te.ver) + '</button>';
+                    }
+                }
+            ]
+        });
+        historialDeLesiones = historialDeSalud('tabla-historial-lesiones', '/historial/lesiones', 'historial-de-lesiones');
+    }
+
+    document.getElementById('tabla-lesiones').addEventListener('click', function (evento) {
+        var boton = evento.target.closest('.boton-ver-lesion');
+        if (boton && tablaDeLesiones) {
+            verLesion(tablaDeLesiones.dt.row(boton.closest('tr')).data().id);
+        }
+    });
+
+    formularioLesion.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var boton = formularioLesion.querySelector('button[type="submit"]');
+        var aviso = document.getElementById('aviso-correccion-lesion');
+        if (boton.disabled || !lesionElegida) {
+            return;
+        }
+        var datos = window.Formularios.datos(formularioLesion);
+        window.Avisos.confirmar({
+            titulo: te.corregir_lesion_titulo,
+            texto: te.corregir_lesion_texto,
+            boton: te.corregir_lesion_boton
+        }).then(function (confirmado) {
+            if (!confirmado) {
+                return;
+            }
+            window.Formularios.limpiar(formularioLesion);
+            window.Formularios.ocultarAviso(aviso);
+            window.Formularios.ocupar(boton);
+            window.Api.solicitar('PATCH', '/lesiones/' + encodeURIComponent(lesionElegida), datos)
+                .then(function (respuesta) {
+                    pintarLesion(respuesta.datos);
+                    window.Avisos.aviso(te.lesion_corregida);
+                    refrescarSalud();
+                }, function (error) {
+                    return window.Formularios.mostrarError(formularioLesion, aviso, error);
+                })
+                .then(function () {
+                    window.Formularios.liberar(boton);
+                });
+        });
     });
 
     /*
@@ -458,5 +847,6 @@
     alAbrirPorPrimeraVez(document.getElementById('boton-alertas'), cargarAlertas);
     alAbrirPorPrimeraVez(document.getElementById('boton-disponibilidad'), cargarDisponibilidad);
     alAbrirPorPrimeraVez(document.getElementById('boton-avisos'), prepararAvisos);
+    alAbrirPorPrimeraVez(document.getElementById('boton-lesiones'), prepararLesiones);
     cargarDatos();
 })();
