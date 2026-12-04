@@ -188,6 +188,8 @@ test('HU-06 (§7.3 fila 8): si se elimina la asignatura (y el periodo) de M1, la
     $m = materiasMundo();
     $sesion = sesionesIniciar($this, 'd1@x.com');
     sesionesPeticion($this, 'DELETE', '/api/v1/asignaturas/'.$m['s1'], idDeSesion: sesionesIniciar($this, 'd1@x.com'))->assertNoContent();
+    // El vigente no se puede borrar (AS-02, DA-164): el periodo de M1 se borra cuando ya terminó.
+    app()->instance(Reloj::class, new RelojFijo(new DateTimeImmutable('2026-07-15 12:00:00', new DateTimeZone('UTC'))));
     sesionesPeticion($this, 'DELETE', '/api/v1/periodos-escolares/'.$m['p1'], idDeSesion: $sesion)->assertNoContent();
 
     sesionesPeticion($this, 'GET', '/api/v1/materias/'.$m['m1'], idDeSesion: $sesion)

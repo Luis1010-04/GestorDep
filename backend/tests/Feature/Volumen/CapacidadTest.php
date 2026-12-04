@@ -85,3 +85,16 @@ test('RNF-06: con ese volumen, el listado de estatus, la vista para convocar, la
         ->and(array_column($alertasDelDocente->json('datos'), 'tipo'))->toBe(['riesgo_baja_academica'])
         ->and($calificaciones->json('meta.total'))->toBe(1);
 });
+
+test('AS-01: con APP_ENV=staging, VolumenSeeder no siembra', function () {
+    esquemaReiniciar();
+    app()->detectEnvironment(fn () => 'staging');
+
+    expect(fn () => (new VolumenSeeder)->setContainer(app())->run())
+        ->toThrow(RuntimeException::class, 'VolumenSeeder solo corre con APP_ENV=testing.');
+
+    expect(DB::table('usuarios')->count())->toBe(0)
+        ->and(DB::table('equipos')->count())->toBe(0)
+        ->and(DB::table('jugadores')->count())->toBe(0)
+        ->and(DB::table('roles')->count())->toBe(0);
+});
