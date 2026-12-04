@@ -26,12 +26,12 @@ test('F1-H0-T03: toda ruta registrada esta bajo /api/v1 o es la cookie csrf de S
 
     // Fuera de /api/v1 solo se permiten la cookie csrf (DD-28) y las rutas web aprobadas del frontend (DA-122): las tres de
     // PT-12, la de FRONT-R2, las dos de FRONT-R3, las cinco de FRONT-R6, la de FRONT-R4, las cuatro de FRONT-R5a, las cuatro de FRONT-R7a
-    // y la de FRONT-R7b (ampliacion autorizada por el responsable el 24/11/2026 y para cada rebanada nueva el 25/11/2026); cualquier otra
+    // y las de FRONT-R7b y FRONT-R7c (ampliacion autorizada por el responsable el 24/11/2026 y para cada rebanada nueva el 25/11/2026); cualquier otra
     // falla.
     expect($rutas)->toBe([
         '/', 'academico/asignaturas', 'academico/materias', 'academico/materias/{materia}', 'academico/periodos', 'competencia/lugares',
         'competencia/rivales', 'competencia/temporadas', 'competencia/torneos', 'contrasena', 'entrenamientos/{entrenamiento}', 'estatus', 'ingreso',
-        'jugadores', 'jugadores/crear', 'jugadores/{jugador}', 'jugadores/{jugador}/editar', 'panel',
+        'jugadores', 'jugadores/crear', 'jugadores/{jugador}', 'jugadores/{jugador}/editar', 'panel', 'partidos/{partido}',
         'plantel/categorias', 'plantel/equipos', 'plantel/equipos/{equipo}', 'sanctum/csrf-cookie',
     ]);
 });

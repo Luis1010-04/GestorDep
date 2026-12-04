@@ -99,7 +99,8 @@ test('FRONT-R7b 2: la página del equipo suma las pestañas Entrenamientos y Asi
     $xpath = documentoDeEntrenamientos(paginaDelEquipoDeEntrenamientos($this));
 
     expect(atributosDeEntrenamientos($xpath, '//ul[@role="tablist"]//button', 'id'))->toBe([
-        'boton-jugadores-equipo', 'boton-entrenamientos-equipo', 'boton-asistencia-equipo', 'boton-graficos-equipo',
+        'boton-jugadores-equipo', 'boton-entrenamientos-equipo', 'boton-asistencia-equipo', 'boton-partidos-equipo', 'boton-convocar-equipo',
+        'boton-graficos-equipo',
     ]);
 
     foreach (['entrenamientos', 'asistencia'] as $pestana) {

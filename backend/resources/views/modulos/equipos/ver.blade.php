@@ -17,6 +17,17 @@
         'rendimiento' => ['rendimiento_equipo', 'equipo.rendimiento_partidos jugador.rendimiento_partidos'],
         'asistencia' => ['asistencia_equipo', 'equipo.asistencia_entrenamientos jugador.asistencia_entrenamientos'],
     ];
+    // Columna => campos de VistaParaConvocar (HU-24): el jugador, la disponibilidad y las cinco dimensiones.
+    $columnasDeLaVista = [
+        'jugador' => 'jugador.apellidos jugador.nombres',
+        'matricula' => 'jugador.matricula',
+        'disponibilidad' => 'disponibilidad.estado disponibilidad.fecha_estimada_regreso disponibilidad.aviso_pendiente disponibilidad.actualizado_en disponibilidad.posiblemente_desactualizado',
+        'rendimiento_reciente' => 'rendimiento_reciente.promedio rendimiento_reciente.resultado rendimiento_reciente.actualizado_en rendimiento_reciente.posiblemente_desactualizado',
+        'situacion_academica' => 'situacion_academica.periodo.nombre situacion_academica.promedio situacion_academica.porcentaje_asistencia situacion_academica.nivel_riesgo situacion_academica.materias_reprobadas situacion_academica.materias_sin_calificar situacion_academica.dato_incompleto situacion_academica.actualizado_en situacion_academica.posiblemente_desactualizado',
+        'asistencia' => 'asistencia.equipo.porcentaje asistencia.equipo.actualizado_en asistencia.equipo.posiblemente_desactualizado asistencia.de_mis_capturas.porcentaje asistencia.de_mis_capturas.actualizado_en asistencia.de_mis_capturas.posiblemente_desactualizado',
+        'estado_fisico' => 'estado_fisico.ultima_medicion.peso_kg estado_fisico.ultima_medicion.estatura_cm estado_fisico.ultima_medicion.imc estado_fisico.pruebas.tipo_prueba_id estado_fisico.pruebas.resultado estado_fisico.actualizado_en estado_fisico.posiblemente_desactualizado',
+        'progreso' => 'progreso.primero.fecha progreso.primero.valor progreso.ultimo.fecha progreso.ultimo.valor progreso.actualizado_en progreso.posiblemente_desactualizado',
+    ];
 @endphp
 
 @section('contenido')
@@ -41,6 +52,12 @@
                 </li>
                 <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
                     <button class="nav-link" id="boton-asistencia-equipo" data-bs-toggle="tab" data-bs-target="#pestana-asistencia-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.asistencia') }}</button>
+                </li>
+                <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                    <button class="nav-link" id="boton-partidos-equipo" data-bs-toggle="tab" data-bs-target="#pestana-partidos-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.partidos') }}</button>
+                </li>
+                <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                    <button class="nav-link" id="boton-convocar-equipo" data-bs-toggle="tab" data-bs-target="#pestana-convocar-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.convocar') }}</button>
                 </li>
                 <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
                     <button class="nav-link" id="boton-graficos-equipo" data-bs-toggle="tab" data-bs-target="#pestana-graficos-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.graficos') }}</button>
@@ -217,6 +234,121 @@
                         </div>
                     </div>
                 </div>
+                <div class="tab-pane fade" id="pestana-partidos-equipo" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.partidos.programar') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.entrenamientos.zona_ayuda', ['zona' => config('app.zona_presentacion')]) }} {{ __('interfaz.partidos.torneo_ayuda') }}</p>
+                            <div id="aviso-partido" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-partido" data-endpoint="POST /equipos/{equipo}/partidos" class="row g-2" novalidate>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="inicia-partido" class="form-label">{{ __('interfaz.partidos.inicia_en') }}</label>
+                                    <input type="datetime-local" class="form-control" id="inicia-partido" name="inicia_en">
+                                    <div class="invalid-feedback" data-error-de="inicia_en"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="lugar-partido" class="form-label">{{ __('interfaz.partidos.lugar') }}</label>
+                                    <select class="form-select" id="lugar-partido" name="lugar_id">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="lugar_id"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="rival-partido" class="form-label">{{ __('interfaz.partidos.rival') }}</label>
+                                    <select class="form-select" id="rival-partido" name="rival_id">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="rival_id"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="torneo-partido" class="form-label">{{ __('interfaz.partidos.torneo') }}</label>
+                                    <select class="form-select" id="torneo-partido" name="torneo_id" data-opcional>
+                                        <option value="">{{ __('interfaz.partidos.sin_torneo') }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="torneo_id"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="tipo-partido" class="form-label">{{ __('interfaz.partidos.tipo') }}</label>
+                                    <select class="form-select" id="tipo-partido" name="tipo">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                        @foreach (['amistoso', 'oficial', 'interno', 'torneo'] as $tipo)
+                                            <option value="{{ $tipo }}">{{ __('interfaz.tipos_de_partido.'.$tipo) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="tipo"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="condicion-partido" class="form-label">{{ __('interfaz.partidos.condicion') }}</label>
+                                    <select class="form-select" id="condicion-partido" name="condicion">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                        @foreach (['local', 'visitante'] as $condicion)
+                                            <option value="{{ $condicion }}">{{ __('interfaz.condiciones_de_partido.'.$condicion) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="condicion"></div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">{{ __('interfaz.partidos.guardar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.partidos.titulo') }}</h2>
+                            <form id="filtros-partidos" data-endpoint="GET /equipos/{equipo}/partidos" class="row g-2 mb-3" novalidate>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="filtro-temporada-partidos" class="form-label">{{ __('interfaz.partidos.temporada') }}</label>
+                                    <select class="form-select" id="filtro-temporada-partidos" name="filtro[temporada_id]">
+                                        <option value="">{{ __('interfaz.partidos.todas') }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="filtro-estado-partidos" class="form-label">{{ __('interfaz.partidos.estado') }}</label>
+                                    <select class="form-select" id="filtro-estado-partidos" name="filtro[estado]">
+                                        <option value="">{{ __('interfaz.partidos.todos') }}</option>
+                                        @foreach (['programado', 'jugado', 'cancelado'] as $estado)
+                                            <option value="{{ $estado }}">{{ __('interfaz.estados_de_partido.'.$estado) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </form>
+                            <table id="tabla-partidos" class="table table-striped table-hover text-nowrap w-100" data-endpoint="GET /equipos/{equipo}/partidos">
+                                <thead>
+                                    <tr>
+                                        <th data-campo="inicia_en" data-orden="inicia_en">{{ __('interfaz.partidos.inicia_en') }}</th>
+                                        <th data-campo="rival_id">{{ __('interfaz.partidos.rival') }}</th>
+                                        <th data-campo="lugar_id">{{ __('interfaz.partidos.lugar') }}</th>
+                                        <th data-campo="torneo_id">{{ __('interfaz.partidos.torneo') }}</th>
+                                        <th data-campo="tipo">{{ __('interfaz.partidos.tipo') }}</th>
+                                        <th data-campo="condicion">{{ __('interfaz.partidos.condicion') }}</th>
+                                        <th data-campo="estado">{{ __('interfaz.partidos.estado') }}</th>
+                                        <th data-campo="goles_favor goles_contra">{{ __('interfaz.partidos.resultado') }}</th>
+                                        <th class="no-exportar" data-campo="id">{{ __('interfaz.partidos.acciones') }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="pestana-convocar-equipo" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.partidos.para_convocar_titulo') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.partidos.para_convocar_ayuda') }}</p>
+                            <table id="tabla-para-convocar" class="table table-striped table-hover w-100" data-endpoint="GET /equipos/{equipo}/jugadores/para-convocar">
+                                <thead>
+                                    <tr>
+                                        @foreach ($columnasDeLaVista as $columna => $campos)
+                                            <th data-campo="{{ $campos }}">{{ __('interfaz.convocar.'.$columna) }}</th>
+                                        @endforeach
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 <div class="tab-pane fade" id="pestana-graficos-equipo" role="tabpanel" data-endpoint="GET /equipos/{equipo}/graficos">
                     <div class="card">
                         <div class="card-body pt-3">
@@ -265,6 +397,9 @@
     <script src="/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js"></script>
     <script src="/assets/js/comun/graficas.js"></script>
     <script src="/assets/js/comun/fechas.js"></script>
+    <script src="/assets/js/comun/partidos.js"></script>
+    <script src="/assets/js/comun/convocar.js"></script>
     <script src="/assets/js/modulos/equipos/ver.js"></script>
     <script src="/assets/js/modulos/equipos/entrenamientos.js"></script>
+    <script src="/assets/js/modulos/equipos/partidos.js"></script>
 @endpush

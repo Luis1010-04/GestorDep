@@ -110,4 +110,10 @@ class PaginaController extends Controller
     {
         return view('modulos.entrenamientos.ver', ['entrenamiento' => $entrenamiento]);
     }
+
+    /** Solo entrega la página; el partido y si el usuario entrena su equipo los decide la API. */
+    public function partido(string $partido): View
+    {
+        return view('modulos.partidos.ver', ['partido' => $partido]);
+    }
 }

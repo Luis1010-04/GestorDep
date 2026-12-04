@@ -1106,6 +1106,48 @@
         });
     }
 
+    /*
+     * Vista para convocar (FRONT-R7c, entrenador): GET /jugadores/{id}/vista-para-convocar (HU-24), con la disponibilidad y
+     * las cinco dimensiones (comun/convocar.js). El equipo del rendimiento se elige entre los del jugador que ve el
+     * entrenador (filtro[equipo_id]); sin elegir, la API usa el de su evaluación más reciente (DA-119).
+     */
+    var formularioVistaConvocar = document.getElementById('formulario-vista-convocar');
+
+    function cargarVistaParaConvocar() {
+        var contenedor = panel('convocar');
+        var equipo = formularioVistaConvocar.elements['filtro[equipo_id]'].value;
+        var consulta = equipo === '' ? '' : '?' + new URLSearchParams({ 'filtro[equipo_id]': equipo });
+        window.Api.solicitar('GET', ruta + '/vista-para-convocar' + consulta).then(function (respuesta) {
+            var dimensiones = window.Convocar.dimensiones(respuesta.datos, zona);
+            contenedor.querySelectorAll('dd[data-dimension]').forEach(function (celda) {
+                celda.textContent = dimensiones[celda.dataset.dimension];
+            });
+            listo(contenedor);
+        }, function (error) {
+            if (error.status === 404) {
+                mensaje(contenedor, textos.convocar.no_disponible);
+                return;
+            }
+            mensaje(contenedor, tj.error_de_carga);
+            window.Avisos.error(error);
+        });
+    }
+
+    function prepararVistaParaConvocar() {
+        Promise.all([datosDelJugador, window.Convocar.preparar()]).then(function () {
+            equiposDelJugador.forEach(function (equipo) {
+                formularioVistaConvocar.elements['filtro[equipo_id]'].add(new Option(equipo.nombre, equipo.equipo_id));
+            });
+            cargarVistaParaConvocar();
+        });
+    }
+
+    formularioVistaConvocar.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+    });
+    formularioVistaConvocar.addEventListener('change', cargarVistaParaConvocar);
+
+    alAbrirPorPrimeraVez(document.getElementById('boton-convocar'), prepararVistaParaConvocar);
     alAbrirPorPrimeraVez(document.getElementById('boton-graficos'), cargarGraficos);
     alAbrirPorPrimeraVez(document.getElementById('boton-historial'), prepararHistorial);
     alAbrirPorPrimeraVez(document.getElementById('boton-academica'), cargarSituacionAcademica);

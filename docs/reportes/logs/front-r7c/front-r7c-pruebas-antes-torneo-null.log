@@ -1,0 +1,384 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\PartidosTest[22m [90m>[39m FRONT-R7c 3: los formularios de…    
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => 'torneo_id',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/PartidosTest.php[39m:[32m148[39m
+    144▕         ->and(nodoDePartidos($equipo, '//form[@id="filtros-partidos"]')->getAttribute('data-endpoint'))->toBe('GET /equipos/{equipo}/partidos')
+    145▕         ->and(controlesDePartidos($equipo, 'filtros-partidos'))->toBe([['filtro[temporada_id]', 'select'], ['filtro[estado]', 'select']])
+    146▕         ->and(nodoDePartidos($partido, '//form[@id="formulario-modificar-partido"]')->getAttribute('data-endpoint'))->toBe('PATCH /partidos/{partido}')
+    147▕         ->and(controlesDePartidos($partido, 'formulario-modificar-partido'))->toBe($datosDelPartido)
+  ➜ 148▕         ->and(atributosDePartidos($partido, '//form[@id="formulario-modificar-partido"]//*[@data-opcional]', 'name'))->toBe([])
+    149▕         ->and(nodoDePartidos($partido, '//form[@id="formulario-resultado"]')->getAttribute('data-endpoint'))->toBe('PUT /partidos/{partido}/resultado')
+    150▕         ->and(controlesDePartidos($partido, 'formulario-resultado'))->toBe([['goles_favor', 'number'], ['goles_contra', 'number']])
+    151▕         ->and(nodoDePartidos($partido, '//form[@id="formulario-convocar"]')->getAttribute('data-endpoint'))->toBe('POST /partidos/{partido}/convocatoria')
+    152▕         ->and(controlesDePartidos($partido, 'formulario-convocar'))->toBe([['jugador_id', 'select']])
+
+  [33m1   [39m[39;1mtests/Feature/Web/PartidosTest.php[39;22m:[39;1m148[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\PartidosTest[22m [90m>[39m FRONT-R7c 12: al modificar, «Sin…   
+[39;1m  Failed asserting that '/*\n
+ * Un partido (FRONT-R7c, entrenador): GET y PATCH /partidos/{partido} (HU-12), PUT /partidos/{partido}/resultado (HU-13),\n
+ * GET y POST /partidos/{partido}/convocatoria, DELETE /convocatorias/{convocatoria} y GET\n
+ * /partidos/{partido}/convocatoria/vista (HU-12, HU-24). Sin alineación: PUT /partidos/{partido}/alineacion pide\n
+ * posicion_id y ninguna ruta publica el catálogo de posiciones (PB-01).\n
+ * - Datos en la zona de data-zona (comun/fechas.js, DAF-18); lugar, rival, torneo y temporada salen de sus catálogos\n
+ *   (comun/partidos.js) y el equipo de GET /equipos (no hay GET /equipos/{id}, PB-04).\n
+ * - Mientras está programado se modifica, se cancela (irreversible, de peligro), se registra el resultado (pasa a jugado y\n
+ *   no se corrige) y se cambia la convocatoria; todo pide confirmación salvo modificar y convocar. La API decide si\n
+ *   procede (409 partido_no_programado).\n
+ * - La convocatoria no trae datos del jugador (DA-29): los nombres salen de la vista de los convocados, y uno que no está\n
+ *   en ella se muestra «no disponible». Para convocar se ofrecen los jugadores del equipo que aún no están convocados.\n
+ *   La advertencia jugador_lesionado no impide convocar (RN-18): sale después de guardar, con el nombre del jugador.\n
+ */\n
+(function () {\n
+    'use strict';\n
+\n
+    var textos = window.Api.textos();\n
+    var tc = textos.competencia;\n
+    var seccion = document.getElementById('partido');\n
+    var zona = seccion.dataset.zona;\n
+    var ruta = '/partidos/' + encodeURIComponent(seccion.dataset.partido);\n
+    var datos = document.getElementById('datos-partido');\n
+    var accionesDePartido = document.getElementById('acciones-de-partido');\n
+    var botonCancelar = document.getElementById('boton-cancelar-partido');\n
+    var tarjetaModificar = document.getElementById('tarjeta-modificar-partido');\n
+    var formularioModificar = document.getElementById('formulario-modificar-partido');\n
+    var avisoModificar = document.getElementById('aviso-modificar-partido');\n
+    var tarjetaResultado = document.getElementById('tarjeta-resultado');\n
+    var formularioResultado = document.getElementById('formulario-resultado');\n
+    var avisoResultado = document.getElementById('aviso-resultado');\n
+    var formularioConvocar = document.getElementById('formulario-convocar');\n
+    var avisoConvocar = document.getElementById('aviso-convocar');\n
+    var mensajeConvocatoria = document.getElementById('mensaje-convocatoria');\n
+    var partido = null;\n
+    var catalogo = null;\n
+    var nombresDeConvocado = {};\n
+    var tablaConvocatoria = null;\n
+    var tablaVista = null;\n
+\n
+    function conNombre(nombres, id, sinNombre) {\n
+        return Object.prototype.hasOwnProperty.call(nombres, id) ? nombres[id] : sinNombre;\n
+    }\n
+\n
+    function nombreDeConvocado(id) {\n
+        return conNombre(nombresDeConvocado, id, tc.jugador_no_disponible);\n
+    }\n
+\n
+    function poner(campo, texto) {\n
+        datos.querySelector('dd[data-campo="' + campo + '"]').textContent = texto;\n
+    }\n
+\n
+    function noDisponible() {\n
+        var aviso = document.getElementById('aviso-no-disponible');\n
+        aviso.textContent = tc.partido_no_disponible;\n
+        aviso.classList.remove('d-none');\n
+        document.getElementById('contenido-partido').hidden = true;\n
+    }\n
+\n
+    /** La advertencia jugador_lesionado llega con un mensaje genérico: se le antepone el nombre del jugador convocado. */\n
+    function conJugador(advertencias, nombre) {\n
+        return (advertencias || []).map(function (advertencia) {\n
+            return { mensaje: nombre + ': ' + advertencia.mensaje };\n
+        });\n
+    }\n
+\n
+    function pintar(datosDelPartido) {\n
+        partido = datosDelPartido;\n
+        poner('inicia_en', window.Fechas.mostrar(partido.inicia_en, zona));\n
+        ['rival_id', 'lugar_id', 'torneo_id', 'temporada_id', 'tipo', 'condicion', 'estado'].forEach(function (campo) {\n
+            poner(campo, window.Partidos.texto(campo, partido, catalogo));\n
+        });\n
+        poner('goles_favor goles_contra', window.Partidos.resultado(partido));\n
+\n
+        var programado = partido.estado === 'programado';\n
+        accionesDePartido.hidden = !programado;\n
+        tarjetaModificar.hidden = !programado;\n
+        tarjetaResultado.hidden = !programado;\n
+        formularioConvocar.hidden = !programado;\n
+        mensajeConvocatoria.hidden = programado;\n
+        if (programado) {\n
+            formularioModificar.elements.inicia_en.value = window.Fechas.aEntrada(partido.inicia_en, zona);\n
+            ['lugar_id', 'rival_id', 'torneo_id'].forEach(function (campo) {\n
+                formularioModificar.elements[campo].value = partido[campo] !== null && catalogo.existe(campo, partido[campo]) ? partido[campo] : '';\n
+            });\n
+            formularioModificar.elements.tipo.value = partido.tipo;\n
+            formularioModificar.elements.condicion.value = partido.condicion;\n
+        }\n
+        if (tablaConvocatoria) {\n
+            tablaConvocatoria.recargar();\n
+        }\n
+    }\n
+\n
+    /** Los nombres de los convocados, de la vista de la convocatoria (DA-29). */\n
+    function cargarNombres() {\n
+        return window.Tabla.todas(ruta + '/convocatoria/vista', {}, Infinity).then(function (vistas) {\n
+            nombresDeConvocado = {};\n
+            vistas.forEach(function (vista) {\n
+                nombresDeConvocado[vista.jugador.id] = window.Convocar.nombre(vista.jugador);\n
+            });\n
+        }, function (error) {\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    /** Los jugadores del equipo que aún no están convocados. */\n
+    function cargarCandidatos() {\n
+        if (partido.estado !== 'programado') {\n
+            return Promise.resolve();\n
+        }\n
+        return Promise.all([\n
+            window.Tabla.todas('/jugadores', { 'filtro[equipo_id]': partido.equipo_id, orden: 'apellidos' }, Infinity),\n
+            window.Tabla.todas(ruta + '/convocatoria', {}, Infinity)\n
+        ]).then(function (listas) {\n
+            var convocados = {};\n
+            listas[1].forEach(function (convocatoria) {\n
+                convocados[convocatoria.jugador_id] = true;\n
+            });\n
+            var selector = formularioConvocar.elements.jugador_id;\n
+            while (selector.options.length > 1) {\n
+                selector.remove(1);\n
+            }\n
+            listas[0].filter(function (jugador) {\n
+                return !convocados[jugador.id];\n
+            }).forEach(function (jugador) {\n
+                selector.add(new Option(jugador.apellidos + ', ' + jugador.nombres + ' (' + jugador.matricula + ')', jugador.id));\n
+            });\n
+        }, function (error) {\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    function crearTablas() {\n
+        tablaConvocatoria = window.Tabla.crear(document.getElementById('tabla-convocatoria'), {\n
+            ruta: ruta + '/convocatoria',\n
+            archivo: 'convocatoria',\n
+            titulo: function () { return document.getElementById('titulo-partido').textContent; },\n
+            columnas: [\n
+                { data: 'jugador_id', texto: nombreDeConvocado },\n
+                { data: 'actualizado_en', texto: function (instante) { return window.Fechas.mostrar(instante, zona); } },\n
+                {\n
+                    data: 'id',\n
+                    clase: 'no-exportar',\n
+                    html: function () {\n
+                        return partido.estado === 'programado'\n
+                            ? '[39;22m[39;1m<button type="button" class="btn btn-sm btn-outline-danger boton-quitar">[39;22m[39;1m' + window.Tabla.escapar(tc.quitar) + '[39;22m[39;1m</button>[39;22m[39;1m'\n
+                            : '';\n
+                    }\n
+                }\n
+            ]\n
+        });\n
+        tablaVista = window.Tabla.crear(document.getElementById('tabla-vista-convocatoria'), {\n
+            ruta: ruta + '/convocatoria/vista',\n
+            archivo: 'vista-de-los-convocados',\n
+            titulo: function () { return document.getElementById('titulo-partido').textContent; },\n
+            columnas: window.Convocar.columnas(zona)\n
+        });\n
+    }\n
+\n
+    /** Tras convocar o quitar: los nombres primero, y luego las dos tablas y los jugadores que se pueden convocar. */\n
+    function refrescarConvocatoria() {\n
+        cargarNombres().then(function () {\n
+            tablaConvocatoria.recargar();\n
+            tablaVista.recargar();\n
+            cargarCandidatos();\n
+        });\n
+    }\n
+\n
+    function nombrarEquipo(equipoId) {\n
+        window.Tabla.todas('/equipos', { orden: 'nombre' }, Infinity).then(function (equipos) {\n
+            var equipo = equipos.find(function (candidato) { return candidato.id === equipoId; });\n
+            var enlace = document.getElementById('enlace-equipo');\n
+            enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);\n
+            if (equipo) {\n
+                enlace.textContent = equipo.nombre;\n
+                document.getElementById('titulo-partido').textContent = tc.titulo_partido.replace(':equipo', equipo.nombre);\n
+            }\n
+        }, function (error) {\n
+            window.Avisos.error(error);\n
+        });\n
+    }\n
+\n
+    var catalogos = window.Partidos.catalogos().then(function (cargado) {\n
+        catalogo = cargado;\n
+        catalogo.llenar(formularioModificar);\n
+    }, function (error) {\n
+        window.Avisos.error(error);\n
+        return Promise.reject(error);\n
+    });\n
+\n
+    Promise.all([catalogos, window.Convocar.preparar()]).then(function () {\n
+        return window.Api.solicitar('GET', ruta).then(function (respuesta) {\n
+            document.getElementById('contenido-partido').hidden = false;\n
+            pintar(respuesta.datos);\n
+            nombrarEquipo(partido.equipo_id);\n
+            cargarNombres().then(function () {\n
+                crearTablas();\n
+                cargarCandidatos();\n
+            });\n
+        }, function (error) {\n
+            noDisponible();\n
+            if (error.status !== 404) {\n
+                window.Avisos.error(error);\n
+            }\n
+        });\n
+    }, function () {\n
+        noDisponible();\n
+    });\n
+\n
+    botonCancelar.addEventListener('click', function () {\n
+        if (botonCancelar.disabled) {\n
+            return;\n
+        }\n
+        window.Avisos.confirmar({\n
+            titulo: tc.cancelar_partido_titulo,\n
+            texto: tc.cancelar_partido_texto,\n
+            boton: tc.cancelar_partido_boton,\n
+            peligro: true\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.ocupar(botonCancelar);\n
+            window.Api.solicitar('PATCH', ruta, { estado: 'cancelado' }).then(function (respuesta) {\n
+                pintar(respuesta.datos);\n
+                window.Avisos.advertencias(respuesta.advertencias, tc.partido_cancelado);\n
+            }, function (error) {\n
+                window.Avisos.error(error);\n
+            }).then(function () {\n
+                window.Formularios.liberar(botonCancelar);\n
+            });\n
+        });\n
+    });\n
+\n
+    formularioModificar.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioModificar.querySelector('button[type="submit"]');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        var cambios = window.Formularios.datos(formularioModificar);\n
+        cambios.inicia_en = window.Fechas.aInstante(cambios.inicia_en, zona);\n
+        window.Formularios.limpiar(formularioModificar);\n
+        window.Formularios.ocultarAviso(avisoModificar);\n
+        window.Formularios.ocupar(boton);\n
+        window.Api.solicitar('PATCH', ruta, cambios)\n
+            .then(function (respuesta) {\n
+                pintar(respuesta.datos);\n
+                window.Avisos.advertencias(respuesta.advertencias, tc.partido_modificado);\n
+            }, function (error) {\n
+                return window.Formularios.mostrarError(formularioModificar, avisoModificar, error);\n
+            })\n
+            .then(function () {\n
+                window.Formularios.liberar(boton);\n
+            });\n
+    });\n
+\n
+    formularioResultado.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioResultado.querySelector('button[type="submit"]');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        var goles = window.Formularios.datos(formularioResultado);\n
+        window.Avisos.confirmar({\n
+            titulo: tc.resultado_titulo,\n
+            texto: tc.resultado_texto\n
+                .replace(':favor', formularioResultado.elements.goles_favor.value || textos.jugadores.sin_dato)\n
+                .replace(':contra', formularioResultado.elements.goles_contra.value || textos.jugadores.sin_dato),\n
+            boton: tc.resultado_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.limpiar(formularioResultado);\n
+            window.Formularios.ocultarAviso(avisoResultado);\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('PUT', ruta + '/resultado', goles)\n
+                .then(function (respuesta) {\n
+                    formularioResultado.reset();\n
+                    pintar(respuesta.datos);\n
+                    window.Avisos.advertencias(respuesta.advertencias, tc.resultado_registrado);\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formularioResultado, avisoResultado, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+\n
+    formularioConvocar.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        var boton = formularioConvocar.querySelector('button[type="submit"]');\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        var datosDeConvocatoria = window.Formularios.datos(formularioConvocar);\n
+        var elegido = formularioConvocar.elements.jugador_id.selectedOptions[0];\n
+        var nombre = elegido ? elegido.text : '';\n
+        window.Formularios.limpiar(formularioConvocar);\n
+        window.Formularios.ocultarAviso(avisoConvocar);\n
+        window.Formularios.ocupar(boton);\n
+        window.Api.solicitar('POST', ruta + '/convocatoria', datosDeConvocatoria)\n
+            .then(function (respuesta) {\n
+                window.Avisos.advertencias(conJugador(respuesta.advertencias, nombre), tc.jugador_convocado);\n
+                refrescarConvocatoria();\n
+            }, function (error) {\n
+                return window.Formularios.mostrarError(formularioConvocar, avisoConvocar, error);\n
+            })\n
+            .then(function () {\n
+                window.Formularios.liberar(boton);\n
+            });\n
+    });\n
+\n
+    document.getElementById('tabla-convocatoria').addEventListener('click', function (evento) {\n
+        var boton = evento.target.closest('.boton-quitar');\n
+        if (!boton || boton.disabled) {\n
+            return;\n
+        }\n
+        var convocatoria = tablaConvocatoria.dt.row(boton.closest('tr')).data();\n
+        window.Avisos.confirmar({\n
+            titulo: tc.quitar_titulo.replace(':jugador', nombreDeConvocado(convocatoria.jugador_id)),\n
+            texto: tc.quitar_texto,\n
+            boton: tc.quitar_boton,\n
+            peligro: true\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('DELETE', '/convocatorias/' + encodeURIComponent(convocatoria.id)).then(function () {\n
+                window.Avisos.aviso(tc.jugador_quitado);\n
+                refrescarConvocatoria();\n
+            }, function (error) {\n
+                window.Avisos.error(error);\n
+                window.Formularios.liberar(boton);\n
+            });\n
+        });\n
+    });\n
+})();\n
+' matches PCRE pattern "/var cambios = window\.Formularios\.datos\(formularioModificar\);\s*cambios\.torneo_id = cambios\.torneo_id \|\| null;/".[39;22m
+
+  at [32mtests/Feature/Web/PartidosTest.php[39m:[32m311[39m
+    307▕ 
+    308▕ test('FRONT-R7c 12: al modificar, «Sin torneo» envía torneo_id null, que quita el torneo; omitirlo lo dejaría igual y el aviso de éxito mentiría (contrato de modificarPartido, DA-25)', function () {
+    309▕     $script = scriptDePartidos('modulos/partidos/ver.js');
+    310▕ 
+  ➜ 311▕     expect($script)->toMatch("/var cambios = window\.Formularios\.datos\(formularioModificar\);\s*cambios\.torneo_id = cambios\.torneo_id \|\| null;/");
+    312▕ });
+    313▕
+
+  [33m1   [39m[39;1mtests/Feature/Web/PartidosTest.php[39;22m:[39;1m311[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m,[39m[39m [39m[32;1m10 passed[39;22m[90m (170 assertions)[39m
+  [90mDuration:[39m [39m3.10s[39m
+

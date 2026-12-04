@@ -1,0 +1,13 @@
+Total messages: 11 (Errors: 2, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://127.0.0.1:8001/api/v1/sesion:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/plantel/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-3dfb-7aad-b283-d871abd90736:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/plantel/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8:24

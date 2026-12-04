@@ -76,7 +76,7 @@ test('FRONT-R8c 1: la ficha suma las pestañas Mediciones y Pruebas físicas des
 
     expect(atributosDeCondicion($xpath, '//ul[@role="tablist"]//button', 'id'))->toBe([
         'boton-datos', 'boton-academica', 'boton-asistencia', 'boton-alertas', 'boton-disponibilidad', 'boton-avisos',
-        'boton-lesiones', 'boton-mediciones', 'boton-pruebas', 'boton-historial', 'boton-graficos',
+        'boton-lesiones', 'boton-mediciones', 'boton-pruebas', 'boton-convocar', 'boton-historial', 'boton-graficos',
     ]);
     foreach (['mediciones', 'pruebas'] as $pestana) {
         $boton = nodoDeCondicion($xpath, '//button[@id="boton-'.$pestana.'"]');

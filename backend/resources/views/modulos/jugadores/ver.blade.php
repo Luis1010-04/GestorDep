@@ -79,6 +79,9 @@
                     <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
                         <button class="nav-link" id="boton-pruebas" data-bs-toggle="tab" data-bs-target="#pestana-pruebas" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.pruebas') }}</button>
                     </li>
+                    <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                        <button class="nav-link" id="boton-convocar" data-bs-toggle="tab" data-bs-target="#pestana-convocar" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.convocar') }}</button>
+                    </li>
                     <li class="nav-item" role="presentation" data-roles="docente" hidden>
                         <button class="nav-link" id="boton-historial" data-bs-toggle="tab" data-bs-target="#pestana-historial" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.historial') }}</button>
                     </li>
@@ -600,6 +603,35 @@
                             </thead>
                         </table>
                     </div>
+                    @php
+                        // Dimensión => campos de VistaParaConvocar (HU-24): la disponibilidad y las cinco dimensiones.
+                        $dimensionesDeConvocar = [
+                            'disponibilidad' => 'disponibilidad.estado disponibilidad.fecha_estimada_regreso disponibilidad.aviso_pendiente disponibilidad.actualizado_en disponibilidad.posiblemente_desactualizado',
+                            'rendimiento_reciente' => 'rendimiento_reciente.promedio rendimiento_reciente.resultado rendimiento_reciente.actualizado_en rendimiento_reciente.posiblemente_desactualizado',
+                            'situacion_academica' => 'situacion_academica.periodo.nombre situacion_academica.promedio situacion_academica.porcentaje_asistencia situacion_academica.nivel_riesgo situacion_academica.materias_reprobadas situacion_academica.materias_sin_calificar situacion_academica.dato_incompleto situacion_academica.actualizado_en situacion_academica.posiblemente_desactualizado',
+                            'asistencia' => 'asistencia.equipo.porcentaje asistencia.equipo.actualizado_en asistencia.equipo.posiblemente_desactualizado asistencia.de_mis_capturas.porcentaje asistencia.de_mis_capturas.actualizado_en asistencia.de_mis_capturas.posiblemente_desactualizado',
+                            'estado_fisico' => 'estado_fisico.ultima_medicion.peso_kg estado_fisico.ultima_medicion.estatura_cm estado_fisico.ultima_medicion.imc estado_fisico.pruebas.tipo_prueba_id estado_fisico.pruebas.resultado estado_fisico.actualizado_en estado_fisico.posiblemente_desactualizado',
+                            'progreso' => 'progreso.primero.fecha progreso.primero.valor progreso.ultimo.fecha progreso.ultimo.valor progreso.actualizado_en progreso.posiblemente_desactualizado',
+                        ];
+                    @endphp
+                    <div class="tab-pane fade" id="pestana-convocar" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/vista-para-convocar">
+                        <p class="text-muted small">{{ __('interfaz.convocar.ayuda') }}</p>
+                        <form id="formulario-vista-convocar" data-endpoint="GET /jugadores/{jugador}/vista-para-convocar" class="row g-2 mb-3" novalidate>
+                            <div class="col-sm-6 col-lg-4">
+                                <label for="equipo-vista-convocar" class="form-label">{{ __('interfaz.convocar.equipo') }}</label>
+                                <select class="form-select" id="equipo-vista-convocar" name="filtro[equipo_id]">
+                                    <option value="">{{ __('interfaz.convocar.equipo_ayuda') }}</option>
+                                </select>
+                            </div>
+                        </form>
+                        <p class="text-muted" data-mensaje>{{ __('interfaz.jugadores.cargando') }}</p>
+                        <dl class="row" data-contenido hidden>
+                            @foreach ($dimensionesDeConvocar as $dimension => $campos)
+                                <dt class="col-sm-3">{{ __('interfaz.convocar.'.$dimension) }}</dt>
+                                <dd class="col-sm-9" data-dimension="{{ $dimension }}" data-campo="{{ $campos }}"></dd>
+                            @endforeach
+                        </dl>
+                    </div>
                     <div class="tab-pane fade" id="pestana-historial" role="tabpanel">
                         <p class="text-muted small">{{ __('interfaz.historial.ayuda') }}</p>
                         <h2 class="card-title">{{ __('interfaz.historial.calificaciones_titulo') }}</h2>
@@ -679,5 +711,7 @@
     <script src="/assets/js/comun/estatus.js"></script>
     <script src="/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js"></script>
     <script src="/assets/js/comun/graficas.js"></script>
+    <script src="/assets/js/comun/fechas.js"></script>
+    <script src="/assets/js/comun/convocar.js"></script>
     <script src="/assets/js/modulos/jugadores/ver.js"></script>
 @endpush
