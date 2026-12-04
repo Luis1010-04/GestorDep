@@ -104,4 +104,10 @@ class PaginaController extends Controller
     {
         return view('modulos.torneos.index');
     }
+
+    /** Solo entrega la página; el entrenamiento y si el usuario entrena su equipo los decide la API. */
+    public function entrenamiento(string $entrenamiento): View
+    {
+        return view('modulos.entrenamientos.ver', ['entrenamiento' => $entrenamiento]);
+    }
 }

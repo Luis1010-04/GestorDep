@@ -1,0 +1,6 @@
+Total messages: 4 (Errors: 0, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/plantel/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d:23

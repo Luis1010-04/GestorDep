@@ -37,6 +37,12 @@
                     <button class="nav-link active" id="boton-jugadores-equipo" data-bs-toggle="tab" data-bs-target="#pestana-jugadores-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.jugadores') }}</button>
                 </li>
                 <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                    <button class="nav-link" id="boton-entrenamientos-equipo" data-bs-toggle="tab" data-bs-target="#pestana-entrenamientos-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.entrenamientos') }}</button>
+                </li>
+                <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                    <button class="nav-link" id="boton-asistencia-equipo" data-bs-toggle="tab" data-bs-target="#pestana-asistencia-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.asistencia') }}</button>
+                </li>
+                <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
                     <button class="nav-link" id="boton-graficos-equipo" data-bs-toggle="tab" data-bs-target="#pestana-graficos-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.graficos') }}</button>
                 </li>
             </ul>
@@ -112,6 +118,105 @@
                         </div>
                     </div>
                 </div>
+                <div class="tab-pane fade" id="pestana-entrenamientos-equipo" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.entrenamientos.programar') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.entrenamientos.zona_ayuda', ['zona' => config('app.zona_presentacion')]) }}</p>
+                            <div id="aviso-entrenamiento" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-entrenamiento" data-endpoint="POST /equipos/{equipo}/entrenamientos" class="row g-2" novalidate>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="inicia_en" class="form-label">{{ __('interfaz.entrenamientos.inicia_en') }}</label>
+                                    <input type="datetime-local" class="form-control" id="inicia_en" name="inicia_en">
+                                    <div class="invalid-feedback" data-error-de="inicia_en"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="termina_en" class="form-label">{{ __('interfaz.entrenamientos.termina_en') }}</label>
+                                    <input type="datetime-local" class="form-control" id="termina_en" name="termina_en">
+                                    <div class="invalid-feedback" data-error-de="termina_en"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="lugar_id" class="form-label">{{ __('interfaz.entrenamientos.lugar') }}</label>
+                                    <select class="form-select" id="lugar_id" name="lugar_id">
+                                        <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="lugar_id"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <span class="form-label d-block">{{ __('interfaz.entrenamientos.responsable') }}</span>
+                                    <p class="form-control-plaintext py-1 mb-0" id="responsable-nombre"></p>
+                                    <input type="hidden" id="responsable_id" name="responsable_id">
+                                    <div class="invalid-feedback d-block" data-error-de="responsable_id"></div>
+                                </div>
+                                <p class="text-muted small col-12 mb-0">{{ __('interfaz.entrenamientos.responsable_ayuda') }}</p>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">{{ __('interfaz.entrenamientos.guardar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.entrenamientos.titulo') }}</h2>
+                            <form id="filtros-entrenamientos" data-endpoint="GET /equipos/{equipo}/entrenamientos" class="row g-2 mb-3" novalidate>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="filtro-desde" class="form-label">{{ __('interfaz.entrenamientos.desde') }}</label>
+                                    <input type="date" class="form-control" id="filtro-desde" name="filtro[desde]">
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label for="filtro-hasta" class="form-label">{{ __('interfaz.entrenamientos.hasta') }}</label>
+                                    <input type="date" class="form-control" id="filtro-hasta" name="filtro[hasta]">
+                                </div>
+                            </form>
+                            <table id="tabla-entrenamientos" class="table table-striped table-hover text-nowrap w-100" data-endpoint="GET /equipos/{equipo}/entrenamientos">
+                                <thead>
+                                    <tr>
+                                        <th data-campo="inicia_en" data-orden="inicia_en">{{ __('interfaz.entrenamientos.inicia_en') }}</th>
+                                        <th data-campo="termina_en">{{ __('interfaz.entrenamientos.termina_en') }}</th>
+                                        <th data-campo="lugar_id">{{ __('interfaz.entrenamientos.lugar') }}</th>
+                                        <th data-campo="responsable_id">{{ __('interfaz.entrenamientos.responsable') }}</th>
+                                        <th data-campo="estado">{{ __('interfaz.entrenamientos.estado') }}</th>
+                                        <th class="no-exportar" data-campo="id">{{ __('interfaz.entrenamientos.acciones') }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="pestana-asistencia-equipo" role="tabpanel" data-endpoint="GET /equipos/{equipo}/asistencia-entrenamientos">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.entrenamientos.asistencia_equipo_titulo') }}</h2>
+                            <p class="text-muted" data-mensaje>{{ __('interfaz.jugadores.cargando') }}</p>
+                            <div data-contenido hidden>
+                                <dl class="row">
+                                    <dt class="col-sm-4">{{ __('interfaz.jugadores.campos.porcentaje') }}</dt>
+                                    <dd class="col-sm-8" data-campo="porcentaje"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.jugadores.campos.presentes') }}</dt>
+                                    <dd class="col-sm-8" data-campo="presentes"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.jugadores.campos.faltas') }}</dt>
+                                    <dd class="col-sm-8" data-campo="faltas"></dd>
+                                    <dt class="col-sm-4">{{ __('interfaz.jugadores.campos.faltas_justificadas') }}</dt>
+                                    <dd class="col-sm-8" data-campo="faltas_justificadas"></dd>
+                                </dl>
+                                <h3 class="card-title pb-1">{{ __('interfaz.entrenamientos.por_jugador') }}</h3>
+                                <table id="tabla-asistencia-equipo" class="table table-striped table-hover text-nowrap w-100">
+                                    <thead>
+                                        <tr>
+                                            <th data-campo="por_jugador.apellidos">{{ __('interfaz.jugadores.campos.apellidos') }}</th>
+                                            <th data-campo="por_jugador.nombres">{{ __('interfaz.jugadores.campos.nombres') }}</th>
+                                            <th data-campo="por_jugador.porcentaje">{{ __('interfaz.jugadores.campos.porcentaje') }}</th>
+                                            <th data-campo="por_jugador.presentes">{{ __('interfaz.jugadores.campos.presentes') }}</th>
+                                            <th data-campo="por_jugador.faltas">{{ __('interfaz.jugadores.campos.faltas') }}</th>
+                                            <th data-campo="por_jugador.faltas_justificadas">{{ __('interfaz.jugadores.campos.faltas_justificadas') }}</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="tab-pane fade" id="pestana-graficos-equipo" role="tabpanel" data-endpoint="GET /equipos/{equipo}/graficos">
                     <div class="card">
                         <div class="card-body pt-3">
@@ -159,5 +264,7 @@
     <script src="/assets/js/comun/tabla.js"></script>
     <script src="/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js"></script>
     <script src="/assets/js/comun/graficas.js"></script>
+    <script src="/assets/js/comun/fechas.js"></script>
     <script src="/assets/js/modulos/equipos/ver.js"></script>
+    <script src="/assets/js/modulos/equipos/entrenamientos.js"></script>
 @endpush

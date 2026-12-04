@@ -1,0 +1,45 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\EntrenamientosTest[22m [90m>[39m FRONT-R7b 7: las advertenc…   
+[39;1m  Failed asserting that '' matches PCRE pattern "/if \(!lista \|\| lista\.length === 0\) \{\s*return aviso\(textoDeExito\);\s*\}/".[39;22m
+
+  at [32mtests/Feature/Web/EntrenamientosTest.php[39m:[32m191[39m
+    187▕     $programar = File::get(public_path('assets/js/modulos/equipos/entrenamientos.js'));
+    188▕     $ver = File::get(public_path('assets/js/modulos/entrenamientos/ver.js'));
+    189▕     $paginas = paginaDelEquipoDeEntrenamientos($this).paginaDelEntrenamiento($this);
+    190▕ 
+  ➜ 191▕     expect($funcion[0] ?? '')->toMatch('/if \(!lista \|\| lista\.length === 0\) \{\s*return aviso\(textoDeExito\);\s*\}/')
+    192▕         ->and($funcion[0] ?? '')->toContain("icon: 'warning'")
+    193▕         ->and($funcion[0] ?? '')->toContain('titleText: textoDeExito')
+    194▕         ->and($funcion[0] ?? '')->toContain('return advertencia.mensaje;')
+    195▕         ->and($programar)->toContain('window.Avisos.advertencias(respuesta.advertencias, tc.entrenamiento_programado);')
+
+  [33m1   [39m[39;1mtests/Feature/Web/EntrenamientosTest.php[39;22m:[39;1m191[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\EstructuraDelFrontTest[22m [90m>[39m FRONT-R2 14: comun/avi…   
+[39;1m  Expected: [39;22m[31m/*\n[39m[39;1m
+  [39;22m[31m * Avisos y confirmaciones sobre SweetAlert2 (F3). Es el único archivo que llama a Swal: las vistas y los scripts de\n[39m[39;1m
+  [39;22m[31m * los módulos usan window.Avisos. Los textos salen de lang/es/interfaz.php por data-textos.\n[39m[39;1m
+  [39;22m[90m... (94 more lines)[39m[39;1m
+
+  To contain: [39;22m[32mwindow.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar, advertencias: advertencias };[39m
+
+  at [32mtests/Feature/Web/EstructuraDelFrontTest.php[39m:[32m87[39m
+     83▕     $avisos = File::get(public_path('assets/js/comun/avisos.js'));
+     84▕     preg_match('/\n    function error\(detalle\) \{\n.*?\n    \}\n/s', $avisos, $funcionError);
+     85▕     preg_match_all("/icon: '([a-z]+)'/", $funcionError[0] ?? '', $iconosDeError);
+     86▕ 
+  ➜  87▕     expect($avisos)->toContain('window.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar, advertencias: advertencias };')
+     88▕         ->and($avisos)->toContain("position: 'top-end'")
+     89▕         ->and($avisos)->toContain('showConfirmButton: false')
+     90▕         ->and($avisos)->toContain('timer: 1500')
+     91▕         ->and($iconosDeError[1])->not->toBeEmpty()
+
+  [33m1   [39m[39;1mtests/Feature/Web/EstructuraDelFrontTest.php[39;22m:[39;1m87[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m,[39m[39m [39m[32;1m27 passed[39;22m[90m (625 assertions)[39m
+  [90mDuration:[39m [39m7.35s[39m
+

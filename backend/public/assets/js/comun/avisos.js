@@ -7,6 +7,8 @@
  *   corresponde a su código (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.
  * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 1,5 s.
  * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo.
+ * - advertencias(lista, textoDeExito): las advertencias[] de un 200 o 201; la API ya guardó. Sin advertencias, el aviso
+ *   breve de éxito; con ellas, una ventana de advertencia con el éxito de título y los mensajes como texto.
  * Ningún aviso de éxito se muestra antes de la respuesta del servidor (CA-FOR-003): quien llama decide cuándo.
  */
 (function () {
@@ -92,5 +94,19 @@
         });
     }
 
-    window.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar };
+    /** Los mensajes van como texto, no como HTML: llegan de la API y pueden llevar nombres (de jugadores, por ejemplo). */
+    function advertencias(lista, textoDeExito) {
+        if (!lista || lista.length === 0) {
+            return aviso(textoDeExito);
+        }
+        return mostrar({
+            icon: 'warning',
+            titleText: textoDeExito,
+            text: lista.map(function (advertencia) {
+                return advertencia.mensaje;
+            }).join(' ')
+        });
+    }
+
+    window.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar, advertencias: advertencias };
 })();

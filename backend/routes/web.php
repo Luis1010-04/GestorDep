@@ -23,3 +23,4 @@ Route::get('/competencia/lugares', [PaginaController::class, 'lugares'])->middle
 Route::get('/competencia/rivales', [PaginaController::class, 'rivales'])->middleware('auth:web');
 Route::get('/competencia/temporadas', [PaginaController::class, 'temporadas'])->middleware('auth:web');
 Route::get('/competencia/torneos', [PaginaController::class, 'torneos'])->middleware('auth:web');
+Route::get('/entrenamientos/{entrenamiento}', [PaginaController::class, 'entrenamiento'])->middleware('auth:web')->whereUuid('entrenamiento');

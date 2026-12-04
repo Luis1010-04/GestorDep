@@ -37,6 +37,7 @@ function paginasConContrato(): array
         '/competencia/rivales',
         '/competencia/temporadas',
         '/competencia/torneos',
+        '/entrenamientos/'.Identificador::generar()->valor(),
     ];
 }
 
@@ -116,7 +117,7 @@ function campoDelEsquema(Schema $esquema, string $campo): ?Schema
         if ($actual->type === 'array' && $actual->items instanceof Schema) {
             $actual = $actual->items;
         }
-        $siguiente = $actual->properties[$parte] ?? null;
+        $siguiente = propiedadDelEsquema($actual, $parte);
         if (! $siguiente instanceof Schema) {
             return null;
         }
@@ -124,6 +125,23 @@ function campoDelEsquema(Schema $esquema, string $campo): ?Schema
     }
 
     return $actual;
+}
+
+/** La propiedad del esquema, o la de alguna de sus partes de allOf (enmienda FRONT-R7b); null si no la tiene. */
+function propiedadDelEsquema(Schema $esquema, string $nombre): ?Schema
+{
+    $propiedad = $esquema->properties[$nombre] ?? null;
+    if ($propiedad instanceof Schema) {
+        return $propiedad;
+    }
+    foreach ($esquema->allOf ?? [] as $parte) {
+        $encontrada = $parte instanceof Schema ? propiedadDelEsquema($parte, $nombre) : null;
+        if ($encontrada instanceof Schema) {
+            return $encontrada;
+        }
+    }
+
+    return null;
 }
 
 /** @return list<string> nombres de los parámetros de consulta de la operación */
@@ -189,7 +207,7 @@ function usuarioDelContrato(TestCase $prueba): void
     $prueba->actingAs($usuario, 'web');
 }
 
-test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la respuesta 200 de su endpoint en openapi.yaml (CA-GEN-001, CA-TAB-001)', function () {
+test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la respuesta 200 de su endpoint en openapi.yaml (CA-GEN-001, CA-TAB-001) (enmienda FRONT-R7b: el campo se busca también en las partes de allOf)', function () {
     /** @var TestCase $this */
     usuarioDelContrato($this);
     $contrato = contratoDeVistas();
