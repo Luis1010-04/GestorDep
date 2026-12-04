@@ -38,13 +38,29 @@ La plantilla completa se versiona en `backend/public/NiceAdmin/`, con la misma e
 
 La lista exacta de archivos por vista se fija en la enmienda a PT-12 y puede crecer en rebanadas posteriores, cada vez con tarea aprobada.
 
+## 3 bis. ApexCharts, usado desde la rebanada 9 (gráficos)
+
+Decisiones F1, DAF-04 y DAF-08 del plan del front (`docs/reportes/front-plan-rebanadas.md`). La copia de la plantilla es **ApexCharts 4.4.0, licencia MIT**, igual byte a byte que el paquete npm oficial (integridad `sha512-JGsHeQEKDlQh1rob8aBai9/HKvXIpbZ83TnobKZAcdOELf+oQZaxZyAnbbldr6PPBdCgG2zzzLaP1dtEsJxzWw==`, verificada contra el registro). **No se actualiza:** desde la 5.3.0 la licencia es la «ApexCharts License». Se queda en `assets/vendor/apexcharts/` de la plantilla, sin moverse a `/assets/vendor/`.
+
+| Archivo | SHA-256 | Uso |
+|---|---|---|
+| `assets/vendor/apexcharts/apexcharts.min.js` | `f4f5a1cf…0990` | Dibujo de las gráficas |
+| `assets/vendor/apexcharts/apexcharts.css` | `277b0315…8589` | Estilos de leyenda y tooltip |
+| `assets/vendor/apexcharts/LICENSE` | `4db98d10…2241` | Nuevo en FRONT-R9: la plantilla no lo traía; es el del paquete npm |
+
+- **Vistas que lo cargan:** `modulos/jugadores/ver` y `modulos/equipos/ver`, antes de `comun/graficas.js` y del script de la página (prueba FRONT-R9 2). La prueba FRONT-R9 1 fija los tres SHA-256.
+- **Idioma:** el contenido de `assets/vendor/apexcharts/locales/es.json` se copió a `lang/es/interfaz.php` (`js.graficas.locale`) y llega por `data-textos`; no se carga el archivo por red (DAF-11).
+- **Barra de descarga apagada** (`toolbar: { show: false }`): la descarga de F4 es de tablas.
+- **Escape:** ApexCharts escribe la leyenda y el tooltip con `innerHTML`, así que `comun/graficas.js` escapa todo texto que viene de la API antes de pasárselo.
+- Los demás archivos de la carpeta (`apexcharts.js`, `.amd.js`, `.common.js`, `.esm.js` y los otros idiomas) no se cargan.
+
 ## 4. Activos inactivos
 
 Se versionan por decisión del responsable, pero **ninguna vista los carga ni los referencia**:
 
 - **Quill** (`assets/vendor/quill/`): editor de texto.
 - **TinyMCE** (`assets/vendor/tinymce/`): editor de texto.
-- **ECharts** (`assets/vendor/echarts/`), **ApexCharts** (`assets/vendor/apexcharts/`) y **Chart.js** (`assets/vendor/chart.js/`): gráficas. La librería de gráficas sigue diferida hasta la rebanada 9.
+- **ECharts** (`assets/vendor/echarts/`) y **Chart.js** (`assets/vendor/chart.js/`): gráficas. La biblioteca de gráficas es ApexCharts desde la rebanada 9 (§3 bis). Ninguna vista usa la clase `.echart`, porque `main.js` llamaría a ECharts sin cargarlo (prueba FRONT-R2 10).
 - Sin uso, y no pedidos como inactivos por el responsable: **simple-datatables** (la biblioteca de tablas es DataTables 3 desde FRONT-R3, por decisión F2 del responsable del 24/11/2026; ver §4 bis), **Boxicons**, **Remix Icon** y **php-email-form** (Pro, prohibido por la licencia gratuita).
 
 ## 4 bis. Bibliotecas fuera de la plantilla

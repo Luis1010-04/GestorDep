@@ -385,6 +385,73 @@
         });
     }
 
+    /*
+     * Gráficos (FRONT-R9, docente y entrenador): GET /jugadores/{id}/graficos (HU-25, DA-105). La API omite el campo que el
+     * usuario no puede ver, y su bloque no se muestra; quien tiene los dos roles ve los de cada uno. Las series llegan ya
+     * calculadas: aquí solo se dibujan (comun/graficas.js).
+     */
+    var tg = textos.graficas;
+
+    function nombreDeMateria(serieDeMateria) {
+        return serieDeMateria.asignatura.clave + ' ' + serieDeMateria.asignatura.nombre;
+    }
+
+    function cargarGraficos() {
+        var contenedor = panel('graficos');
+        window.Api.solicitar('GET', ruta + '/graficos').then(function (respuesta) {
+            var graficos = respuesta.datos;
+            listo(contenedor);
+
+            function bloque(campo) {
+                return contenedor.querySelector('[data-campo="' + campo + '"]');
+            }
+
+            function sola(campo, datos, tipo, eje, alto) {
+                var elemento = bloque(campo);
+                if (!datos) {
+                    window.Graficas.ocultar(elemento);
+                    return;
+                }
+                window.Graficas.dibujar(elemento, {
+                    tipo: tipo,
+                    eje: eje,
+                    alto: alto,
+                    series: [{ nombre: elemento.querySelector('.card-title').textContent, datos: datos }]
+                });
+            }
+
+            function porMateria(campo, materias, tipo, eje) {
+                if (!Array.isArray(materias)) {
+                    window.Graficas.ocultar(bloque(campo));
+                    return;
+                }
+                window.Graficas.dibujar(bloque(campo), {
+                    tipo: tipo,
+                    eje: eje,
+                    series: materias.map(function (materia) { return { nombre: nombreDeMateria(materia), datos: materia.serie }; })
+                });
+            }
+
+            var mediciones = graficos.mediciones || {};
+            sola('rendimiento_partidos', graficos.rendimiento_partidos, 'line', 'fecha');
+            sola('asistencia_entrenamientos', graficos.asistencia_entrenamientos, 'bar', 'mes');
+            sola('mediciones.peso_kg', mediciones.peso_kg, 'line', 'mes', 200);
+            sola('mediciones.estatura_cm', mediciones.estatura_cm, 'line', 'mes', 200);
+            sola('mediciones.imc', mediciones.imc, 'line', 'mes', 200);
+            sola('resumen_academico', graficos.resumen_academico, 'bar', 'periodo');
+            porMateria('calificaciones', graficos.calificaciones, 'line', 'fecha');
+            porMateria('asistencia_clases', graficos.asistencia_clases, 'bar', 'mes');
+        }, function (error) {
+            if (error.status === 404) {
+                mensaje(contenedor, tg.no_disponible);
+                return;
+            }
+            mensaje(contenedor, tj.error_de_carga);
+            window.Avisos.error(error);
+        });
+    }
+
+    alAbrirPorPrimeraVez(document.getElementById('boton-graficos'), cargarGraficos);
     alAbrirPorPrimeraVez(document.getElementById('boton-historial'), prepararHistorial);
     alAbrirPorPrimeraVez(document.getElementById('boton-academica'), cargarSituacionAcademica);
     alAbrirPorPrimeraVez(document.getElementById('boton-asistencia'), cargarAsistencia);

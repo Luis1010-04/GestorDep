@@ -143,4 +143,73 @@
                 window.Formularios.liberar(boton);
             });
     });
+
+    /*
+     * Gráficos del equipo (FRONT-R9, entrenador): GET /equipos/{equipo}/graficos y, con filtro[jugador_id], las mismas
+     * series del jugador contra las del equipo (HU-25 c2). El selector ofrece los jugadores del equipo (GET /jugadores con
+     * filtro[equipo_id]). Las series llegan ya calculadas: aquí solo se dibujan (comun/graficas.js).
+     */
+    var tg = textos.graficas;
+    var formularioGraficos = document.getElementById('formulario-graficos-equipo');
+    var selectorDeJugador = formularioGraficos.elements['filtro[jugador_id]'];
+    var avisoGraficos = document.getElementById('aviso-graficos-equipo');
+    var graficasDelEquipo = [
+        { bloque: document.getElementById('grafica-rendimiento-equipo'), serie: 'rendimiento_partidos', tipo: 'line', eje: 'fecha' },
+        { bloque: document.getElementById('grafica-asistencia-equipo'), serie: 'asistencia_entrenamientos', tipo: 'bar', eje: 'mes' }
+    ];
+
+    function dibujarGraficos() {
+        var jugadorId = selectorDeJugador.value;
+        var nombreDelJugador = jugadorId ? selectorDeJugador.options[selectorDeJugador.selectedIndex].textContent : '';
+        var consulta = jugadorId ? '?' + new URLSearchParams({ 'filtro[jugador_id]': jugadorId }).toString() : '';
+        avisoGraficos.classList.add('d-none');
+        selectorDeJugador.disabled = true;
+        window.Api.solicitar('GET', ruta + '/graficos' + consulta)
+            .then(function (respuesta) {
+                var graficos = respuesta.datos;
+                graficasDelEquipo.forEach(function (grafica) {
+                    var series = [{ nombre: tg.equipo, datos: graficos.equipo[grafica.serie] }];
+                    if (graficos.jugador) {
+                        series.push({ nombre: nombreDelJugador, datos: graficos.jugador[grafica.serie] });
+                    }
+                    window.Graficas.dibujar(grafica.bloque, { tipo: grafica.tipo, eje: grafica.eje, series: series });
+                });
+            }, function (error) {
+                if (error.status !== 404) {
+                    window.Avisos.error(error);
+                    return;
+                }
+                // Con jugador elegido, el 404 es del jugador (ya no es del equipo o está en baja); sin él, del equipo.
+                graficasDelEquipo.forEach(function (grafica) { window.Graficas.ocultar(grafica.bloque); });
+                avisoGraficos.textContent = jugadorId ? tg.jugador_no_disponible : tp.equipo_no_disponible;
+                avisoGraficos.classList.remove('d-none');
+            })
+            .then(function () {
+                selectorDeJugador.disabled = false;
+            });
+    }
+
+    function prepararGraficos() {
+        window.Tabla.todas('/jugadores', { 'filtro[equipo_id]': id, orden: 'apellidos' }, Infinity).then(function (jugadores) {
+            jugadores.forEach(function (jugador) {
+                selectorDeJugador.add(new Option(jugador.apellidos + ', ' + jugador.nombres, jugador.id));
+            });
+        }, function (error) {
+            window.Avisos.error(error);
+        });
+        dibujarGraficos();
+    }
+
+    formularioGraficos.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+    });
+    selectorDeJugador.addEventListener('change', dibujarGraficos);
+
+    var graficosPreparados = false;
+    document.getElementById('boton-graficos-equipo').addEventListener('shown.bs.tab', function () {
+        if (!graficosPreparados) {
+            graficosPreparados = true;
+            prepararGraficos();
+        }
+    });
 })();

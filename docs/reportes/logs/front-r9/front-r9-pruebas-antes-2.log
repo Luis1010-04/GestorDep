@@ -1,0 +1,108 @@
+# FRONT-R9: GraficosTest reescrita (3 y 4 con DOM, 5 con escapar), antes de implementar. Ya está copiado el LICENSE de ApexCharts, así que la 1 pasa (falló en front-r9-pruebas-antes.log). 03/12/2026 21:05:44
+
+
+  [90;1m.[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\GraficosTest[22m [90m>[39m FRONT-R9 2: ApexCharts se carga…    
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [[39m[39;1m
+  [39;22m[31m-    0 => 'modulos/equipos/ver.blade.php',[39m[39;1m
+  [39;22m[31m-    1 => 'modulos/jugadores/ver.blade.php',[39m[39;1m
+  [39;22m[31m-][39m[39;1m
+  [39;22m[32m+Array &0 [][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/GraficosTest.php[39m:[32m78[39m
+     74▕         ->sort()
+     75▕         ->values()
+     76▕         ->all();
+     77▕ 
+  ➜  78▕     expect($conApexCharts)->toBe(['modulos/equipos/ver.blade.php', 'modulos/jugadores/ver.blade.php']);
+     79▕ 
+     80▕     $paginas = [
+     81▕         '/jugadores/'.Identificador::generar()->valor() => '/assets/js/modulos/jugadores/ver.js',
+     82▕         '/plantel/equipos/'.Identificador::generar()->valor() => '/assets/js/modulos/equipos/ver.js',
+
+  [33m1   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m78[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\GraficosTest[22m [90m>[39m FRONT-R9 3: la ficha suma la pes…   
+[39;1m  //button[@id="boton-graficos"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/GraficosTest.php[39m:[32m36[39m
+     32▕ function nodoDeGraficos(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     33▕ {
+     34▕     $resultado = $xpath->query($consulta, $contexto);
+     35▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  36▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     37▕ 
+     38▕     /** @var DOMElement $nodo */
+     39▕     return $nodo;
+     40▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m36[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m101[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\GraficosTest[22m [90m>[39m FRONT-R9 4: la página del equipo…   
+[39;1m  //div[@id="pestana-jugadores-equipo"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/GraficosTest.php[39m:[32m36[39m
+     32▕ function nodoDeGraficos(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     33▕ {
+     34▕     $resultado = $xpath->query($consulta, $contexto);
+     35▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  36▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     37▕ 
+     38▕     /** @var DOMElement $nodo */
+     39▕     return $nodo;
+     40▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m36[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m127[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\GraficosTest[22m [90m>[39m FRONT-R9…  [41;1m FileNotFoundException [49;22m  
+[39;1m  File does not exist at path /var/www/html/public/assets/js/comun/graficas.js.[39;22m
+
+  at [32mvendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php[39m:[32m62[39m
+     58▕         if ($this->isFile($path)) {
+     59▕             return $lock ? $this->sharedGet($path) : file_get_contents($path);
+     60▕         }
+     61▕ 
+  ➜  62▕         throw new FileNotFoundException("File does not exist at path {$path}.");
+     63▕     }
+     64▕ 
+     65▕     /**
+     66▕      * Get the contents of a file as decoded JSON.
+
+      [2m+2 vendor frames [22m
+  [33m3   [39m[39;1mtests/Feature/Web/GraficosTest.php[39;22m:[39;1m151[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\GraficosTest[22m [90m>[39m FRONT-R9 6: los textos de los gr…   
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n[39m[39;1m
+  [39;22m[31m<html lang="es">[39m[31m\n[39m[39;1m
+  [39;22m[31m<head>[39m[31m\n[39m[39;1m
+  [39;22m[90m... (384 more lines)[39m[39;1m
+
+  To contain: [39;22m[32minterfaz.jugadores.pestanas.graficos[39m
+
+  at [32mtests/Feature/Web/GraficosTest.php[39m:[32m169[39m
+    165▕     /** @var TestCase $this */
+    166▕     usuarioDeGraficos($this);
+    167▕ 
+    168▕     $this->get('/jugadores/'.Identificador::generar()->valor())->assertOk()
+  ➜ 169▕         ->assertSee(e(__('interfaz.jugadores.pestanas.graficos')), false)
+    170▕         ->assertSee(e(__('interfaz.graficos.titulos.rendimiento_partidos')), false)
+    171▕         ->assertSee(e(__('interfaz.graficos.titulos.calificaciones')), false);
+    172▕     $this->get('/plantel/equipos/'.Identificador::generar()->valor())->assertOk()
+    173▕         ->assertSee(e(__('interfaz.equipos.pestanas.graficos')), false)
+
+
+  [90mTests:[39m    [31;1m5 failed[39;22m[90m,[39m[39m [39m[32;1m1 passed[39;22m[90m (14 assertions)[39m
+  [90mDuration:[39m [39m2.10s[39m
+
+codigo: 2

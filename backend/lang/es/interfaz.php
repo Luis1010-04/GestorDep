@@ -141,6 +141,13 @@ return [
         'posicion_titulo' => 'Cambiar posición',
         'matricula' => 'Matrícula',
         'posicion' => 'Posición',
+        'pestanas' => [
+            'jugadores' => 'Jugadores',
+            'graficos' => 'Gráficos',
+        ],
+        'graficos_ayuda' => 'El rendimiento es el promedio por partido de lo que usted registró; la asistencia es la de todo el equipo. Elija un jugador para compararlo con el equipo.',
+        'graficos_jugador' => 'Comparar con el jugador',
+        'graficos_solo_equipo' => 'Solo el equipo',
     ],
 
     'periodos' => [
@@ -245,6 +252,7 @@ return [
             'disponibilidad' => 'Disponibilidad',
             'avisos' => 'Avisos de lesión',
             'historial' => 'Historial académico',
+            'graficos' => 'Gráficos',
         ],
         'campos' => [
             'apellidos' => 'Apellidos',
@@ -288,6 +296,22 @@ return [
             'autor' => 'Autor',
             'cambios' => 'Cambios',
             'motivo' => 'Motivo',
+        ],
+    ],
+
+    'graficos' => [
+        'ayuda' => 'Series ya calculadas por el sistema, de la más antigua a la más reciente. Solo aparecen las que usted puede ver de este jugador: las de entrenador traen lo que usted registró, salvo la asistencia, que es la de sus equipos.',
+        'titulos' => [
+            'rendimiento_partidos' => 'Rendimiento por partido (calificación general)',
+            'asistencia_entrenamientos' => 'Asistencia a entrenamientos por mes (%)',
+            'peso_kg' => 'Peso (kg)',
+            'estatura_cm' => 'Estatura (cm)',
+            'imc' => 'IMC',
+            'resumen_academico' => 'Promedio académico por periodo escolar',
+            'calificaciones' => 'Calificaciones por materia',
+            'asistencia_clases' => 'Asistencia a clase por materia y mes (%)',
+            'rendimiento_equipo' => 'Rendimiento por partido: promedio del equipo y jugador',
+            'asistencia_equipo' => 'Asistencia a entrenamientos por mes (%): equipo y jugador',
         ],
     ],
 
@@ -470,6 +494,38 @@ return [
             'operaciones' => ['crear' => 'Alta', 'actualizar' => 'Corrección', 'eliminar' => 'Eliminación', 'restaurar' => 'Restauración'],
             'campos_historial' => ['tipo' => 'Tipo', 'numero_parcial' => 'Parcial', 'valor' => 'Calificación', 'fecha' => 'Fecha', 'estado' => 'Asistencia'],
             'sin_autor' => 'Sin sesión (proceso del sistema)',
+        ],
+
+        'graficas' => [
+            'sin_datos' => 'Todavía no hay datos para esta gráfica.',
+            'serie_vacia' => 'Sin datos todavía',
+            'actualizado' => 'Actualizado el :fecha',
+            'desactualizado' => 'Posiblemente desactualizado',
+            'no_disponible' => 'Las gráficas de este jugador no están disponibles para usted.',
+            'jugador_no_disponible' => 'El jugador elegido no es de este equipo o ya no está disponible.',
+            'equipo' => 'Equipo',
+            // Idioma de ApexCharts: el contenido de NiceAdmin/assets/vendor/apexcharts/locales/es.json de la plantilla (DAF-11).
+            'locale' => [
+                'name' => 'es',
+                'options' => [
+                    'months' => ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                    'shortMonths' => ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    'days' => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+                    'shortDays' => ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+                    'toolbar' => [
+                        'exportToSVG' => 'Descargar SVG',
+                        'exportToPNG' => 'Descargar PNG',
+                        'exportToCSV' => 'Descargar CSV',
+                        'menu' => 'Menu',
+                        'selection' => 'Seleccionar',
+                        'selectionZoom' => 'Seleccionar Zoom',
+                        'zoomIn' => 'Aumentar',
+                        'zoomOut' => 'Disminuir',
+                        'pan' => 'Navegación',
+                        'reset' => 'Reiniciar Zoom',
+                    ],
+                ],
+            ],
         ],
     ],
 ];

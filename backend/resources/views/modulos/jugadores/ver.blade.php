@@ -7,6 +7,7 @@
     <link href="/assets/vendor/datatables/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/vendor/datatables/css/buttons.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/css/comun/tablas.css" rel="stylesheet">
+    <link href="/NiceAdmin/assets/vendor/apexcharts/apexcharts.css" rel="stylesheet">
 @endpush
 
 @section('contenido')
@@ -71,6 +72,9 @@
                     </li>
                     <li class="nav-item" role="presentation" data-roles="docente" hidden>
                         <button class="nav-link" id="boton-historial" data-bs-toggle="tab" data-bs-target="#pestana-historial" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.historial') }}</button>
+                    </li>
+                    <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>
+                        <button class="nav-link" id="boton-graficos" data-bs-toggle="tab" data-bs-target="#pestana-graficos" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.graficos') }}</button>
                     </li>
                 </ul>
                 <div class="tab-content pt-3">
@@ -255,6 +259,37 @@
                             </thead>
                         </table>
                     </div>
+                    @php
+                        // Campo de GraficosDelJugador => [título, columnas]. Cada bloque se muestra solo si su campo llega (DA-105).
+                        $graficasDelJugador = [
+                            'rendimiento_partidos' => ['rendimiento_partidos', 'col-lg-6'],
+                            'asistencia_entrenamientos' => ['asistencia_entrenamientos', 'col-lg-6'],
+                            'mediciones.peso_kg' => ['peso_kg', 'col-lg-4'],
+                            'mediciones.estatura_cm' => ['estatura_cm', 'col-lg-4'],
+                            'mediciones.imc' => ['imc', 'col-lg-4'],
+                            'resumen_academico' => ['resumen_academico', 'col-lg-6'],
+                            'calificaciones' => ['calificaciones', 'col-lg-6'],
+                            'asistencia_clases' => ['asistencia_clases', 'col-lg-6'],
+                        ];
+                    @endphp
+                    <div class="tab-pane fade" id="pestana-graficos" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/graficos">
+                        <p class="text-muted" data-mensaje>{{ __('interfaz.jugadores.cargando') }}</p>
+                        <div data-contenido hidden>
+                            <p class="text-muted small">{{ __('interfaz.graficos.ayuda') }}</p>
+                            <div class="row g-3">
+                                @foreach ($graficasDelJugador as $campo => [$titulo, $columnas])
+                                    <div class="{{ $columnas }}" data-campo="{{ $campo }}" hidden>
+                                        <div class="border rounded p-3 h-100">
+                                            <h3 class="card-title pt-0 pb-1">{{ __('interfaz.graficos.titulos.'.$titulo) }}</h3>
+                                            <ul class="list-unstyled small text-muted mb-2" data-estado></ul>
+                                            <p class="text-muted" data-vacio hidden></p>
+                                            <div data-lienzo></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -274,5 +309,7 @@
     <script src="/assets/vendor/pdfmake/vfs_fonts.js"></script>
     <script src="/assets/js/comun/tabla.js"></script>
     <script src="/assets/js/comun/estatus.js"></script>
+    <script src="/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js"></script>
+    <script src="/assets/js/comun/graficas.js"></script>
     <script src="/assets/js/modulos/jugadores/ver.js"></script>
 @endpush

@@ -8,6 +8,15 @@ const VISTAS_DE_LA_REBANADA_1 = ['ingreso.blade.php', 'panel.blade.php'];
 /** Nombres de vista que admite cada módulo, adaptados de la referencia de organización (index, crear, editar, ver). */
 const VISTAS_DE_MODULO = ['index', 'crear', 'editar', 'ver'];
 
+/**
+ * Scripts de la plantilla que puede cargar una vista de módulo, por vista (enmienda FRONT-R9, aprobada por el responsable
+ * el 03/12/2026): ApexCharts se queda en la carpeta de la plantilla (F1, DAF-04) y solo lo cargan estas dos vistas.
+ */
+const SCRIPTS_DE_LA_PLANTILLA_POR_VISTA = [
+    'equipos/ver.blade.php' => ['/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js'],
+    'jugadores/ver.blade.php' => ['/NiceAdmin/assets/vendor/apexcharts/apexcharts.min.js'],
+];
+
 /** @return list<string> rutas relativas de las vistas de módulo, como "contrasena/editar.blade.php" */
 function vistasDeModulo(): array
 {
@@ -33,7 +42,7 @@ test('FRONT-R2 11: las vistas nuevas viven en modulos/{modulo}/ con los nombres 
     }
 });
 
-test('FRONT-R2 12: cada vista de módulo extiende el layout, define titulo y contenido y carga sus scripts desde comun/, modulos/{modulo}/ o vendor/', function () {
+test('FRONT-R2 12: cada vista de módulo extiende el layout, define titulo y contenido y carga sus scripts desde comun/, modulos/{modulo}/ o vendor/ (enmienda FRONT-R9: además, ApexCharts de la plantilla, solo en la ficha del jugador y en la página del equipo)', function () {
     foreach (vistasDeModulo() as $vista) {
         $contenido = File::get(resource_path('views/modulos/'.$vista));
         $modulo = explode('/', $vista)[0];
@@ -48,7 +57,8 @@ test('FRONT-R2 12: cada vista de módulo extiende el layout, define titulo y con
         foreach ($scripts[1] as $script) {
             expect(str_starts_with($script, '/assets/vendor/')
                 || str_starts_with($script, '/assets/js/comun/')
-                || str_starts_with($script, '/assets/js/modulos/'.$modulo.'/'))->toBeTrue($vista.': '.$script);
+                || str_starts_with($script, '/assets/js/modulos/'.$modulo.'/')
+                || in_array($script, SCRIPTS_DE_LA_PLANTILLA_POR_VISTA[$vista] ?? [], true))->toBeTrue($vista.': '.$script);
         }
     }
 });
