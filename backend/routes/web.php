@@ -19,3 +19,7 @@ Route::get('/academico/periodos', [PaginaController::class, 'periodos'])->middle
 Route::get('/academico/asignaturas', [PaginaController::class, 'asignaturas'])->middleware('auth:web');
 Route::get('/academico/materias', [PaginaController::class, 'materias'])->middleware('auth:web');
 Route::get('/academico/materias/{materia}', [PaginaController::class, 'materia'])->middleware('auth:web')->whereUuid('materia');
+Route::get('/competencia/lugares', [PaginaController::class, 'lugares'])->middleware('auth:web');
+Route::get('/competencia/rivales', [PaginaController::class, 'rivales'])->middleware('auth:web');
+Route::get('/competencia/temporadas', [PaginaController::class, 'temporadas'])->middleware('auth:web');
+Route::get('/competencia/torneos', [PaginaController::class, 'torneos'])->middleware('auth:web');

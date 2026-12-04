@@ -19,6 +19,11 @@ return [
         'plantel' => 'Plantel',
         'categorias' => 'Categorías',
         'equipos' => 'Equipos',
+        'competencia' => 'Competencia',
+        'lugares' => 'Lugares',
+        'rivales' => 'Rivales',
+        'temporadas' => 'Temporadas',
+        'torneos' => 'Torneos',
         'academico' => 'Académico',
         'periodos' => 'Periodos escolares',
         'asignaturas' => 'Asignaturas',
@@ -148,6 +153,46 @@ return [
         'graficos_ayuda' => 'El rendimiento es el promedio por partido de lo que usted registró; la asistencia es la de todo el equipo. Elija un jugador para compararlo con el equipo.',
         'graficos_jugador' => 'Comparar con el jugador',
         'graficos_solo_equipo' => 'Solo el equipo',
+    ],
+
+    'lugares' => [
+        'titulo' => 'Lugares',
+        'nuevo' => 'Nuevo lugar',
+        'registrados' => 'Lugares registrados',
+        'nombre' => 'Nombre',
+        'acciones' => 'Acciones',
+        'guardar' => 'Guardar lugar',
+    ],
+
+    'rivales' => [
+        'titulo' => 'Rivales',
+        'nuevo' => 'Nuevo rival',
+        'registrados' => 'Rivales registrados',
+        'nombre' => 'Nombre',
+        'acciones' => 'Acciones',
+        'guardar' => 'Guardar rival',
+    ],
+
+    'temporadas' => [
+        'titulo' => 'Temporadas',
+        'nueva' => 'Nueva temporada',
+        'ayuda' => 'Las fechas de una temporada no pueden cruzarse con las de otra, extremos incluidos. La temporada que contiene el día de hoy no se puede eliminar.',
+        'registradas' => 'Temporadas registradas',
+        'nombre' => 'Nombre',
+        'fecha_inicio' => 'Fecha de inicio',
+        'fecha_fin' => 'Fecha de fin',
+        'acciones' => 'Acciones',
+        'guardar' => 'Guardar temporada',
+    ],
+
+    'torneos' => [
+        'titulo' => 'Torneos',
+        'nuevo' => 'Nuevo torneo',
+        'registrados' => 'Torneos registrados',
+        'nombre' => 'Nombre',
+        'temporada' => 'Temporada',
+        'acciones' => 'Acciones',
+        'guardar' => 'Guardar torneo',
     ],
 
     'periodos' => [
@@ -494,6 +539,25 @@ return [
             'operaciones' => ['crear' => 'Alta', 'actualizar' => 'Corrección', 'eliminar' => 'Eliminación', 'restaurar' => 'Restauración'],
             'campos_historial' => ['tipo' => 'Tipo', 'numero_parcial' => 'Parcial', 'valor' => 'Calificación', 'fecha' => 'Fecha', 'estado' => 'Asistencia'],
             'sin_autor' => 'Sin sesión (proceso del sistema)',
+        ],
+
+        'competencia' => [
+            'eliminar' => 'Eliminar',
+            'eliminar_texto' => 'Deja de aparecer en los listados y no hay forma de restaurarlo desde la aplicación.',
+            'eliminar_boton' => 'Sí, eliminar',
+            'lugar_creado' => 'Lugar creado.',
+            'lugar_eliminado' => 'Lugar eliminado.',
+            'eliminar_lugar_titulo' => '¿Eliminar el lugar «:nombre»?',
+            'rival_creado' => 'Rival creado.',
+            'rival_eliminado' => 'Rival eliminado.',
+            'eliminar_rival_titulo' => '¿Eliminar el rival «:nombre»?',
+            'temporada_creada' => 'Temporada creada.',
+            'temporada_eliminada' => 'Temporada eliminada.',
+            'eliminar_temporada_titulo' => '¿Eliminar la temporada «:nombre»?',
+            'torneo_creado' => 'Torneo creado.',
+            'torneo_eliminado' => 'Torneo eliminado.',
+            'eliminar_torneo_titulo' => '¿Eliminar el torneo «:nombre»?',
+            'temporada_no_disponible' => 'Temporada no disponible',
         ],
 
         'graficas' => [

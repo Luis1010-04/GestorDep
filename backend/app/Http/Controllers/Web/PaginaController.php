@@ -84,4 +84,24 @@ class PaginaController extends Controller
     {
         return view('modulos.materias.ver', ['materia' => $materia]);
     }
+
+    public function lugares(): View
+    {
+        return view('modulos.lugares.index');
+    }
+
+    public function rivales(): View
+    {
+        return view('modulos.rivales.index');
+    }
+
+    public function temporadas(): View
+    {
+        return view('modulos.temporadas.index');
+    }
+
+    public function torneos(): View
+    {
+        return view('modulos.torneos.index');
+    }
 }

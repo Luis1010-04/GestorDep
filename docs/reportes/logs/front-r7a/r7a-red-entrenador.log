@@ -1,0 +1,43 @@
+9. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+21. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+49. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+50. [GET] http://127.0.0.1:8001/api/v1/lugares?pagina=1&por_pagina=15 => [200] OK
+51. [POST] http://127.0.0.1:8001/api/v1/lugares => [201] Created
+52. [GET] http://127.0.0.1:8001/api/v1/lugares?pagina=1&por_pagina=15 => [200] OK
+53. [POST] http://127.0.0.1:8001/api/v1/lugares => [409] Conflict
+54. [DELETE] http://127.0.0.1:8001/api/v1/lugares/01a23f4e-42ef-70b6-becd-03dba7d9639d => [204] No Content
+55. [GET] http://127.0.0.1:8001/api/v1/lugares?pagina=1&por_pagina=15 => [200] OK
+83. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+84. [GET] http://127.0.0.1:8001/api/v1/rivales?pagina=1&por_pagina=15 => [200] OK
+85. [POST] http://127.0.0.1:8001/api/v1/rivales => [201] Created
+86. [GET] http://127.0.0.1:8001/api/v1/rivales?pagina=1&por_pagina=15 => [200] OK
+87. [POST] http://127.0.0.1:8001/api/v1/rivales => [409] Conflict
+88. [DELETE] http://127.0.0.1:8001/api/v1/rivales/01a23f4e-f99c-7a96-8952-71350762552c => [204] No Content
+89. [GET] http://127.0.0.1:8001/api/v1/rivales?pagina=1&por_pagina=15 => [200] OK
+117. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+118. [GET] http://127.0.0.1:8001/api/v1/temporadas?pagina=1&por_pagina=15 => [200] OK
+119. [POST] http://127.0.0.1:8001/api/v1/temporadas => [409] Conflict
+120. [POST] http://127.0.0.1:8001/api/v1/temporadas => [422] Unprocessable Content
+121. [POST] http://127.0.0.1:8001/api/v1/temporadas => [201] Created
+122. [GET] http://127.0.0.1:8001/api/v1/temporadas?pagina=1&por_pagina=15 => [200] OK
+123. [DELETE] http://127.0.0.1:8001/api/v1/temporadas/01a23f0c-5060-7670-aae5-fff4771b2553 => [409] Conflict
+151. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+152. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+153. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [200] OK
+154. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+155. [POST] http://127.0.0.1:8001/api/v1/torneos => [201] Created
+156. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+157. [POST] http://127.0.0.1:8001/api/v1/torneos => [409] Conflict
+158. [DELETE] http://127.0.0.1:8001/api/v1/temporadas/01a23f4f-e002-7ae5-91e7-2b1bb98b868b => [204] No Content
+159. [POST] http://127.0.0.1:8001/api/v1/torneos => [422] Unprocessable Content
+187. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+188. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+189. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [200] OK
+190. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+218. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+219. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [200] OK
+220. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+221. [DELETE] http://127.0.0.1:8001/api/v1/torneos/01a23f50-606e-7744-9e7c-2c4ee93313dd => [204] No Content
+222. [GET] http://127.0.0.1:8001/api/v1/torneos?pagina=1&por_pagina=15 => [200] OK
+
+Note: 180 static requests not shown, run with "static" option to see them.

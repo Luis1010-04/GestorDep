@@ -33,6 +33,10 @@ function paginasConContrato(): array
         '/academico/asignaturas',
         '/academico/materias',
         '/academico/materias/'.Identificador::generar()->valor(),
+        '/competencia/lugares',
+        '/competencia/rivales',
+        '/competencia/temporadas',
+        '/competencia/torneos',
     ];
 }
 
