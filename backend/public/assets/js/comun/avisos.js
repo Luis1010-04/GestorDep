@@ -6,7 +6,9 @@
  * - error(detalle): un 401 lleva al ingreso; cualquier otro error abre una ventana con icon: 'error' y el mensaje que
  *   corresponde a su código (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.
  * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 1,5 s.
- * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo.
+ * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo. Con motivo: true
+ *   (FRONT-R8c, corrección de docs/convenciones-api.md §4.1) pide además el motivo, que no puede quedar vacío, y resuelve
+ *   con ese texto, o con null si el usuario cancela.
  * - advertencias(lista, textoDeExito): las advertencias[] de un 200 o 201; la API ya guardó. Sin advertencias, el aviso
  *   breve de éxito; con ellas, una ventana de advertencia con el éxito de título y los mensajes como texto.
  * Ningún aviso de éxito se muestra antes de la respuesta del servidor (CA-FOR-003): quien llama decide cuándo.
@@ -79,7 +81,7 @@
 
     /** El título va como texto (titleText): suele llevar nombres que llegan de la API, y title de SweetAlert2 es HTML. */
     function confirmar(opciones) {
-        return mostrar({
+        var ventana = {
             icon: opciones.peligro ? 'warning' : 'question',
             titleText: opciones.titulo,
             text: opciones.texto,
@@ -90,7 +92,21 @@
                 confirmButton: (opciones.peligro ? 'btn btn-danger' : 'btn btn-primary') + ' mx-1',
                 cancelButton: clasesDeBotones.cancelButton
             }
-        }).then(function (resultado) {
+        };
+        if (opciones.motivo) {
+            Object.assign(ventana, {
+                input: 'textarea',
+                inputLabel: textos.motivo,
+                focusCancel: false,
+                inputValidator: function (valor) {
+                    return valor && valor.trim() !== '' ? null : textos.motivo_obligatorio;
+                }
+            });
+        }
+        return mostrar(ventana).then(function (resultado) {
+            if (opciones.motivo) {
+                return resultado.isConfirmed === true ? resultado.value.trim() : null;
+            }
             return resultado.isConfirmed === true;
         });
     }

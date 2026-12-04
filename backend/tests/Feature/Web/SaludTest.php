@@ -84,7 +84,7 @@ test('FRONT-R8b 1: la ficha suma la pestaña Lesiones después de Avisos, solo p
 
     expect(atributosDeSalud($xpath, '//ul[@role="tablist"]//button', 'id'))->toBe([
         'boton-datos', 'boton-academica', 'boton-asistencia', 'boton-alertas', 'boton-disponibilidad', 'boton-avisos',
-        'boton-lesiones', 'boton-historial', 'boton-graficos',
+        'boton-lesiones', 'boton-mediciones', 'boton-pruebas', 'boton-historial', 'boton-graficos',
     ])
         ->and($item instanceof DOMElement ? $item->getAttribute('data-roles') : '')->toBe('entrenador')
         ->and($item instanceof DOMElement && $item->hasAttribute('hidden'))->toBeTrue()

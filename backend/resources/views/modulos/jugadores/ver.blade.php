@@ -73,6 +73,12 @@
                     <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
                         <button class="nav-link" id="boton-lesiones" data-bs-toggle="tab" data-bs-target="#pestana-lesiones" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.lesiones') }}</button>
                     </li>
+                    <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                        <button class="nav-link" id="boton-mediciones" data-bs-toggle="tab" data-bs-target="#pestana-mediciones" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.mediciones') }}</button>
+                    </li>
+                    <li class="nav-item" role="presentation" data-roles="entrenador" hidden>
+                        <button class="nav-link" id="boton-pruebas" data-bs-toggle="tab" data-bs-target="#pestana-pruebas" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.pruebas') }}</button>
+                    </li>
                     <li class="nav-item" role="presentation" data-roles="docente" hidden>
                         <button class="nav-link" id="boton-historial" data-bs-toggle="tab" data-bs-target="#pestana-historial" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.historial') }}</button>
                     </li>
@@ -440,6 +446,150 @@
                         </div>
                         <h2 class="card-title mt-3">{{ __('interfaz.lesiones.historial_titulo') }}</h2>
                         <table id="tabla-historial-lesiones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/lesiones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="pestana-mediciones" role="tabpanel">
+                        <h2 class="card-title">{{ __('interfaz.condicion.nueva_medicion') }}</h2>
+                        <p class="text-muted small">{{ __('interfaz.condicion.medicion_ayuda') }}</p>
+                        <div id="aviso-medicion" class="alert alert-danger d-none" role="alert"></div>
+                        <form id="formulario-medicion" data-endpoint="POST /jugadores/{jugador}/mediciones" class="row g-3" novalidate>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="equipo-medicion" class="form-label">{{ __('interfaz.condicion.equipo') }}</label>
+                                <select class="form-select" id="equipo-medicion" name="equipo_id">
+                                    <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                </select>
+                                <div class="invalid-feedback" data-error-de="equipo_id"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="peso-medicion" class="form-label">{{ __('interfaz.condicion.peso_kg') }}</label>
+                                <input type="text" class="form-control" id="peso-medicion" name="peso_kg" inputmode="decimal" autocomplete="off">
+                                <div class="invalid-feedback" data-error-de="peso_kg"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="estatura-medicion" class="form-label">{{ __('interfaz.condicion.estatura_cm') }}</label>
+                                <input type="text" class="form-control" id="estatura-medicion" name="estatura_cm" inputmode="decimal" autocomplete="off">
+                                <div class="invalid-feedback" data-error-de="estatura_cm"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="fecha-medicion" class="form-label">{{ __('interfaz.condicion.fecha_opcional') }}</label>
+                                <input type="date" class="form-control" id="fecha-medicion" name="fecha" data-opcional>
+                                <div class="invalid-feedback" data-error-de="fecha"></div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">{{ __('interfaz.condicion.guardar_medicion') }}</button>
+                            </div>
+                        </form>
+                        <h2 class="card-title mt-3">{{ __('interfaz.condicion.mediciones_titulo') }}</h2>
+                        <table id="tabla-mediciones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/mediciones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="periodo">{{ __('interfaz.condicion.columnas.periodo') }}</th>
+                                    <th data-campo="fecha">{{ __('interfaz.condicion.columnas.fecha') }}</th>
+                                    <th data-campo="peso_kg">{{ __('interfaz.condicion.columnas.peso_kg') }}</th>
+                                    <th data-campo="estatura_cm">{{ __('interfaz.condicion.columnas.estatura_cm') }}</th>
+                                    <th data-campo="imc">{{ __('interfaz.condicion.columnas.imc') }}</th>
+                                    <th data-campo="equipo_id">{{ __('interfaz.condicion.columnas.equipo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <h2 class="card-title mt-3">{{ __('interfaz.condicion.historial_mediciones_titulo') }}</h2>
+                        <table id="tabla-historial-mediciones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/mediciones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="pestana-pruebas" role="tabpanel">
+                        <h2 class="card-title">{{ __('interfaz.condicion.nueva_prueba') }}</h2>
+                        <p class="text-muted small">{{ __('interfaz.condicion.prueba_ayuda') }}</p>
+                        <div id="aviso-prueba" class="alert alert-danger d-none" role="alert"></div>
+                        <form id="formulario-prueba" data-endpoint="POST /jugadores/{jugador}/pruebas-fisicas" class="row g-3" novalidate>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="equipo-prueba" class="form-label">{{ __('interfaz.condicion.equipo') }}</label>
+                                <select class="form-select" id="equipo-prueba" name="equipo_id">
+                                    <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                </select>
+                                <div class="invalid-feedback" data-error-de="equipo_id"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="tipo-prueba" class="form-label">{{ __('interfaz.condicion.tipo_prueba') }}</label>
+                                <select class="form-select" id="tipo-prueba" name="tipo_prueba_id">
+                                    <option value="">{{ __('interfaz.formulario.elegir') }}</option>
+                                </select>
+                                <div class="invalid-feedback" data-error-de="tipo_prueba_id"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="resultado-prueba" class="form-label">{{ __('interfaz.condicion.resultado') }}</label>
+                                <input type="text" class="form-control" id="resultado-prueba" name="resultado" inputmode="decimal" autocomplete="off">
+                                <div class="invalid-feedback" data-error-de="resultado"></div>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="fecha-prueba" class="form-label">{{ __('interfaz.condicion.fecha_opcional') }}</label>
+                                <input type="date" class="form-control" id="fecha-prueba" name="fecha" data-opcional>
+                                <div class="invalid-feedback" data-error-de="fecha"></div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">{{ __('interfaz.condicion.guardar_prueba') }}</button>
+                            </div>
+                        </form>
+                        <h2 class="card-title mt-3">{{ __('interfaz.condicion.pruebas_titulo') }}</h2>
+                        <form id="filtros-pruebas" data-endpoint="GET /jugadores/{jugador}/pruebas-fisicas" class="row g-2 mb-3" novalidate>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="filtro-tipo-prueba" class="form-label">{{ __('interfaz.condicion.tipo_prueba') }}</label>
+                                <select class="form-select" id="filtro-tipo-prueba" name="filtro[tipo_prueba_id]">
+                                    <option value="">{{ __('interfaz.condicion.todas') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-outline-primary">{{ __('interfaz.condicion.filtrar') }}</button>
+                            </div>
+                        </form>
+                        <table id="tabla-pruebas" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/pruebas-fisicas">
+                            <thead>
+                                <tr>
+                                    <th data-campo="periodo">{{ __('interfaz.condicion.columnas.periodo') }}</th>
+                                    <th data-campo="fecha">{{ __('interfaz.condicion.columnas.fecha') }}</th>
+                                    <th data-campo="tipo_prueba_id">{{ __('interfaz.condicion.columnas.tipo_prueba') }}</th>
+                                    <th data-campo="resultado">{{ __('interfaz.condicion.columnas.resultado') }}</th>
+                                    <th data-campo="equipo_id">{{ __('interfaz.condicion.columnas.equipo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <h2 class="card-title mt-3">{{ __('interfaz.condicion.periodo_titulo') }}</h2>
+                        <p class="text-muted small">{{ __('interfaz.condicion.periodo_ayuda') }}</p>
+                        <form id="formulario-periodo" data-endpoint="GET /jugadores/{jugador}/pruebas-fisicas" class="row g-2 mb-3" novalidate>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="periodo-pruebas" class="form-label">{{ __('interfaz.condicion.periodo') }}</label>
+                                <input type="month" class="form-control" id="periodo-pruebas" name="filtro[periodo]">
+                            </div>
+                            <div class="col-sm-6 col-lg-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-outline-primary">{{ __('interfaz.condicion.ver_periodo') }}</button>
+                            </div>
+                        </form>
+                        <table id="tabla-periodo" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/pruebas-fisicas">
+                            <thead>
+                                <tr>
+                                    <th data-campo="tipo_prueba_id">{{ __('interfaz.condicion.columnas.tipo_prueba') }}</th>
+                                    <th data-campo="prueba.resultado">{{ __('interfaz.condicion.columnas.resultado') }}</th>
+                                    <th data-campo="prueba.fecha">{{ __('interfaz.condicion.columnas.fecha') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <h2 class="card-title mt-3">{{ __('interfaz.condicion.historial_pruebas_titulo') }}</h2>
+                        <table id="tabla-historial-pruebas" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/pruebas-fisicas">
                             <thead>
                                 <tr>
                                     <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>

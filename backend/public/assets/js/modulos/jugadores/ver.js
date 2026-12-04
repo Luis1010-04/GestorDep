@@ -54,9 +54,10 @@
         document.getElementById('acciones-del-entrenador').classList.add('d-none');
     }
 
+    /** Devuelve la promesa de la carga: las pestañas de condición física (FRONT-R8c) esperan a conocer los equipos. */
     function cargarDatos() {
         var contenedor = panel('datos');
-        window.Api.solicitar('GET', ruta).then(function (respuesta) {
+        return window.Api.solicitar('GET', ruta).then(function (respuesta) {
             var jugador = respuesta.datos;
             document.getElementById('titulo-ficha').textContent = jugador.apellidos + ', ' + jugador.nombres;
             ['apellidos', 'nombres', 'matricula', 'fecha_nacimiento'].forEach(function (campo) {
@@ -718,6 +719,271 @@
     });
 
     /*
+     * Condición física (FRONT-R8c, entrenador): las mediciones (HU-17) y pruebas físicas (HU-18) que registró el usuario,
+     * la vista de un periodo y sus historiales (HU-26), todo con descarga. El equipo se elige entre los del jugador que ve
+     * el entrenador (GET /jugadores/{id}) y el tipo, entre los de GET /tipos-prueba. Registrar lo que ya está en el periodo
+     * responde 409: se ofrece corregirlo, con motivo (docs/convenciones-api.md §4.1). Los decimales llegan y se muestran
+     * como texto (DAF-13).
+     */
+    var tc = textos.condicion;
+    var formularioMedicion = document.getElementById('formulario-medicion');
+    var avisoMedicion = document.getElementById('aviso-medicion');
+    var formularioPrueba = document.getElementById('formulario-prueba');
+    var avisoPrueba = document.getElementById('aviso-prueba');
+    var filtrosPruebas = document.getElementById('filtros-pruebas');
+    var formularioPeriodo = document.getElementById('formulario-periodo');
+    var camposOcultosDelHistorial = ['id', 'jugador_id', 'registrado_por'];
+    var tiposDePrueba = {};
+    var tablaDeMediciones = null;
+    var historialDeMediciones = null;
+    var tablaDePruebas = null;
+    var historialDePruebas = null;
+    var tablaDelPeriodo = null;
+    var periodoMostrado = '';
+
+    /** Con un solo equipo queda ya elegido, también después de limpiar el formulario (defaultSelected). */
+    function opcionesDeEquipo(select) {
+        equiposDelJugador.forEach(function (equipo) {
+            var opcion = new Option(equipo.nombre, equipo.equipo_id);
+            opcion.defaultSelected = equiposDelJugador.length === 1;
+            opcion.selected = opcion.defaultSelected;
+            select.add(opcion);
+        });
+    }
+
+    function nombreDeTipo(id) {
+        return tiposDePrueba[id] ? tiposDePrueba[id].nombre : tc.tipo_no_disponible;
+    }
+
+    function conUnidad(resultado, tipoId) {
+        return tiposDePrueba[tipoId] ? resultado + ' ' + tiposDePrueba[tipoId].unidad : resultado;
+    }
+
+    function textoDeValorFisico(campo, valor) {
+        if (valor === null || valor === undefined) {
+            return tj.sin_dato;
+        }
+        if (campo === 'equipo_id') {
+            return nombreDeEquipo(valor);
+        }
+        if (campo === 'tipo_prueba_id') {
+            return nombreDeTipo(valor);
+        }
+        return String(valor);
+    }
+
+    /** Como los otros historiales, «campo: antes → después», con el equipo y el tipo por su nombre. */
+    function textoDeCambiosFisicos(datosNuevos, entrada) {
+        var antes = entrada.datos_anteriores || {};
+        var despues = datosNuevos || {};
+        var campos = Object.keys(Object.assign({}, antes, despues)).filter(function (campo) {
+            return camposOcultosDelHistorial.indexOf(campo) === -1;
+        });
+        return campos.map(function (campo) {
+            var nombre = tc.campos_historial[campo] || campo;
+            if (entrada.datos_anteriores && datosNuevos) {
+                if (JSON.stringify(antes[campo]) === JSON.stringify(despues[campo])) {
+                    return null;
+                }
+                return nombre + ': ' + textoDeValorFisico(campo, antes[campo]) + ' → ' + textoDeValorFisico(campo, despues[campo]);
+            }
+            return nombre + ': ' + textoDeValorFisico(campo, datosNuevos ? despues[campo] : antes[campo]);
+        }).filter(function (parte) { return parte !== null; }).join('; ');
+    }
+
+    function historialFisico(tabla, sufijo, archivo) {
+        return window.Tabla.crear(document.getElementById(tabla), {
+            ruta: ruta + sufijo,
+            archivo: archivo,
+            titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+            columnas: [
+                { data: 'ocurrido_en', texto: fechaHora },
+                { data: 'operacion', texto: function (operacion) { return ta.operaciones[operacion] || operacion; } },
+                { data: 'datos_nuevos', texto: textoDeCambiosFisicos },
+                { data: 'motivo', texto: conDato }
+            ]
+        });
+    }
+
+    /**
+     * El primer POST va sin es_correccion. Si la API responde 409 con el código de «ya registrada en el periodo», se ofrece
+     * corregir y se pide el motivo; aceptado, se reenvía el mismo cuerpo con es_correccion y motivo. El botón sigue ocupado
+     * hasta la última respuesta, para no registrar dos veces (DA-64).
+     */
+    function registrarConCorreccion(formulario, aviso, sufijo, mensajes, alGuardar) {
+        var boton = formulario.querySelector('button[type="submit"]');
+        if (boton.disabled) {
+            return;
+        }
+        var datos = window.Formularios.datos(formulario);
+        window.Formularios.limpiar(formulario);
+        window.Formularios.ocultarAviso(aviso);
+        window.Formularios.ocupar(boton);
+
+        function guardado(texto) {
+            return function () {
+                formulario.reset();
+                window.Avisos.aviso(texto);
+                alGuardar();
+            };
+        }
+
+        window.Api.solicitar('POST', ruta + sufijo, datos)
+            .then(guardado(mensajes.registrada), function (error) {
+                if (error.status !== 409 || error.codigo !== mensajes.codigo) {
+                    return window.Formularios.mostrarError(formulario, aviso, error);
+                }
+                return window.Avisos.confirmar({ titulo: mensajes.titulo, texto: tc.corregir_texto, boton: tc.corregir_boton, motivo: true }).then(function (motivo) {
+                    if (motivo === null) {
+                        return null;
+                    }
+                    return window.Api.solicitar('POST', ruta + sufijo, Object.assign({}, datos, { es_correccion: true, motivo: motivo }))
+                        .then(guardado(mensajes.corregida), function (errorDeCorreccion) {
+                            return window.Formularios.mostrarError(formulario, aviso, errorDeCorreccion);
+                        });
+                });
+            })
+            .then(function () {
+                window.Formularios.liberar(boton);
+            });
+    }
+
+    formularioMedicion.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        registrarConCorreccion(formularioMedicion, avisoMedicion, '/mediciones', {
+            codigo: 'medicion_ya_registrada',
+            titulo: tc.corregir_medicion_titulo,
+            registrada: tc.medicion_registrada,
+            corregida: tc.medicion_corregida
+        }, function () {
+            [tablaDeMediciones, historialDeMediciones].forEach(function (tabla) {
+                if (tabla) {
+                    tabla.recargar();
+                }
+            });
+        });
+    });
+
+    formularioPrueba.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        registrarConCorreccion(formularioPrueba, avisoPrueba, '/pruebas-fisicas', {
+            codigo: 'prueba_ya_registrada',
+            titulo: tc.corregir_prueba_titulo,
+            registrada: tc.prueba_registrada,
+            corregida: tc.prueba_corregida
+        }, function () {
+            [tablaDePruebas, historialDePruebas].forEach(function (tabla) {
+                if (tabla) {
+                    tabla.recargar();
+                }
+            });
+            if (periodoMostrado !== '') {
+                cargarPeriodo(periodoMostrado);
+            }
+        });
+    });
+
+    filtrosPruebas.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        if (tablaDePruebas) {
+            tablaDePruebas.recargar();
+        }
+    });
+
+    function cargarPeriodo(periodo) {
+        var boton = formularioPeriodo.querySelector('button[type="submit"]');
+        window.Formularios.ocupar(boton);
+        window.Api.solicitar('GET', ruta + '/pruebas-fisicas?' + new URLSearchParams({ 'filtro[periodo]': periodo }))
+            .then(function (respuesta) {
+                periodoMostrado = periodo;
+                tablaDelPeriodo.dt.clear().rows.add(respuesta.datos).draw();
+            }, function (error) {
+                window.Avisos.error(error);
+            })
+            .then(function () {
+                window.Formularios.liberar(boton);
+            });
+    }
+
+    formularioPeriodo.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        var periodo = formularioPeriodo.elements['filtro[periodo]'].value;
+        if (!tablaDelPeriodo || periodo === '') {
+            formularioPeriodo.elements['filtro[periodo]'].focus();
+            return;
+        }
+        cargarPeriodo(periodo);
+    });
+
+    function prepararMediciones() {
+        datosDelJugador.then(function () {
+            opcionesDeEquipo(formularioMedicion.elements.equipo_id);
+            tablaDeMediciones = window.Tabla.crear(document.getElementById('tabla-mediciones'), {
+                ruta: ruta + '/mediciones',
+                archivo: 'mediciones',
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+                columnas: [
+                    { data: 'periodo' },
+                    { data: 'fecha' },
+                    { data: 'peso_kg' },
+                    { data: 'estatura_cm' },
+                    { data: 'imc' },
+                    { data: 'equipo_id', texto: nombreDeEquipo }
+                ]
+            });
+        });
+        historialDeMediciones = historialFisico('tabla-historial-mediciones', '/historial/mediciones', 'historial-de-mediciones');
+    }
+
+    /** Las tablas de pruebas esperan a los tipos, para mostrar su nombre y su unidad. */
+    function prepararPruebas() {
+        var tipos = window.Api.solicitar('GET', '/tipos-prueba').then(function (respuesta) {
+            respuesta.datos.forEach(function (tipo) {
+                tiposDePrueba[tipo.id] = tipo;
+                formularioPrueba.elements.tipo_prueba_id.add(new Option(tipo.nombre + ' (' + tipo.unidad + ')', tipo.id));
+                filtrosPruebas.elements['filtro[tipo_prueba_id]'].add(new Option(tipo.nombre, tipo.id));
+            });
+        }, function (error) {
+            window.Avisos.error(error);
+        });
+        datosDelJugador.then(function () {
+            opcionesDeEquipo(formularioPrueba.elements.equipo_id);
+            return tipos;
+        }).then(function () {
+            tablaDePruebas = window.Tabla.crear(document.getElementById('tabla-pruebas'), {
+                ruta: ruta + '/pruebas-fisicas',
+                archivo: 'pruebas-fisicas',
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+                filtros: function () {
+                    return { 'filtro[tipo_prueba_id]': filtrosPruebas.elements['filtro[tipo_prueba_id]'].value };
+                },
+                columnas: [
+                    { data: 'periodo' },
+                    { data: 'fecha' },
+                    { data: 'tipo_prueba_id', texto: nombreDeTipo },
+                    { data: 'resultado', texto: function (resultado, prueba) { return conUnidad(resultado, prueba.tipo_prueba_id); } },
+                    { data: 'equipo_id', texto: nombreDeEquipo }
+                ]
+            });
+            tablaDelPeriodo = window.Tabla.crear(document.getElementById('tabla-periodo'), {
+                datos: [],
+                archivo: 'pruebas-del-periodo',
+                titulo: function () { return document.getElementById('titulo-ficha').textContent + ' · ' + periodoMostrado; },
+                columnas: [
+                    { data: 'tipo_prueba_id', texto: nombreDeTipo },
+                    { data: 'prueba', texto: function (prueba) {
+                        return prueba === null ? tj.sin_dato : conUnidad(prueba.resultado, prueba.tipo_prueba_id);
+                    } },
+                    { data: 'prueba', texto: function (prueba) {
+                        return prueba === null ? tj.sin_dato : prueba.fecha;
+                    } }
+                ]
+            });
+        });
+        historialDePruebas = historialFisico('tabla-historial-pruebas', '/historial/pruebas-fisicas', 'historial-de-pruebas-fisicas');
+    }
+
+    /*
      * Historial académico (FRONT-R5b, docente): GET /jugadores/{id}/historial/calificaciones y /historial/asistencias-clase
      * (HU-26). La API solo entrega los cambios de las materias del docente (DD-48). datos_anteriores y datos_nuevos son la
      * fila completa (DD-39): al crear solo hay nuevos, al eliminar solo anteriores, y al corregir se muestran los campos
@@ -848,5 +1114,7 @@
     alAbrirPorPrimeraVez(document.getElementById('boton-disponibilidad'), cargarDisponibilidad);
     alAbrirPorPrimeraVez(document.getElementById('boton-avisos'), prepararAvisos);
     alAbrirPorPrimeraVez(document.getElementById('boton-lesiones'), prepararLesiones);
-    cargarDatos();
+    alAbrirPorPrimeraVez(document.getElementById('boton-mediciones'), prepararMediciones);
+    alAbrirPorPrimeraVez(document.getElementById('boton-pruebas'), prepararPruebas);
+    var datosDelJugador = cargarDatos();
 })();

@@ -159,6 +159,41 @@ return [
         'historial_titulo' => 'Historial de las lesiones',
     ],
 
+    'condicion' => [
+        'nueva_medicion' => 'Nueva medición',
+        'medicion_ayuda' => 'Peso en kilogramos y estatura en centímetros; el IMC lo calcula el sistema. Si ya registró una medición en el periodo (mes) de esa fecha, se le ofrecerá corregirla.',
+        'equipo' => 'Equipo',
+        'peso_kg' => 'Peso (kg)',
+        'estatura_cm' => 'Estatura (cm)',
+        'fecha_opcional' => 'Fecha (opcional; vacía, la de hoy)',
+        'guardar_medicion' => 'Registrar medición',
+        'mediciones_titulo' => 'Mediciones que usted registró',
+        'historial_mediciones_titulo' => 'Historial de las mediciones',
+        'nueva_prueba' => 'Nueva prueba física',
+        'prueba_ayuda' => 'Si ya registró esa prueba en el periodo (mes) de esa fecha, se le ofrecerá corregirla.',
+        'tipo_prueba' => 'Prueba',
+        'resultado' => 'Resultado',
+        'guardar_prueba' => 'Registrar prueba',
+        'pruebas_titulo' => 'Pruebas físicas que usted registró',
+        'todas' => 'Todas',
+        'filtrar' => 'Filtrar',
+        'periodo_titulo' => 'Vista de un periodo',
+        'periodo_ayuda' => 'Una fila por prueba; la que no se registró en el periodo aparece «Sin dato».',
+        'periodo' => 'Periodo',
+        'ver_periodo' => 'Ver periodo',
+        'historial_pruebas_titulo' => 'Historial de las pruebas físicas',
+        'columnas' => [
+            'periodo' => 'Periodo',
+            'fecha' => 'Fecha',
+            'peso_kg' => 'Peso (kg)',
+            'estatura_cm' => 'Estatura (cm)',
+            'imc' => 'IMC',
+            'equipo' => 'Equipo',
+            'tipo_prueba' => 'Prueba',
+            'resultado' => 'Resultado',
+        ],
+    ],
+
     'formulario' => [
         'elegir' => 'Elija una opción',
         'guardar' => 'Guardar',
@@ -383,6 +418,8 @@ return [
             'disponibilidad' => 'Disponibilidad',
             'avisos' => 'Avisos de lesión',
             'lesiones' => 'Lesiones',
+            'mediciones' => 'Mediciones',
+            'pruebas' => 'Pruebas físicas',
             'historial' => 'Historial académico',
             'graficos' => 'Gráficos',
         ],
@@ -478,6 +515,8 @@ return [
         'cancelar' => 'Cancelar',
         'sin_autorizacion' => 'No tiene autorización para esta acción.',
         'no_disponible' => 'El recurso no existe o no está disponible para usted.',
+        'motivo' => 'Motivo de la corrección',
+        'motivo_obligatorio' => 'Escriba el motivo de la corrección.',
 
         'contrasena' => [
             'confirmar_titulo' => '¿Cambiar la contraseña?',
@@ -715,6 +754,27 @@ return [
             // Los mismos textos que interfaz.estados_de_entrenamiento e interfaz.estados_de_asistencia, para los scripts.
             'estados_entrenamiento' => ['programado' => 'Programado', 'realizado' => 'Realizado', 'cancelado' => 'Cancelado'],
             'estados_asistencia' => ['presente' => 'Presente', 'falta' => 'Falta', 'falta_justificada' => 'Falta justificada'],
+        ],
+
+        'condicion' => [
+            'medicion_registrada' => 'Medición registrada.',
+            'medicion_corregida' => 'Medición corregida.',
+            'prueba_registrada' => 'Prueba registrada.',
+            'prueba_corregida' => 'Prueba corregida.',
+            'corregir_medicion_titulo' => '¿Corregir la medición de ese periodo?',
+            'corregir_prueba_titulo' => '¿Corregir la prueba de ese periodo?',
+            'corregir_texto' => 'Ya registró una en el periodo (mes) de esa fecha. Si la corrige, el valor anterior queda en el historial con el motivo que escriba.',
+            'corregir_boton' => 'Sí, corregir',
+            'tipo_no_disponible' => 'Prueba no disponible',
+            'campos_historial' => [
+                'equipo_id' => 'Equipo',
+                'tipo_prueba_id' => 'Prueba',
+                'fecha' => 'Fecha',
+                'periodo' => 'Periodo',
+                'peso_kg' => 'Peso (kg)',
+                'estatura_cm' => 'Estatura (cm)',
+                'resultado' => 'Resultado',
+            ],
         ],
 
         'graficas' => [

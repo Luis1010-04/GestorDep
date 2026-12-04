@@ -1,0 +1,214 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 1: la ficha sum…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[32m     4 => 'boton-disponibilidad',[39m[39;1m
+  [39;22m[32m     5 => 'boton-avisos',[39m[39;1m
+  [39;22m[32m     6 => 'boton-lesiones',[39m[39;1m
+  [39;22m[31m-    7 => 'boton-mediciones',[39m[39;1m
+  [39;22m[31m-    8 => 'boton-pruebas',[39m[39;1m
+  [39;22m[31m-    9 => 'boton-historial',[39m[39;1m
+  [39;22m[31m-    10 => 'boton-graficos',[39m[39;1m
+  [39;22m[32m+    7 => 'boton-historial',[39m[39;1m
+  [39;22m[32m+    8 => 'boton-graficos',[39m[39;1m
+  [39;22m[32m ][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m77[39m
+     73▕ test('FRONT-R8c 1: la ficha suma las pestañas Mediciones y Pruebas físicas después de Lesiones, solo para el entrenador y ocultas hasta conocer la sesión: al docente la API le responde 403 (CA-LAY-002, HU-17, HU-18)', function () {
+     74▕     /** @var TestCase $this */
+     75▕     $xpath = fichaDeCondicion($this);
+     76▕ 
+  ➜  77▕     expect(atributosDeCondicion($xpath, '//ul[@role="tablist"]//button', 'id'))->toBe([
+     78▕         'boton-datos', 'boton-academica', 'boton-asistencia', 'boton-alertas', 'boton-disponibilidad', 'boton-avisos',
+     79▕         'boton-lesiones', 'boton-mediciones', 'boton-pruebas', 'boton-historial', 'boton-graficos',
+     80▕     ]);
+     81▕     foreach (['mediciones', 'pruebas'] as $pestana) {
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m77[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 2: los formular…   
+[39;1m  //form[@id="formulario-medicion"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m26[39m
+     22▕ function nodoDeCondicion(DOMXPath $xpath, string $consulta): DOMElement
+     23▕ {
+     24▕     $resultado = $xpath->query($consulta);
+     25▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  26▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     27▕ 
+     28▕     /** @var DOMElement $nodo */
+     29▕     return $nodo;
+     30▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m26[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m103[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 3: el equipo se…   
+[39;1m  Failed asserting that '' matches PCRE pattern "/function opcionesDeEquipo\(select\) \{[\s\S]*?equiposDelJugador\.forEach\(/".[39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m115[39m
+    111▕ 
+    112▕ test('FRONT-R8c 3: el equipo se elige entre los equipos del jugador que ve el entrenador (GET /jugadores/{jugador}) y el tipo, entre los de GET /tipos-prueba (plan R8c)', function () {
+    113▕     $bloque = scriptDeCondicion();
+    114▕ 
+  ➜ 115▕     expect($bloque)->toMatch('/function opcionesDeEquipo\(select\) \{[\s\S]*?equiposDelJugador\.forEach\(/')
+    116▕         ->and($bloque)->toMatch('/datosDelJugador\.then\(function \(\) \{\s*opcionesDeEquipo\(formularioMedicion\.elements\.equipo_id\);/')
+    117▕         ->and($bloque)->toMatch('/datosDelJugador\.then\(function \(\) \{\s*opcionesDeEquipo\(formularioPrueba\.elements\.equipo_id\);/')
+    118▕         ->and($bloque)->toContain("window.Api.solicitar('GET', '/tipos-prueba')")
+    119▕         ->and(File::get(public_path('assets/js/modulos/jugadores/ver.js')))->toContain('var datosDelJugador = cargarDatos();');
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m115[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 4: si la API re…   
+[39;1m  Failed asserting that '' matches PCRE pattern "/if \(error\.status !== 409 \|\| error\.codigo !== mensajes\.codigo\) \{\s*return window\.Formularios\.mostrarError\(formulario, aviso, error\);\s*\}\s*return window\.Avisos\.confirmar\(\{[^}]*motivo: true[^}]*\}\)\.then\(function \(motivo\) \{\s*if \(motivo === null\) \{\s*return null;\s*\}\s*return window\.Api\.solicitar\('POST', ruta \+ sufijo, Object\.assign\(\{\}, datos, \{ es_correccion: true, motivo: motivo \}\)\)/".[39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m125[39m
+    121▕ 
+    122▕ test('FRONT-R8c 4: si la API responde 409 medicion_ya_registrada o prueba_ya_registrada, se ofrece corregir, se pide el motivo y se reenvía el mismo cuerpo con es_correccion y motivo; el botón sigue ocupado hasta la última respuesta (docs/convenciones-api.md §4.1, HU-17, DA-64)', function () {
+    123▕     $bloque = scriptDeCondicion();
+    124▕ 
+  ➜ 125▕     expect($bloque)->toMatch('/if \(error\.status !== 409 \|\| error\.codigo !== mensajes\.codigo\) \{\s*return window\.Formularios\.mostrarError\(formulario, aviso, error\);\s*\}\s*return window\.Avisos\.confirmar\(\{[^}]*motivo: true[^}]*\}\)\.then\(function \(motivo\) \{\s*if \(motivo === null\) \{\s*return null;\s*\}\s*return window\.Api\.solicitar\(\'POST\', ruta \+ sufijo, Object\.assign\(\{\}, datos, \{ es_correccion: true, motivo: motivo \}\)\)/')
+    126▕         ->and($bloque)->toMatch('/function registrarConCorreccion\([\s\S]*?\}\)\s*\.then\(function \(\) \{\s*window\.Formularios\.liberar\(boton\);\s*\}\);\s*\}/')
+    127▕         ->and(substr_count($bloque, 'window.Formularios.liberar(boton);'))->toBe(1)
+    128▕         ->and($bloque)->toMatch("/registrarConCorreccion\(formularioMedicion, avisoMedicion, '\/mediciones', \{\s*codigo: 'medicion_ya_registrada'/")
+    129▕         ->and($bloque)->toMatch("/registrarConCorreccion\(formularioPrueba, avisoPrueba, '\/pruebas-fisicas', \{\s*codigo: 'prueba_ya_registrada'/");
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m125[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 5: Avisos.confi…   
+[39;1m  Expected: [39;22m[31m/*\n[39m[39;1m
+  [39;22m[31m * Avisos y confirmaciones sobre SweetAlert2 (F3). Es el único archivo que llama a Swal: las vistas y los scripts de\n[39m[39;1m
+  [39;22m[31m * los módulos usan window.Avisos. Los textos salen de lang/es/interfaz.php por data-textos.\n[39m[39;1m
+  [39;22m[90m... (111 more lines)[39m[39;1m
+
+  To contain: [39;22m[32minput: 'textarea'[39m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m135[39m
+    131▕ 
+    132▕ test('FRONT-R8c 5: Avisos.confirmar con motivo pide el motivo en un área de texto, no acepta uno vacío y resuelve con el texto, o con null si se cancela; sin motivo sigue resolviendo true o false (plan §3 y R8c)', function () {
+    133▕     $avisos = File::get(public_path('assets/js/comun/avisos.js'));
+    134▕ 
+  ➜ 135▕     expect($avisos)->toContain("input: 'textarea'")
+    136▕         ->and($avisos)->toContain('inputLabel: textos.motivo')
+    137▕         ->and($avisos)->toMatch('/inputValidator: function \(valor\) \{\s*return valor && valor\.trim\(\) !== \'\' \? null : textos\.motivo_obligatorio;\s*\}/')
+    138▕         ->and($avisos)->toMatch('/if \(opciones\.motivo\) \{\s*return resultado\.isConfirmed === true \? resultado\.value\.trim\(\) : null;\s*\}\s*return resultado\.isConfirmed === true;/');
+    139▕ });
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m135[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 6: mediciones,…    
+[39;1m  //table[@id="tabla-mediciones"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m26[39m
+     22▕ function nodoDeCondicion(DOMXPath $xpath, string $consulta): DOMElement
+     23▕ {
+     24▕     $resultado = $xpath->query($consulta);
+     25▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  26▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     27▕ 
+     28▕     /** @var DOMElement $nodo */
+     29▕     return $nodo;
+     30▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m26[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m155[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 7: la vista de…    
+[39;1m  Expected: [39;22m[39;1m
+
+  To contain: [39;22m[32m'/pruebas-fisicas?' + new URLSearchParams({ 'filtro[periodo]': formularioPeriodo.elements['filtro[periodo]'].value })[39m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m169[39m
+    165▕ 
+    166▕ test('FRONT-R8c 7: la vista de un periodo pide filtro[periodo] y muestra un elemento por tipo; el tipo sin prueba en el periodo aparece «Sin dato», sin suponer un valor (HU-18)', function () {
+    167▕     $bloque = scriptDeCondicion();
+    168▕ 
+  ➜ 169▕     expect($bloque)->toContain("'/pruebas-fisicas?' + new URLSearchParams({ 'filtro[periodo]': formularioPeriodo.elements['filtro[periodo]'].value })")
+    170▕         ->and($bloque)->toMatch('/data: \'prueba\', texto: function \(prueba\) \{\s*return prueba === null \? tj\.sin_dato/')
+    171▕         ->and($bloque)->toContain('tablaDelPeriodo.dt.clear().rows.add(respuesta.datos).draw();');
+    172▕ });
+    173▕
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m169[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 8: el historial…   
+[39;1m  Failed asserting that '' matches PCRE pattern "/function textoDeCambiosFisicos\(datosNuevos, entrada\) \{[\s\S]*?tc\.campos_historial\[campo\][\s\S]*?' → '/".[39;22m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m177[39m
+    173▕ 
+    174▕ test('FRONT-R8c 8: el historial muestra los cambios como «campo: antes → después», con el nombre del equipo y del tipo de prueba en vez de su identificador, y sin el jugador ni el registrante (HU-17, HU-26)', function () {
+    175▕     $bloque = scriptDeCondicion();
+    176▕ 
+  ➜ 177▕     expect($bloque)->toMatch("/function textoDeCambiosFisicos\(datosNuevos, entrada\) \{[\s\S]*?tc\.campos_historial\[campo\][\s\S]*?' → '/")
+    178▕         ->and($bloque)->toContain("var camposOcultosDelHistorial = ['id', 'jugador_id', 'registrado_por'];")
+    179▕         ->and($bloque)->toMatch("/if \(campo === 'equipo_id'\) \{\s*return nombreDeEquipo\(valor\);/")
+    180▕         ->and($bloque)->toMatch("/if \(campo === 'tipo_prueba_id'\) \{\s*return nombreDeTipo\(valor\);/");
+    181▕ });
+
+  [33m1   [39m[39;1mtests/Feature/Web/CondicionFisicaTest.php[39;22m:[39;1m177[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\CondicionFisicaTest[22m [90m>[39m FRONT-R8c 9: los textos d…   
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n[39m[39;1m
+  [39;22m[31m<html lang="es">[39m[31m\n[39m[39;1m
+  [39;22m[31m<head>[39m[31m\n[39m[39;1m
+  [39;22m[90m... (704 more lines)[39m[39;1m
+
+  To contain: [39;22m[32minterfaz.jugadores.pestanas.mediciones[39m
+
+  at [32mtests/Feature/Web/CondicionFisicaTest.php[39m:[32m187[39m
+    183▕ test('FRONT-R8c 9: los textos de condición física salen de lang/es/interfaz.php', function () {
+    184▕     /** @var TestCase $this */
+    185▕     fichaDeCondicion($this);
+    186▕     $this->get('/jugadores/'.Identificador::generar()->valor())->assertOk()
+  ➜ 187▕         ->assertSee(__('interfaz.jugadores.pestanas.mediciones'))
+    188▕         ->assertSee(__('interfaz.jugadores.pestanas.pruebas'))
+    189▕         ->assertSee(__('interfaz.condicion.mediciones_titulo'))
+    190▕         ->assertSee(__('interfaz.condicion.pruebas_titulo'))
+    191▕         ->assertSee(__('interfaz.condicion.periodo_titulo'));
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 1: la ficha suma la pesta…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[32m     4 => 'boton-disponibilidad',[39m[39;1m
+  [39;22m[32m     5 => 'boton-avisos',[39m[39;1m
+  [39;22m[32m     6 => 'boton-lesiones',[39m[39;1m
+  [39;22m[31m-    7 => 'boton-mediciones',[39m[39;1m
+  [39;22m[31m-    8 => 'boton-pruebas',[39m[39;1m
+  [39;22m[31m-    9 => 'boton-historial',[39m[39;1m
+  [39;22m[31m-    10 => 'boton-graficos',[39m[39;1m
+  [39;22m[32m+    7 => 'boton-historial',[39m[39;1m
+  [39;22m[32m+    8 => 'boton-graficos',[39m[39;1m
+  [39;22m[32m ][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m85[39m
+     81▕     $xpath = fichaDeSalud($this);
+     82▕     $boton = nodoDeSalud($xpath, '//button[@id="boton-lesiones"]');
+     83▕     $item = $boton->parentNode;
+     84▕ 
+  ➜  85▕     expect(atributosDeSalud($xpath, '//ul[@role="tablist"]//button', 'id'))->toBe([
+     86▕         'boton-datos', 'boton-academica', 'boton-asistencia', 'boton-alertas', 'boton-disponibilidad', 'boton-avisos',
+     87▕         'boton-lesiones', 'boton-mediciones', 'boton-pruebas', 'boton-historial', 'boton-graficos',
+     88▕     ])
+     89▕         ->and($item instanceof DOMElement ? $item->getAttribute('data-roles') : '')->toBe('entrenador')
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m85[39;22m
+
+
+  [90mTests:[39m    [31;1m10 failed[39;22m[90m,[39m[39m [39m[32;1m131 passed[39;22m[90m (3281 assertions)[39m
+  [90mDuration:[39m [39m79.05s[39m
+
+salida=1

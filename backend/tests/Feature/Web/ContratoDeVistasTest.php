@@ -93,8 +93,14 @@ function operacionDelContrato(OpenApi $contrato, string $endpoint): Operation
     return $operacion;
 }
 
-/** El esquema de datos (o de cada elemento de datos, si es una lista) de la respuesta 200. */
-function esquemaDeDatos(Operation $operacion): Schema
+/**
+ * El esquema de datos (o de cada elemento de datos, si es una lista) de la respuesta 200. Si la respuesta es un oneOf, el
+ * de cada alternativa, y cada una debe tener datos (enmienda FRONT-R8c: GET /jugadores/{jugador}/pruebas-fisicas da el
+ * listado o, con filtro[periodo], la vista del periodo).
+ *
+ * @return list<Schema>
+ */
+function esquemasDeDatos(Operation $operacion): array
 {
     $respuesta = $operacion->responses['200'] ?? null;
     expect($respuesta)->toBeInstanceOf(Response::class);
@@ -102,11 +108,20 @@ function esquemaDeDatos(Operation $operacion): Schema
     $esquema = $respuesta->content['application/json']->schema ?? null;
     expect($esquema)->toBeInstanceOf(Schema::class);
     /** @var Schema $esquema */
-    $datos = $esquema->properties['datos'] ?? null;
-    expect($datos)->toBeInstanceOf(Schema::class);
-    /** @var Schema $datos */
+    $alternativas = $esquema->oneOf ?? [];
+    $raices = $alternativas === [] ? [$esquema] : $alternativas;
 
-    return $datos->type === 'array' && $datos->items instanceof Schema ? $datos->items : $datos;
+    $esquemas = [];
+    foreach ($raices as $raiz) {
+        expect($raiz)->toBeInstanceOf(Schema::class);
+        /** @var Schema $raiz */
+        $datos = $raiz->properties['datos'] ?? null;
+        expect($datos)->toBeInstanceOf(Schema::class);
+        /** @var Schema $datos */
+        $esquemas[] = $datos->type === 'array' && $datos->items instanceof Schema ? $datos->items : $datos;
+    }
+
+    return $esquemas;
 }
 
 /** Recorre un campo con puntos ("equipos.categoria.nombre"); entra en los elementos de las listas. */
@@ -207,7 +222,7 @@ function usuarioDelContrato(TestCase $prueba): void
     $prueba->actingAs($usuario, 'web');
 }
 
-test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la respuesta 200 de su endpoint en openapi.yaml (CA-GEN-001, CA-TAB-001) (enmienda FRONT-R7b: el campo se busca también en las partes de allOf)', function () {
+test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la respuesta 200 de su endpoint en openapi.yaml (CA-GEN-001, CA-TAB-001) (enmienda FRONT-R7b: el campo se busca también en las partes de allOf) (enmienda FRONT-R8c: si la respuesta es un oneOf, en alguna de sus alternativas)', function () {
     /** @var TestCase $this */
     usuarioDelContrato($this);
     $contrato = contratoDeVistas();
@@ -221,10 +236,11 @@ test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la re
             /** @var DOMElement $nodo */
             $endpoint = endpointDe($nodo);
             expect($endpoint)->not->toBe('', $pagina.': data-campo sin data-endpoint');
-            $esquema = esquemaDeDatos(operacionDelContrato($contrato, $endpoint));
+            $esquemas = esquemasDeDatos(operacionDelContrato($contrato, $endpoint));
 
             foreach (preg_split('/\s+/', trim($nodo->getAttribute('data-campo'))) ?: [] as $campo) {
-                expect(campoDelEsquema($esquema, $campo))->not->toBeNull($pagina.': '.$endpoint.' no tiene '.$campo);
+                $conElCampo = array_filter($esquemas, fn (Schema $esquema) => campoDelEsquema($esquema, $campo) instanceof Schema);
+                expect($conElCampo)->not->toBeEmpty($pagina.': '.$endpoint.' no tiene '.$campo);
             }
         }
     }
