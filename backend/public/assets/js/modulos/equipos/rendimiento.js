@@ -27,6 +27,7 @@
     var formularioUmbral = document.getElementById('formulario-umbral');
     var avisoUmbral = document.getElementById('aviso-umbral');
     var modo = document.getElementById('modo-umbral');
+    var valoresPropios = formularioUmbral.querySelectorAll('[data-valor-propio]');
     var jugador = null;
     var nombresDePlantilla = null;
 
@@ -127,11 +128,17 @@
         cargarDesempeno();
     }
 
-    /** Con la plantilla de fábrica, los valores propios quedan deshabilitados y no se envían (cuerpo vacío). */
+    /**
+     * Con la plantilla de fábrica, los valores propios quedan ocultos y deshabilitados, y no se envían (cuerpo vacío).
+     * Se ocultan sin borrarlos (FRONT-PULIDO): al volver a «Valores propios», siguen ahí.
+     */
     function alCambiarModo() {
         var propio = modo.value === 'propio';
         formularioUmbral.elements.calificacion_minima.disabled = !propio;
         formularioUmbral.elements.ventana_partidos.disabled = !propio;
+        valoresPropios.forEach(function (grupo) {
+            grupo.hidden = !propio;
+        });
         window.Formularios.limpiar(formularioUmbral);
         window.Formularios.ocultarAviso(avisoUmbral);
     }

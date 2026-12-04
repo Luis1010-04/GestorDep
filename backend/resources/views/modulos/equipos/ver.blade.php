@@ -160,12 +160,12 @@
                                         <option value="propio">{{ __('interfaz.equipos.modo_propio') }}</option>
                                     </select>
                                 </div>
-                                <div class="col-sm-6 col-lg-4">
+                                <div class="col-sm-6 col-lg-4" data-valor-propio hidden>
                                     <label for="calificacion-minima-umbral" class="form-label">{{ __('interfaz.equipos.calificacion_minima') }}</label>
                                     <input type="text" inputmode="decimal" class="form-control" id="calificacion-minima-umbral" name="calificacion_minima" autocomplete="off" disabled>
                                     <div class="invalid-feedback" data-error-de="calificacion_minima"></div>
                                 </div>
-                                <div class="col-sm-6 col-lg-4">
+                                <div class="col-sm-6 col-lg-4" data-valor-propio hidden>
                                     <label for="ventana-umbral" class="form-label">{{ __('interfaz.equipos.ventana_partidos') }}</label>
                                     <input type="number" class="form-control" id="ventana-umbral" name="ventana_partidos" min="1" step="1" disabled>
                                     <div class="invalid-feedback" data-error-de="ventana_partidos"></div>

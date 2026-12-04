@@ -658,7 +658,7 @@ return [
         'sesion_expirada' => 'Su sesión terminó. Inicie sesión de nuevo.',
         'roles_ninguno' => 'Ninguno',
         'aceptar' => 'Aceptar',
-        'cancelar' => 'Cancelar',
+        'cancelar' => 'Volver',
         'sin_autorizacion' => 'No tiene autorización para esta acción.',
         'no_disponible' => 'El recurso no existe o no está disponible para usted.',
         'motivo' => 'Motivo de la corrección',

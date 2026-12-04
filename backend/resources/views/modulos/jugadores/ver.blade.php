@@ -7,6 +7,7 @@
     <link href="/assets/vendor/datatables/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/vendor/datatables/css/buttons.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/css/comun/tablas.css" rel="stylesheet">
+    <link href="/assets/css/comun/pestanas.css" rel="stylesheet">
     <link href="/NiceAdmin/assets/vendor/apexcharts/apexcharts.css" rel="stylesheet">
 @endpush
 
@@ -51,7 +52,7 @@
         </div>
         <div class="card" id="tarjeta-ficha">
             <div class="card-body pt-3">
-                <ul class="nav nav-tabs nav-tabs-bordered" role="tablist">
+                <ul class="nav nav-tabs nav-tabs-bordered pestanas-desplazables" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="boton-datos" data-bs-toggle="tab" data-bs-target="#pestana-datos" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.datos') }}</button>
                     </li>
