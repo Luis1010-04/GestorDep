@@ -1,0 +1,61 @@
+225. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+226. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+227. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-fb8c-7360-bbea-b10af70f5467&pagina=1&por_pagina=15 => [200] OK
+228. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [200] OK
+229. [GET] http://127.0.0.1:8001/api/v1/plantillas-evaluacion?pagina=1&por_pagina=100 => [200] OK
+230. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/desempeno => [200] OK
+231. [PUT] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [422] Unprocessable Content
+232. [PUT] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [200] OK
+233. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [200] OK
+234. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/desempeno => [200] OK
+235. [PUT] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [200] OK
+236. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral => [200] OK
+237. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/desempeno => [200] OK
+269. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+270. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+271. [GET] http://127.0.0.1:8001/api/v1/rivales?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+272. [GET] http://127.0.0.1:8001/api/v1/torneos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+273. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [200] OK
+274. [GET] http://127.0.0.1:8001/api/v1/tipos-prueba => [200] OK
+275. [GET] http://127.0.0.1:8001/api/v1/metricas => [200] OK
+276. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c => [200] OK
+277. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c => [200] OK
+278. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/convocatoria/vista?pagina=1&por_pagina=100 => [200] OK
+279. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos?pagina=1&por_pagina=100 => [200] OK
+280. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+281. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/convocatoria/vista?pagina=1&por_pagina=100 => [200] OK
+282. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos?pagina=1&por_pagina=15 => [200] OK
+283. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/convocatoria?pagina=1&por_pagina=15 => [200] OK
+284. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/convocatoria/vista?pagina=1&por_pagina=15 => [200] OK
+285. [DELETE] http://127.0.0.1:8001/api/v1/sesion => [204] No Content
+286. [POST] http://127.0.0.1:8001/_boost/browser-logs => [200] OK
+294. [GET] http://127.0.0.1:8001/sanctum/csrf-cookie => [204] No Content
+295. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+307. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+335. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+336. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+337. [GET] http://127.0.0.1:8001/api/v1/partidos/pendientes-de-rendimiento?pagina=1&por_pagina=15 => [403] Forbidden
+364. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+365. [GET] http://127.0.0.1:8001/api/v1/plantillas-evaluacion?pagina=1&por_pagina=15 => [403] Forbidden
+366. [GET] http://127.0.0.1:8001/api/v1/metricas => [403] Forbidden
+398. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+399. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+400. [GET] http://127.0.0.1:8001/api/v1/rivales?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+401. [GET] http://127.0.0.1:8001/api/v1/torneos?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+402. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [403] Forbidden
+403. [GET] http://127.0.0.1:8001/api/v1/tipos-prueba => [403] Forbidden
+404. [GET] http://127.0.0.1:8001/api/v1/metricas => [403] Forbidden
+405. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c => [403] Forbidden
+406. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos?pagina=1&por_pagina=15 => [403] Forbidden
+407. [GET] http://127.0.0.1:8001/assets/js/modulos/partidos/rendimientos.js => [200] OK
+419. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+451. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+452. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+453. [GET] http://127.0.0.1:8001/api/v1/rivales?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+454. [GET] http://127.0.0.1:8001/api/v1/torneos?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+455. [GET] http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100 => [403] Forbidden
+456. [GET] http://127.0.0.1:8001/api/v1/tipos-prueba => [403] Forbidden
+457. [GET] http://127.0.0.1:8001/api/v1/metricas => [403] Forbidden
+458. [GET] http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c => [403] Forbidden
+
+Note: 180 static requests not shown, run with "static" option to see them.

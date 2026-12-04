@@ -15,11 +15,11 @@ function usuarioDelPanel(TestCase $prueba): void
     $prueba->actingAs($usuario, 'web');
 }
 
-/** Rutas web propias que las páginas enlazan; no son activos (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a y FRONT-R7a). */
+/** Rutas web propias que las páginas enlazan; no son activos (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a, FRONT-R7a y FRONT-R8a). */
 const PAGINAS_PROPIAS = [
     '/panel', '/ingreso', '/contrasena', '/jugadores', '/estatus', '/plantel/categorias', '/plantel/equipos', '/competencia/lugares',
-    '/competencia/rivales', '/competencia/temporadas', '/competencia/torneos', '/academico/periodos', '/academico/asignaturas',
-    '/academico/materias',
+    '/competencia/rivales', '/competencia/temporadas', '/competencia/torneos', '/rendimiento/pendientes', '/rendimiento/plantillas',
+    '/academico/periodos', '/academico/asignaturas', '/academico/materias',
 ];
 
 /**
@@ -91,7 +91,7 @@ test('PT-12 7: las páginas cargan activos solo desde /assets/ o /NiceAdmin/ y t
     }
 });
 
-test('PT-12 8: el menú lateral contiene exactamente los ítems aprobados y ningún enlace a pantallas no construidas (enmiendas FRONT-R3: «Jugadores»; FRONT-R6: «Categorías» y «Equipos»; FRONT-R4: «Estatus de jugadores»; FRONT-R5a: «Periodos», «Asignaturas» y «Materias»; FRONT-R7a: «Lugares», «Rivales», «Temporadas» y «Torneos»)', function () {
+test('PT-12 8: el menú lateral contiene exactamente los ítems aprobados y ningún enlace a pantallas no construidas (enmiendas FRONT-R3: «Jugadores»; FRONT-R6: «Categorías» y «Equipos»; FRONT-R4: «Estatus de jugadores»; FRONT-R5a: «Periodos», «Asignaturas» y «Materias»; FRONT-R7a: «Lugares», «Rivales», «Temporadas» y «Torneos»; FRONT-R8a: «Pendientes de captura» y «Plantillas y métricas»)', function () {
     /** @var TestCase $this */
     usuarioDelPanel($this);
     $html = (string) $this->get('/panel')->getContent();
@@ -101,11 +101,12 @@ test('PT-12 8: el menú lateral contiene exactamente los ítems aprobados y ning
 
     expect($enlaces[1])->toBe([
         '/panel', '/jugadores', '/estatus', '/plantel/categorias', '/plantel/equipos', '/competencia/lugares', '/competencia/rivales',
-        '/competencia/temporadas', '/competencia/torneos', '/academico/periodos', '/academico/asignaturas', '/academico/materias',
+        '/competencia/temporadas', '/competencia/torneos', '/rendimiento/pendientes', '/rendimiento/plantillas', '/academico/periodos', '/academico/asignaturas', '/academico/materias',
     ])
         ->and(array_map(fn (string $texto) => trim(strip_tags($texto)), $enlaces[2]))->toBe([
             __('interfaz.menu.panel'), __('interfaz.menu.jugadores'), __('interfaz.menu.estatus'), __('interfaz.menu.categorias'), __('interfaz.menu.equipos'),
             __('interfaz.menu.lugares'), __('interfaz.menu.rivales'), __('interfaz.menu.temporadas'), __('interfaz.menu.torneos'),
+            __('interfaz.menu.pendientes'), __('interfaz.menu.plantillas'),
             __('interfaz.menu.periodos'), __('interfaz.menu.asignaturas'), __('interfaz.menu.materias'),
         ]);
 });

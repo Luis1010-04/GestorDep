@@ -116,4 +116,14 @@ class PaginaController extends Controller
     {
         return view('modulos.partidos.ver', ['partido' => $partido]);
     }
+
+    public function pendientes(): View
+    {
+        return view('modulos.pendientes.index');
+    }
+
+    public function plantillas(): View
+    {
+        return view('modulos.plantillas.index');
+    }
 }

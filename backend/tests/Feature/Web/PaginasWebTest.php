@@ -119,7 +119,7 @@ test('FRONT-R2 10: ninguna vista usa las clases que main.js de la plantilla inic
     }
 });
 
-test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su middleware (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a, FRONT-R7a, FRONT-R7b y FRONT-R7c)', function () {
+test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su middleware (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a, FRONT-R7a, FRONT-R7b, FRONT-R7c y FRONT-R8a)', function () {
     $rutas = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($ruta) => in_array('web', $ruta->gatherMiddleware(), true) && ! str_starts_with($ruta->uri(), 'sanctum/'))
         ->mapWithKeys(fn ($ruta) => [$ruta->uri() => array_values(array_diff($ruta->gatherMiddleware(), ['web']))])
@@ -149,5 +149,7 @@ test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su 
         'plantel/categorias' => ['auth:web'],
         'plantel/equipos' => ['auth:web'],
         'plantel/equipos/{equipo}' => ['auth:web'],
+        'rendimiento/pendientes' => ['auth:web'],
+        'rendimiento/plantillas' => ['auth:web'],
     ]);
 });

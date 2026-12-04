@@ -39,6 +39,8 @@ function paginasConContrato(): array
         '/competencia/torneos',
         '/entrenamientos/'.Identificador::generar()->valor(),
         '/partidos/'.Identificador::generar()->valor(),
+        '/rendimiento/pendientes',
+        '/rendimiento/plantillas',
     ];
 }
 

@@ -107,6 +107,76 @@
                         </div>
                     </div>
 
+                    <div class="card" id="tarjeta-rendimiento-jugador" hidden>
+                        <div class="card-body pt-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center">
+                                <h2 class="card-title">{{ __('interfaz.equipos.rendimiento_titulo') }}: <span id="jugador-del-rendimiento"></span></h2>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="cerrar-rendimiento">{{ __('interfaz.equipos.cerrar') }}</button>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <h3 class="card-title pb-1">{{ __('interfaz.equipos.desempeno_titulo') }}</h3>
+                                    <div id="aviso-desempeno" class="alert alert-warning d-none" role="alert"></div>
+                                    <dl class="row" id="desempeno-jugador" data-endpoint="GET /equipos/{equipo}/jugadores/{jugador}/desempeno" hidden>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.resultado') }}</dt>
+                                        <dd class="col-sm-6" data-campo="resultado"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.promedio') }}</dt>
+                                        <dd class="col-sm-6" data-campo="promedio"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.calificacion_minima') }}</dt>
+                                        <dd class="col-sm-6" data-campo="calificacion_minima"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.ventana_partidos') }}</dt>
+                                        <dd class="col-sm-6" data-campo="ventana_partidos"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.partidos_considerados') }}</dt>
+                                        <dd class="col-sm-6" data-campo="partidos_considerados"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.calculado_en') }}</dt>
+                                        <dd class="col-sm-6" data-campo="calculado_en"></dd>
+                                    </dl>
+                                </div>
+                                <div class="col-lg-6">
+                                    <h3 class="card-title pb-1">{{ __('interfaz.equipos.umbral_titulo') }}</h3>
+                                    <div id="aviso-umbral-actual" class="alert alert-warning d-none" role="alert"></div>
+                                    <dl class="row" id="umbral-jugador" data-endpoint="GET /equipos/{equipo}/jugadores/{jugador}/umbral" hidden>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.origen') }}</dt>
+                                        <dd class="col-sm-6" data-campo="origen"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.plantilla') }}</dt>
+                                        <dd class="col-sm-6" data-campo="plantilla_id"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.calificacion_minima') }}</dt>
+                                        <dd class="col-sm-6" data-campo="calificacion_minima"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.ventana_partidos') }}</dt>
+                                        <dd class="col-sm-6" data-campo="ventana_partidos"></dd>
+                                        <dt class="col-sm-6">{{ __('interfaz.equipos.vigente_desde') }}</dt>
+                                        <dd class="col-sm-6" data-campo="vigente_desde"></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            <h3 class="card-title pb-1">{{ __('interfaz.equipos.fijar_titulo') }}</h3>
+                            <p class="text-muted small">{{ __('interfaz.equipos.umbral_ayuda') }}</p>
+                            <div id="aviso-umbral" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-umbral" data-endpoint="PUT /equipos/{equipo}/jugadores/{jugador}/umbral" class="row g-2" novalidate>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="modo-umbral" class="form-label">{{ __('interfaz.equipos.modo') }}</label>
+                                    <select class="form-select" id="modo-umbral">
+                                        <option value="plantilla">{{ __('interfaz.equipos.modo_plantilla') }}</option>
+                                        <option value="propio">{{ __('interfaz.equipos.modo_propio') }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="calificacion-minima-umbral" class="form-label">{{ __('interfaz.equipos.calificacion_minima') }}</label>
+                                    <input type="text" inputmode="decimal" class="form-control" id="calificacion-minima-umbral" name="calificacion_minima" autocomplete="off" disabled>
+                                    <div class="invalid-feedback" data-error-de="calificacion_minima"></div>
+                                </div>
+                                <div class="col-sm-6 col-lg-4">
+                                    <label for="ventana-umbral" class="form-label">{{ __('interfaz.equipos.ventana_partidos') }}</label>
+                                    <input type="number" class="form-control" id="ventana-umbral" name="ventana_partidos" min="1" step="1" disabled>
+                                    <div class="invalid-feedback" data-error-de="ventana_partidos"></div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">{{ __('interfaz.equipos.fijar') }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
                     <div class="card">
                         <div class="card-body pt-3">
                             <h2 class="card-title">{{ __('interfaz.equipos.asignar_titulo') }}</h2>
@@ -402,4 +472,5 @@
     <script src="/assets/js/modulos/equipos/ver.js"></script>
     <script src="/assets/js/modulos/equipos/entrenamientos.js"></script>
     <script src="/assets/js/modulos/equipos/partidos.js"></script>
+    <script src="/assets/js/modulos/equipos/rendimiento.js"></script>
 @endpush

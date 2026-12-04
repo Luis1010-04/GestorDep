@@ -2,7 +2,8 @@
  * Página de un equipo (FRONT-R6, entrenador). No existe GET /equipos/{id} (PB-04): el nombre y la categoría salen de
  * GET /equipos. Los jugadores, de GET /jugadores con filtro[equipo_id]; la posición en este equipo, de su arreglo equipos.
  * Escrituras: PATCH /equipos/{equipo}/jugadores/{jugador} (posición) y POST /equipos/{equipo}/jugadores (asignar por
- * matrícula, RN-20). La API autoriza y valida; aquí solo se muestran sus respuestas.
+ * matrícula, RN-20). La API autoriza y valida; aquí solo se muestran sus respuestas. «Rendimiento», en cada fila, abre el
+ * desempeño y el umbral del jugador (modulos/equipos/rendimiento.js, FRONT-R8a).
  */
 (function () {
     'use strict';
@@ -67,7 +68,9 @@
                     return '<a class="btn btn-sm btn-outline-primary" href="/jugadores/' + encodeURIComponent(jugador) + '">'
                         + window.Tabla.escapar(tj.ver_ficha) + '</a> '
                         + '<button type="button" class="btn btn-sm btn-outline-secondary boton-posicion">'
-                        + window.Tabla.escapar(tp.cambiar_posicion) + '</button>';
+                        + window.Tabla.escapar(tp.cambiar_posicion) + '</button> '
+                        + '<button type="button" class="btn btn-sm btn-outline-secondary boton-rendimiento">'
+                        + window.Tabla.escapar(textos.rendimiento.boton) + '</button>';
                 }
             }
         ]

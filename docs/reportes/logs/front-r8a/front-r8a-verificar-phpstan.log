@@ -1,0 +1,97 @@
+docker compose exec -T app bash bin/con-candado.sh composer verificar
+Entrada estandar cerrada: el vigilante queda desactivado; protegen el candado y el tope de 20 min.
+
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ...................................................................
+
+  ──────────────────────────────────────────────────────────────────── Laravel  
+    PASS   ........................................................ 1055 files  
+
+Note: Using configuration file /var/www/html/phpstan.neon.
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Feature/Web/RendimientoTest.php                                  
+ ------ ----------------------------------------------------------------------- 
+  86     Variable $this in PHPDoc tag @var does not match any variable in the   
+         foreach loop: $ruta                                                    
+         🪪  varTag.differentVariable                                           
+  87     Call to an undefined method Pest\PendingCalls\TestCall::get().         
+         🪪  method.notFound                                                    
+  91     Parameter #1 $prueba of function usuarioDeRendimiento expects          
+         Tests\TestCase, Pest\PendingCalls\TestCall given.                      
+         🪪  argument.type                                                      
+  93     Call to an undefined method Pest\PendingCalls\TestCall::get().         
+         🪪  method.notFound                                                    
+  140    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  140    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  158    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  158    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  159    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  159    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  160    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  160    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  166    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  166    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  167    Cannot access property $length on DOMNodeList<DOMNameSpaceNode|DOMNod  
+         e>|false.                                                              
+         🪪  property.nonObject                                                 
+  167    Using nullsafe property access on non-nullable type DOMNodeList<DOMNa  
+         meSpaceNode|DOMNode>|false. Use -> instead.                            
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+ ------ ----------------------------------------------------------------------- 
+
+
+ [ERROR] Found 16 errors                                                        
+
+Script @php vendor/bin/phpstan analyse --memory-limit=1G --no-progress handling the verificar event returned with error code 1
+make: *** [Makefile:38: verificar] Error 1
+salida=2
