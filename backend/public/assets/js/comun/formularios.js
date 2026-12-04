@@ -54,11 +54,16 @@
      * Los valores de los controles con name del formulario, tal como los escribió el usuario (la API los recorta y valida).
      * Una casilla envía true o false, que es lo que espera un campo booleano del contrato. Un campo numérico con valor envía
      * un número, que es lo que espera un campo entero; vacío se envía como texto vacío, para que la API diga que falta.
+     * Un campo opcional del contrato (data-opcional) vacío no se envía, y uno deshabilitado tampoco, como en un formulario
+     * HTML: así la API aplica su valor por omisión (la fecha de hoy) y no recibe un campo que no corresponde.
      */
     function datos(formulario) {
         var valores = {};
         Array.prototype.forEach.call(formulario.elements, function (control) {
-            if (!control.name) {
+            if (!control.name || control.disabled) {
+                return;
+            }
+            if (control.value === '' && control.hasAttribute('data-opcional')) {
                 return;
             }
             if (control.type === 'checkbox') {

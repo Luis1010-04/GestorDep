@@ -69,6 +69,9 @@
                     <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>
                         <button class="nav-link" id="boton-avisos" data-bs-toggle="tab" data-bs-target="#pestana-avisos" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.avisos') }}</button>
                     </li>
+                    <li class="nav-item" role="presentation" data-roles="docente" hidden>
+                        <button class="nav-link" id="boton-historial" data-bs-toggle="tab" data-bs-target="#pestana-historial" type="button" role="tab">{{ __('interfaz.jugadores.pestanas.historial') }}</button>
+                    </li>
                 </ul>
                 <div class="tab-content pt-3">
                     <div class="tab-pane fade show active" id="pestana-datos" role="tabpanel" data-endpoint="GET /jugadores/{jugador}">
@@ -221,6 +224,33 @@
                                     <th data-campo="reportado_por_jugador">{{ __('interfaz.avisos.columnas.reportado_por_jugador') }}</th>
                                     <th data-campo="nota">{{ __('interfaz.avisos.columnas.nota') }}</th>
                                     <th data-campo="es_propio">{{ __('interfaz.avisos.columnas.es_propio') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="tab-pane fade" id="pestana-historial" role="tabpanel">
+                        <p class="text-muted small">{{ __('interfaz.historial.ayuda') }}</p>
+                        <h2 class="card-title">{{ __('interfaz.historial.calificaciones_titulo') }}</h2>
+                        <table id="tabla-historial-calificaciones" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/calificaciones">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="autor.nombre">{{ __('interfaz.historial.columnas.autor') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <h2 class="card-title mt-3">{{ __('interfaz.historial.asistencias_titulo') }}</h2>
+                        <table id="tabla-historial-asistencias" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/historial/asistencias-clase">
+                            <thead>
+                                <tr>
+                                    <th data-campo="ocurrido_en">{{ __('interfaz.historial.columnas.ocurrido_en') }}</th>
+                                    <th data-campo="operacion">{{ __('interfaz.historial.columnas.operacion') }}</th>
+                                    <th data-campo="autor.nombre">{{ __('interfaz.historial.columnas.autor') }}</th>
+                                    <th data-campo="datos_anteriores datos_nuevos">{{ __('interfaz.historial.columnas.cambios') }}</th>
+                                    <th data-campo="motivo">{{ __('interfaz.historial.columnas.motivo') }}</th>
                                 </tr>
                             </thead>
                         </table>

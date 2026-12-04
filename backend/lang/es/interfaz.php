@@ -62,6 +62,17 @@ return [
         ],
     ],
 
+    'tipos_de_calificacion' => [
+        'parcial' => 'Parcial',
+        'final' => 'Final',
+    ],
+
+    'estados_de_asistencia' => [
+        'presente' => 'Presente',
+        'falta' => 'Falta',
+        'falta_justificada' => 'Falta justificada',
+    ],
+
     'avisos' => [
         'titulo' => 'Avisos de molestia o lesión',
         'nuevo' => 'Nuevo aviso',
@@ -175,6 +186,31 @@ return [
         'criterio_aplicado' => 'Criterio aplicado',
         'calificacion_minima' => 'Calificación mínima (de 0.00 a 10.00)',
         'definir' => 'Definir criterio propio',
+        'inscritos_titulo' => 'Alumnos inscritos',
+        'alumno' => 'Alumno',
+        'matricula' => 'Matrícula',
+        'inscribir_titulo' => 'Inscribir alumno',
+        'inscribir_ayuda' => 'Escriba la matrícula del jugador. Si no tiene expediente, pídale al entrenador que lo registre.',
+        'inscribir' => 'Inscribir',
+        'panel_titulo' => 'Alumno',
+        'cerrar_panel' => 'Cerrar',
+        'calificaciones_titulo' => 'Calificaciones',
+        'asistencias_titulo' => 'Asistencia a clase',
+        'tipo' => 'Tipo',
+        'numero_parcial' => 'Número de parcial',
+        'valor' => 'Calificación',
+        'fecha' => 'Fecha',
+        'fecha_opcional' => 'Fecha (vacía: hoy)',
+        'registrar_calificacion' => 'Registrar calificación',
+        'corregir_calificacion' => 'Corregir',
+        'valor_nuevo' => 'Calificación correcta',
+        'guardar_correccion' => 'Guardar corrección',
+        'calificacion' => 'Evaluación',
+        'criterio_al_capturar' => 'Mínima al capturar',
+        'estado' => 'Asistencia',
+        'registrar_asistencia' => 'Registrar asistencia',
+        'corregir_asistencia' => 'Corregir',
+        'estado_nuevo' => 'Asistencia correcta',
     ],
 
     'jugadores' => [
@@ -208,6 +244,7 @@ return [
             'alertas' => 'Alertas',
             'disponibilidad' => 'Disponibilidad',
             'avisos' => 'Avisos de lesión',
+            'historial' => 'Historial académico',
         ],
         'campos' => [
             'apellidos' => 'Apellidos',
@@ -238,6 +275,19 @@ return [
             'presentes' => 'Presentes',
             'faltas' => 'Faltas',
             'faltas_justificadas' => 'Faltas justificadas',
+        ],
+    ],
+
+    'historial' => [
+        'ayuda' => 'Cambios de las calificaciones y la asistencia a clase de este jugador en sus materias, del más reciente al más antiguo.',
+        'calificaciones_titulo' => 'Calificaciones',
+        'asistencias_titulo' => 'Asistencia a clase',
+        'columnas' => [
+            'ocurrido_en' => 'Fecha y hora',
+            'operacion' => 'Operación',
+            'autor' => 'Autor',
+            'cambios' => 'Cambios',
+            'motivo' => 'Motivo',
         ],
     ],
 
@@ -401,6 +451,25 @@ return [
             'criterio_guardado' => 'Criterio de aprobación guardado.',
             'criterio_valor' => ':valor (:ambito)',
             'ambitos' => ['general' => 'criterio general', 'materia' => 'criterio propio de la materia'],
+            'inscritos_de' => 'Alumnos inscritos · :materia',
+            'abrir_panel' => 'Calificaciones y asistencia',
+            'inscrito' => 'Alumno inscrito.',
+            'matricula_sin_jugador' => 'No hay ningún jugador con esa matrícula.',
+            'calificacion_registrada' => 'Calificación registrada.',
+            'asistencia_registrada' => 'Asistencia registrada.',
+            'corregir' => 'Corregir',
+            'corregir_calificacion_titulo' => '¿Corregir la calificación «:calificacion»?',
+            'corregir_asistencia_titulo' => '¿Corregir la asistencia del :fecha?',
+            'corregir_texto' => 'Valor anterior: :antes. Valor nuevo: :despues. La corrección queda en el historial con su autor y su fecha.',
+            'corregir_boton' => 'Sí, corregir',
+            'calificacion_corregida' => 'Calificación corregida.',
+            'asistencia_corregida' => 'Asistencia corregida.',
+            // Los mismos textos que interfaz.tipos_de_calificacion e interfaz.estados_de_asistencia, para los scripts.
+            'tipos' => ['parcial' => 'Parcial', 'final' => 'Final'],
+            'estados' => ['presente' => 'Presente', 'falta' => 'Falta', 'falta_justificada' => 'Falta justificada'],
+            'operaciones' => ['crear' => 'Alta', 'actualizar' => 'Corrección', 'eliminar' => 'Eliminación', 'restaurar' => 'Restauración'],
+            'campos_historial' => ['tipo' => 'Tipo', 'numero_parcial' => 'Parcial', 'valor' => 'Calificación', 'fecha' => 'Fecha', 'estado' => 'Asistencia'],
+            'sin_autor' => 'Sin sesión (proceso del sistema)',
         ],
     ],
 ];

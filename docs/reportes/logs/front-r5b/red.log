@@ -1,0 +1,50 @@
+398. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+399. [GET] http://127.0.0.1:8001/api/v1/periodos-escolares?pagina=1&por_pagina=15 => [200] OK
+428. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+429. [GET] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc => [200] OK
+430. [GET] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones?pagina=1&por_pagina=15 => [200] OK
+431. [POST] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones => [404] Not Found
+432. [POST] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones => [201] Created
+433. [GET] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones?pagina=1&por_pagina=15 => [200] OK
+434. [POST] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones => [409] Conflict
+435. [POST] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones => [409] Conflict
+436. [POST] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones => [422] Unprocessable Content
+437. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+438. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias?pagina=1&por_pagina=15 => [200] OK
+439. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [422] Unprocessable Content
+440. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [201] Created
+441. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+442. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [201] Created
+443. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+444. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [409] Conflict
+445. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [422] Unprocessable Content
+446. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones => [201] Created
+447. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+448. [PATCH] http://127.0.0.1:8001/api/v1/calificaciones/01a21dfa-8f2a-7e4b-a7d5-a78275df1849 => [200] OK
+449. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+450. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias => [201] Created
+451. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias?pagina=1&por_pagina=15 => [200] OK
+452. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias => [409] Conflict
+453. [POST] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias => [201] Created
+454. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias?pagina=1&por_pagina=15 => [200] OK
+455. [PATCH] http://127.0.0.1:8001/api/v1/asistencias-clase/01a21dfb-3a75-7caa-87d3-1ef86d805285 => [200] OK
+456. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias?pagina=1&por_pagina=15 => [200] OK
+485. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+486. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fe78-7800-b237-ec70ea001b15 => [200] OK
+487. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fe78-7800-b237-ec70ea001b15/historial/calificaciones?pagina=1&por_pagina=15 => [200] OK
+488. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fe78-7800-b237-ec70ea001b15/historial/asistencias-clase?pagina=1&por_pagina=15 => [200] OK
+517. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+518. [GET] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc => [200] OK
+519. [GET] http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones?pagina=1&por_pagina=15 => [200] OK
+520. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones?pagina=1&por_pagina=15 => [200] OK
+521. [GET] http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias?pagina=1&por_pagina=15 => [200] OK
+522. [DELETE] http://127.0.0.1:8001/api/v1/sesion => [204] No Content
+531. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+543. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+572. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+573. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fe78-7800-b237-ec70ea001b15 => [200] OK
+601. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+602. [GET] http://127.0.0.1:8001/api/v1/periodos-escolares?pagina=1&por_pagina=15 => [403] Forbidden
+603. [DELETE] http://127.0.0.1:8001/api/v1/sesion => [204] No Content
+
+Note: 181 static requests not shown, run with "static" option to see them.

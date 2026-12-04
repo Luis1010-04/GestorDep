@@ -328,6 +328,64 @@
             });
     });
 
+    /*
+     * Historial académico (FRONT-R5b, docente): GET /jugadores/{id}/historial/calificaciones y /historial/asistencias-clase
+     * (HU-26). La API solo entrega los cambios de las materias del docente (DD-48). datos_anteriores y datos_nuevos son la
+     * fila completa (DD-39): al crear solo hay nuevos, al eliminar solo anteriores, y al corregir se muestran los campos
+     * que cambiaron, como «campo: antes → después». Los identificadores (*_id) no se muestran: no dicen nada a quien lee.
+     */
+    var ta = textos.academico;
+
+    function textoDeValorHistorico(campo, valor) {
+        if (valor === null || valor === undefined) {
+            return tj.sin_dato;
+        }
+        if (campo === 'estado') {
+            return ta.estados[valor] || String(valor);
+        }
+        if (campo === 'tipo') {
+            return ta.tipos[valor] || String(valor);
+        }
+        return String(valor);
+    }
+
+    function textoDeCambios(datosNuevos, entrada) {
+        var antes = entrada.datos_anteriores || {};
+        var despues = datosNuevos || {};
+        var campos = Object.keys(Object.assign({}, antes, despues)).filter(function (campo) {
+            return campo !== 'id' && !/_id$/.test(campo);
+        });
+        return campos.map(function (campo) {
+            var nombre = ta.campos_historial[campo] || campo;
+            if (entrada.datos_anteriores && datosNuevos) {
+                if (JSON.stringify(antes[campo]) === JSON.stringify(despues[campo])) {
+                    return null;
+                }
+                return nombre + ': ' + textoDeValorHistorico(campo, antes[campo]) + ' → ' + textoDeValorHistorico(campo, despues[campo]);
+            }
+            return nombre + ': ' + textoDeValorHistorico(campo, datosNuevos ? despues[campo] : antes[campo]);
+        }).filter(function (parte) { return parte !== null; }).join('; ');
+    }
+
+    function prepararHistorial() {
+        [['tabla-historial-calificaciones', '/historial/calificaciones', 'historial-de-calificaciones'],
+            ['tabla-historial-asistencias', '/historial/asistencias-clase', 'historial-de-asistencia-a-clase']].forEach(function (tabla) {
+            window.Tabla.crear(document.getElementById(tabla[0]), {
+                ruta: ruta + tabla[1],
+                archivo: tabla[2],
+                titulo: function () { return document.getElementById('titulo-ficha').textContent; },
+                columnas: [
+                    { data: 'ocurrido_en', texto: fechaHora },
+                    { data: 'operacion', texto: function (operacion) { return ta.operaciones[operacion] || operacion; } },
+                    { data: 'autor', texto: function (autor) { return autor === null ? ta.sin_autor : conDato(autor.nombre); } },
+                    { data: 'datos_nuevos', texto: textoDeCambios },
+                    { data: 'motivo', texto: conDato }
+                ]
+            });
+        });
+    }
+
+    alAbrirPorPrimeraVez(document.getElementById('boton-historial'), prepararHistorial);
     alAbrirPorPrimeraVez(document.getElementById('boton-academica'), cargarSituacionAcademica);
     alAbrirPorPrimeraVez(document.getElementById('boton-asistencia'), cargarAsistencia);
     alAbrirPorPrimeraVez(document.getElementById('boton-alertas'), cargarAlertas);

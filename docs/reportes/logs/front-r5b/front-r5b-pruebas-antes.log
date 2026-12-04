@@ -1,0 +1,586 @@
+# FRONT-R5b: pruebas web antes de implementar (base eb75424 + pruebas nuevas). 27/11/2026 11:05:22
+
+  ......⨯...⨯⨯⨯⨯⨯⨯............................................................
+  .....................
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5a 7: cada página académ…   
+  /academico/materias/01a21df8-0faf-7db2-840c-ff5a8db8095b
+Failed asserting that true is false.
+
+  at tests/Feature/Web/AcademicoTest.php:158
+    154▕             ? ['/assets/js/sesion.js', '/assets/vendor/sweetalert2/sweetalert2.min.js', '/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', '/assets/vendor/datatables/js/dataTables.min.js', '/assets/js/comun/tabla.js', $script]
+    155▕             : ['/assets/js/sesion.js', '/assets/vendor/sweetalert2/sweetalert2.min.js', '/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', $script];
+    156▕         $orden = array_map(fn (string $archivo) => strpos($html, '<script src="'.$archivo.'"></script>'), $archivos);
+    157▕ 
+  ➜ 158▕         expect(in_array(false, $orden, true))->toBeFalse($pagina)
+    159▕             ->and($orden)->toBe(collect($orden)->sort()->values()->all(), $pagina)
+    160▕             ->and(str_contains($html, '/assets/vendor/datatables/js/dataTables.min.js'))->toBe($conTabla, $pagina);
+    161▕     }
+    162▕ });
+
+  1   tests/Feature/Web/AcademicoTest.php:158
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 1: la página de la ma…   
+  Failed asserting that two arrays are identical.
+  -Array &0 [
+  -    0 => Array &1 [
+  -        0 => 'matricula',
+  -        1 => 'text',
+  -    ],
+  -]
+  +Array &0 []
+  
+
+  at tests/Feature/Web/AcademicoTest.php:193
+    189▕     /** @var TestCase $this */
+    190▕     usuarioAcademico($this);
+    191▕     $materia = (string) $this->get('/academico/materias/'.Identificador::generar()->valor())->getContent();
+    192▕ 
+  ➜ 193▕     expect(controlesAcademicos($materia, 'formulario-inscripcion'))->toBe([['matricula', 'text']])
+    194▕         ->and(controlesAcademicos($materia, 'formulario-calificacion'))->toBe([['tipo', 'select'], ['numero_parcial', 'number'], ['valor', 'text'], ['fecha', 'date']])
+    195▕         ->and(controlesAcademicos($materia, 'formulario-correccion-calificacion'))->toBe([['valor', 'text']])
+    196▕         ->and(controlesAcademicos($materia, 'formulario-asistencia'))->toBe([['fecha', 'date'], ['estado', 'select']])
+    197▕         ->and(controlesAcademicos($materia, 'formulario-correccion-asistencia'))->toBe([['estado', 'select']])
+
+  1   tests/Feature/Web/AcademicoTest.php:193
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 2: solo los campos op…   
+  Failed asserting that two arrays are identical.
+  -Array &0 [
+  -    0 => 'numero_parcial',
+  -    1 => 'fecha',
+  -    2 => 'fecha',
+  -]
+  +Array &0 []
+  
+
+  at tests/Feature/Web/AcademicoTest.php:209
+    205▕     preg_match_all('/<(?:input|select|textarea)\b[^>]*\bdata-opcional\b[^>]*>/', $materia, $opcionales);
+    206▕     $nombres = array_map(fn (string $control) => preg_match('/\bname="([^"]*)"/', $control, $nombre) === 1 ? $nombre[1] : '', $opcionales[0]);
+    207▕     $formularios = File::get(public_path('assets/js/comun/formularios.js'));
+    208▕ 
+  ➜ 209▕     expect($nombres)->toBe(['numero_parcial', 'fecha', 'fecha'])
+    210▕         ->and($formularios)->toContain('if (!control.name || control.disabled) {')
+    211▕         ->and($formularios)->toContain("if (control.value === '' && control.hasAttribute('data-opcional')) {");
+    212▕ });
+    213▕
+
+  1   tests/Feature/Web/AcademicoTest.php:209
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 3: las tablas de insc…   
+  Expected: 
+
+  To contain: data-endpoint="GET /materias/{materia}/inscripciones"
+
+  at tests/Feature/Web/AcademicoTest.php:230
+    226▕ 
+    227▕     foreach ($casos as [$html, $id, $endpoint, $conAcciones]) {
+    228▕         preg_match('/<table id="'.$id.'"[^>]*>.*?<\/table>/s', $html, $tabla);
+    229▕ 
+  ➜ 230▕         expect($tabla[0] ?? '')->toContain('data-endpoint="'.$endpoint.'"')
+    231▕             ->and(str_contains($tabla[0] ?? '', 'data-orden='))->toBeFalse($id)
+    232▕             ->and(str_contains($tabla[0] ?? '', '<th class="no-exportar"'))->toBe($conAcciones, $id);
+    233▕     }
+    234▕
+
+  1   tests/Feature/Web/AcademicoTest.php:230
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 4: la ficha del jugad…   
+  Failed asserting that '<!DOCTYPE html>\n
+<html lang="es">\n
+<head>\n
+    <meta charset="utf-8">\n
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">\n
+    <title>Ficha del jugador · GestorDep</title>\n
+    <link href="/NiceAdmin/assets/img/favicon.png" rel="icon">\n
+    <link href="/NiceAdmin/assets/img/apple-touch-icon.png" rel="apple-touch-icon">\n
+    <link href="/NiceAdmin/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">\n
+    <link href="/NiceAdmin/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">\n
+    <link href="/NiceAdmin/assets/css/style.css" rel="stylesheet">\n
+        <link href="/assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">\n
+    <link href="/assets/vendor/datatables/css/dataTables.bootstrap5.min.css" rel="stylesheet">\n
+    <link href="/assets/vendor/datatables/css/buttons.bootstrap5.min.css" rel="stylesheet">\n
+    <link href="/assets/css/comun/tablas.css" rel="stylesheet">\n
+</head>\n
+<body data-textos="{&quot;cargando&quot;:&quot;Procesando…&quot;,&quot;entrar&quot;:&quot;Entrar&quot;,&quot;error_generico&quot;:&quot;No se pudo completar la operación. Intente de nuevo.&quot;,&quot;error_de_sesion&quot;:&quot;No se pudo abrir la sesión desde este origen. Recargue la página e intente de nuevo.&quot;,&quot;sin_conexion&quot;:&quot;Hay problemas de conexión. Revise su internet e intente de nuevo.&quot;,&quot;bloqueada&quot;:&quot;Demasiados intentos. Intente de nuevo en :minutos minutos.&quot;,&quot;sesion_expirada&quot;:&quot;Su sesión terminó. Inicie sesión de nuevo.&quot;,&quot;roles_ninguno&quot;:&quot;Ninguno&quot;,&quot;aceptar&quot;:&quot;Aceptar&quot;,&quot;cancelar&quot;:&quot;Cancelar&quot;,&quot;sin_autorizacion&quot;:&quot;No tiene autorización para esta acción.&quot;,&quot;no_disponible&quot;:&quot;El recurso no existe o no está disponible para usted.&quot;,&quot;contrasena&quot;:{&quot;confirmar_titulo&quot;:&quot;¿Cambiar la contraseña?&quot;,&quot;confirmar_texto&quot;:&quot;Se cerrarán sus demás sesiones abiertas. Esta sesión sigue activa.&quot;,&quot;confirmar_boton&quot;:&quot;Sí, cambiarla&quot;,&quot;exito&quot;:&quot;La contraseña se cambió y sus demás sesiones se cerraron.&quot;},&quot;tabla&quot;:{&quot;vacia&quot;:&quot;No hay registros.&quot;,&quot;error_carga&quot;:&quot;No se pudieron cargar los registros.&quot;,&quot;info&quot;:&quot;Registros _START_ a _END_ de _TOTAL_&quot;,&quot;info_vacia&quot;:&quot;Sin registros&quot;,&quot;por_pagina&quot;:&quot;_MENU_ por página&quot;,&quot;cargando&quot;:&quot;Cargando…&quot;,&quot;primera&quot;:&quot;Primera&quot;,&quot;ultima&quot;:&quot;Última&quot;,&quot;siguiente&quot;:&quot;Siguiente&quot;,&quot;anterior&quot;:&quot;Anterior&quot;,&quot;descargar_pagina&quot;:&quot;Descargar esta página&quot;,&quot;descargar_todo&quot;:&quot;Descargar todo&quot;,&quot;excel&quot;:&quot;Excel&quot;,&quot;pdf&quot;:&quot;PDF&quot;,&quot;descargar&quot;:&quot;Descargar&quot;,&quot;todo_titulo&quot;:&quot;¿Descargar todos los registros?&quot;,&quot;todo_confirmar&quot;:&quot;Se descargarán :filas filas.&quot;,&quot;todo_confirmar_una&quot;:&quot;Se descargará 1 fila.&quot;,&quot;todo_tope&quot;:&quot;Se descargarán las primeras :filas filas de :total (tope de :tope).&quot;,&quot;sin_filas&quot;:&quot;No hay filas para descargar.&quot;,&quot;descarga_lista&quot;:&quot;Descarga generada.&quot;,&quot;mensaje_pagina&quot;:&quot;Página :pagina de :paginas · Filas: :filas de :total · Generado el :fecha&quot;,&quot;mensaje_todo&quot;:&quot;Filas: :filas de :total · Generado el :fecha&quot;},&quot;jugadores&quot;:{&quot;titulo&quot;:&quot;Jugadores&quot;,&quot;ver_ficha&quot;:&quot;Ver ficha&quot;,&quot;busqueda_sin_resultado&quot;:&quot;No hay ningún jugador con esa matrícula.&quot;,&quot;no_disponible&quot;:&quot;El jugador no existe o no está disponible para usted.&quot;,&quot;error_de_carga&quot;:&quot;No se pudieron cargar estos datos.&quot;,&quot;asistencia_no_disponible&quot;:&quot;No hay datos de asistencia a entrenamientos que usted pueda ver para este jugador.&quot;,&quot;sin_equipos&quot;:&quot;No comparte ningún equipo con este jugador.&quot;,&quot;sin_periodo&quot;:&quot;No hay periodo escolar vigente.&quot;,&quot;sin_dato&quot;:&quot;Sin dato&quot;,&quot;materias_titulo&quot;:&quot;Mis materias del periodo vigente&quot;,&quot;si&quot;:&quot;Sí&quot;,&quot;no&quot;:&quot;No&quot;,&quot;estatus&quot;:{&quot;activo&quot;:&quot;Activo&quot;,&quot;baja&quot;:&quot;Baja&quot;},&quot;posiciones&quot;:{&quot;portero&quot;:&quot;Portero&quot;,&quot;defensa&quot;:&quot;Defensa&quot;,&quot;medio&quot;:&quot;Medio&quot;,&quot;delantero&quot;:&quot;Delantero&quot;},&quot;niveles&quot;:{&quot;sin_riesgo&quot;:&quot;Sin riesgo&quot;,&quot;en_observacion&quot;:&quot;En observación&quot;,&quot;en_riesgo&quot;:&quot;En riesgo&quot;}},&quot;plantel&quot;:{&quot;eliminar&quot;:&quot;Eliminar&quot;,&quot;ver&quot;:&quot;Ver&quot;,&quot;cambiar_posicion&quot;:&quot;Cambiar posición&quot;,&quot;categoria_creada&quot;:&quot;Categoría creada.&quot;,&quot;categoria_eliminada&quot;:&quot;Categoría eliminada.&quot;,&quot;eliminar_categoria_titulo&quot;:&quot;¿Eliminar la categoría «:nombre»?&quot;,&quot;eliminar_categoria_texto&quot;:&quot;Deja de aparecer en los listados y no hay forma de restaurarla desde la aplicación. Los equipos que ya la usan la siguen mostrando.&quot;,&quot;eliminar_boton&quot;:&quot;Sí, eliminarla&quot;,&quot;equipo_creado&quot;:&quot;Equipo creado.&quot;,&quot;equipo_no_disponible&quot;:&quot;El equipo no existe o usted no lo entrena.&quot;,&quot;jugador_asignado&quot;:&quot;Jugador asignado al equipo.&quot;,&quot;posicion_cambiada&quot;:&quot;Posición actualizada.&quot;,&quot;jugador_registrado&quot;:&quot;Jugador registrado.&quot;,&quot;jugador_actualizado&quot;:&quot;Datos del jugador actualizados.&quot;,&quot;matricula_sin_jugador&quot;:&quot;No hay ningún jugador con esa matrícula.&quot;,&quot;matricula_duplicada_ayuda&quot;:&quot;Si ese jugador ya existe, asígnelo a su equipo por matrícula desde la página del equipo.&quot;,&quot;baja_titulo&quot;:&quot;¿Registrar la baja de :nombre?&quot;,&quot;baja_texto&quot;:&quot;La baja es definitiva y no se puede revertir desde la aplicación. El jugador dejará de aparecer en los listados de todos sus entrenadores.&quot;,&quot;baja_boton&quot;:&quot;Sí, registrar la baja&quot;,&quot;baja_registrada&quot;:&quot;Baja registrada.&quot;},&quot;estatus&quot;:{&quot;tipos&quot;:{&quot;riesgo_baja_academica&quot;:&quot;Riesgo de baja académica&quot;,&quot;riesgo_baja_deportiva&quot;:&quot;Riesgo de baja deportiva&quot;,&quot;acumulacion_sanciones_deportivas&quot;:&quot;Acumulación de sanciones deportivas&quot;},&quot;estados&quot;:{&quot;apto&quot;:&quot;Apto&quot;,&quot;con_molestia&quot;:&quot;Con molestia&quot;,&quot;lesionado&quot;:&quot;Lesionado&quot;},&quot;estados_de_aviso&quot;:{&quot;pendiente&quot;:&quot;Pendiente&quot;,&quot;confirmado&quot;:&quot;Confirmado&quot;,&quot;descartado&quot;:&quot;Descartado&quot;},&quot;resultados&quot;:{&quot;pasa&quot;:&quot;Pasa&quot;,&quot;no_pasa&quot;:&quot;No pasa&quot;,&quot;datos_insuficientes&quot;:&quot;Datos insuficientes&quot;},&quot;causa&quot;:{&quot;nivel_riesgo&quot;:&quot;Nivel de riesgo&quot;,&quot;promedio&quot;:&quot;Promedio&quot;,&quot;materias_reprobadas&quot;:&quot;Materias reprobadas&quot;,&quot;resultado&quot;:&quot;Desempeño&quot;,&quot;acumulacion_sanciones&quot;:&quot;Acumulación de sanciones&quot;,&quot;tarjetas_amarillas&quot;:&quot;Tarjetas amarillas&quot;,&quot;tarjetas_rojas&quot;:&quot;Tarjetas rojas&quot;,&quot;faltas_en_ventana&quot;:&quot;Faltas en la ventana&quot;},&quot;regreso&quot;:&quot;regreso estimado :fecha&quot;,&quot;requiere_actualizacion&quot;:&quot;Requiere actualización&quot;,&quot;es_implicito&quot;:&quot;Sin registros: apto por omisión&quot;,&quot;registrado&quot;:&quot;Registrado&quot;,&quot;sin_alertas&quot;:&quot;Sin alertas abiertas que usted pueda ver.&quot;,&quot;nota_no_visible&quot;:&quot;No visible para usted&quot;,&quot;sin_nota&quot;:&quot;Sin nota&quot;,&quot;aviso_creado&quot;:&quot;Aviso registrado.&quot;,&quot;alertas_no_disponibles&quot;:&quot;No hay alertas que mostrar para este jugador.&quot;,&quot;materia_aprobada&quot;:&quot;aprobada&quot;,&quot;materia_reprobada&quot;:&quot;reprobada&quot;,&quot;materia_sin_calificar&quot;:&quot;sin calificar&quot;,&quot;ninguna&quot;:&quot;Ninguna&quot;},&quot;academico&quot;:{&quot;eliminar&quot;:&quot;Eliminar&quot;,&quot;ver&quot;:&quot;Ver&quot;,&quot;eliminar_boton&quot;:&quot;Sí, eliminar&quot;,&quot;eliminar_texto&quot;:&quot;Deja de aparecer en los listados y no hay forma de restaurarlo desde la aplicación. Las materias que ya lo usan lo siguen mostrando.&quot;,&quot;periodo_creado&quot;:&quot;Periodo escolar creado.&quot;,&quot;periodo_eliminado&quot;:&quot;Periodo escolar eliminado.&quot;,&quot;eliminar_periodo_titulo&quot;:&quot;¿Eliminar el periodo «:nombre»?&quot;,&quot;asignatura_creada&quot;:&quot;Asignatura creada.&quot;,&quot;asignatura_eliminada&quot;:&quot;Asignatura eliminada.&quot;,&quot;eliminar_asignatura_titulo&quot;:&quot;¿Eliminar la asignatura «:clave · :nombre»?&quot;,&quot;materia_creada&quot;:&quot;Materia creada.&quot;,&quot;materia_no_disponible&quot;:&quot;La materia no existe o no es suya.&quot;,&quot;criterio_titulo&quot;:&quot;¿Definir :valor como calificación mínima de esta materia?&quot;,&quot;criterio_texto&quot;:&quot;Sustituye al criterio vigente desde hoy y se recalcula el resumen académico de los alumnos inscritos. El cambio queda en el historial.&quot;,&quot;criterio_boton&quot;:&quot;Sí, definirlo&quot;,&quot;criterio_guardado&quot;:&quot;Criterio de aprobación guardado.&quot;,&quot;criterio_valor&quot;:&quot;:valor (:ambito)&quot;,&quot;ambitos&quot;:{&quot;general&quot;:&quot;criterio general&quot;,&quot;materia&quot;:&quot;criterio propio de la materia&quot;}}}">\n
+    <header id="header" class="header fixed-top d-flex align-items-center">\n
+    <div class="d-flex align-items-center justify-content-between">\n
+        <a href="/panel" class="logo d-flex align-items-center">\n
+            <img src="/NiceAdmin/assets/img/logo.png" alt="">\n
+            <span class="d-none d-lg-block">GestorDep</span>\n
+        </a>\n
+        <i class="bi bi-list toggle-sidebar-btn"></i>\n
+    </div>\n
+    <nav class="header-nav ms-auto">\n
+        <ul class="d-flex align-items-center">\n
+            <li class="nav-item dropdown pe-3">\n
+                <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">\n
+                    <i class="bi bi-person-circle fs-4"></i>\n
+                    <span id="usuario-nombre" class="d-none d-md-block dropdown-toggle ps-2"></span>\n
+                </a>\n
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">\n
+                    <li>\n
+                        <a class="dropdown-item d-flex align-items-center" href="/contrasena">\n
+                            <i class="bi bi-key"></i>\n
+                            <span>Cambiar contraseña</span>\n
+                        </a>\n
+                    </li>\n
+                    <li>\n
+                        <hr class="dropdown-divider">\n
+                    </li>\n
+                    <li>\n
+                        <button type="button" id="cerrar-sesion" class="dropdown-item d-flex align-items-center">\n
+                            <i class="bi bi-box-arrow-right"></i>\n
+                            <span>Cerrar sesión</span>\n
+                        </button>\n
+                    </li>\n
+                </ul>\n
+            </li>\n
+        </ul>\n
+    </nav>\n
+</header>\n
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">\n
+    <ul class="sidebar-nav" id="sidebar-nav">\n
+        <li class="nav-item">\n
+            <a class="nav-link collapsed" href="/panel">\n
+                <i class="bi bi-grid"></i>\n
+                <span>Panel</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-item" data-roles="docente entrenador" hidden>\n
+            <a class="nav-link" href="/jugadores" aria-current="page">\n
+                <i class="bi bi-people"></i>\n
+                <span>Jugadores</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-item" data-roles="docente entrenador" hidden>\n
+            <a class="nav-link collapsed" href="/estatus">\n
+                <i class="bi bi-activity"></i>\n
+                <span>Estatus de jugadores</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-heading" data-roles="entrenador" hidden>Plantel</li>\n
+        <li class="nav-item" data-roles="entrenador" hidden>\n
+            <a class="nav-link collapsed" href="/plantel/categorias">\n
+                <i class="bi bi-tags"></i>\n
+                <span>Categorías</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-item" data-roles="entrenador" hidden>\n
+            <a class="nav-link collapsed" href="/plantel/equipos">\n
+                <i class="bi bi-shield"></i>\n
+                <span>Equipos</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-heading" data-roles="docente" hidden>Académico</li>\n
+        <li class="nav-item" data-roles="docente" hidden>\n
+            <a class="nav-link collapsed" href="/academico/periodos">\n
+                <i class="bi bi-calendar3"></i>\n
+                <span>Periodos escolares</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-item" data-roles="docente" hidden>\n
+            <a class="nav-link collapsed" href="/academico/asignaturas">\n
+                <i class="bi bi-book"></i>\n
+                <span>Asignaturas</span>\n
+            </a>\n
+        </li>\n
+        <li class="nav-item" data-roles="docente" hidden>\n
+            <a class="nav-link collapsed" href="/academico/materias">\n
+                <i class="bi bi-journal-text"></i>\n
+                <span>Mis materias</span>\n
+            </a>\n
+        </li>\n
+    </ul>\n
+</aside>\n
+    <main id="main" class="main">\n
+            <div class="pagetitle">\n
+        <h1 id="titulo-ficha">Ficha del jugador</h1>\n
+        <nav>\n
+            <ol class="breadcrumb">\n
+                <li class="breadcrumb-item"><a href="/jugadores">Jugadores</a></li>\n
+                <li class="breadcrumb-item active">Ficha del jugador</li>\n
+            </ol>\n
+        </nav>\n
+    </div>\n
+    <section class="section" id="ficha" data-jugador="01a21df8-146e-773f-980c-44595885b575" data-zona="America/Mexico_City">\n
+        <div id="aviso-ficha" class="alert alert-warning d-none" role="alert"></div>\n
+        <div id="acciones-del-entrenador" class="mb-3" data-roles="entrenador" hidden>\n
+            <a id="enlace-editar" class="btn btn-outline-primary btn-sm" href="/jugadores/01a21df8-146e-773f-980c-44595885b575/editar">Editar datos</a>\n
+            <button type="button" id="boton-baja" class="btn btn-outline-danger btn-sm">Registrar baja</button>\n
+        </div>\n
+        <div class="card" id="tarjeta-baja" hidden>\n
+            <div class="card-body pt-3">\n
+                <h2 class="card-title">Registrar la baja del jugador</h2>\n
+                <p class="text-muted small">La baja es definitiva: el jugador deja de aparecer en los listados de todos sus entrenadores y no hay forma de revertirla desde la aplicación. Sus datos se conservan.</p>\n
+                <div id="aviso-baja" class="alert alert-danger d-none" role="alert"></div>\n
+                <form id="formulario-baja" data-endpoint="POST /jugadores/{jugador}/baja" class="row g-3" novalidate hidden>\n
+                    <div class="col-12">\n
+                        <label for="motivo" class="form-label">Motivo</label>\n
+                        <textarea class="form-control" id="motivo" name="motivo" rows="2"></textarea>\n
+                        <div class="invalid-feedback" data-error-de="motivo"></div>\n
+                    </div>\n
+                    <div class="col-sm-6">\n
+                        <label for="fecha" class="form-label">Fecha de la baja</label>\n
+                        <input type="date" class="form-control" id="fecha" name="fecha">\n
+                        <div class="invalid-feedback" data-error-de="fecha"></div>\n
+                    </div>\n
+                    <div class="col-12">\n
+                        <button type="submit" class="btn btn-danger">Registrar baja</button>\n
+                        <button type="button" class="btn btn-outline-secondary" id="cancelar-baja">Cancelar</button>\n
+                    </div>\n
+                </form>\n
+            </div>\n
+        </div>\n
+        <div class="card" id="tarjeta-ficha">\n
+            <div class="card-body pt-3">\n
+                <ul class="nav nav-tabs nav-tabs-bordered" role="tablist">\n
+                    <li class="nav-item" role="presentation">\n
+                        <button class="nav-link active" id="boton-datos" data-bs-toggle="tab" data-bs-target="#pestana-datos" type="button" role="tab">Datos</button>\n
+                    </li>\n
+                    <li class="nav-item" role="presentation">\n
+                        <button class="nav-link" id="boton-academica" data-bs-toggle="tab" data-bs-target="#pestana-academica" type="button" role="tab">Situación académica</button>\n
+                    </li>\n
+                    <li class="nav-item" role="presentation" data-roles="entrenador" hidden>\n
+                        <button class="nav-link" id="boton-asistencia" data-bs-toggle="tab" data-bs-target="#pestana-asistencia" type="button" role="tab">Asistencia a entrenamientos</button>\n
+                    </li>\n
+                    <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>\n
+                        <button class="nav-link" id="boton-alertas" data-bs-toggle="tab" data-bs-target="#pestana-alertas" type="button" role="tab">Alertas</button>\n
+                    </li>\n
+                    <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>\n
+                        <button class="nav-link" id="boton-disponibilidad" data-bs-toggle="tab" data-bs-target="#pestana-disponibilidad" type="button" role="tab">Disponibilidad</button>\n
+                    </li>\n
+                    <li class="nav-item" role="presentation" data-roles="docente entrenador" hidden>\n
+                        <button class="nav-link" id="boton-avisos" data-bs-toggle="tab" data-bs-target="#pestana-avisos" type="button" role="tab">Avisos de lesión</button>\n
+                    </li>\n
+                </ul>\n
+                <div class="tab-content pt-3">\n
+                    <div class="tab-pane fade show active" id="pestana-datos" role="tabpanel" data-endpoint="GET /jugadores/{jugador}">\n
+                        <p class="text-muted" data-mensaje>Cargando…</p>\n
+                        <div data-contenido hidden>\n
+                            <dl class="row">\n
+                                <dt class="col-sm-4">Apellidos</dt>\n
+                                <dd class="col-sm-8" data-campo="apellidos"></dd>\n
+                                <dt class="col-sm-4">Nombres</dt>\n
+                                <dd class="col-sm-8" data-campo="nombres"></dd>\n
+                                <dt class="col-sm-4">Matrícula</dt>\n
+                                <dd class="col-sm-8" data-campo="matricula"></dd>\n
+                                <dt class="col-sm-4">Fecha de nacimiento</dt>\n
+                                <dd class="col-sm-8" data-campo="fecha_nacimiento"></dd>\n
+                                <dt class="col-sm-4">Estatus académico</dt>\n
+                                <dd class="col-sm-8" data-campo="estatus_academico"></dd>\n
+                                <dt class="col-sm-4">Estatus deportivo</dt>\n
+                                <dd class="col-sm-8" data-campo="estatus_deportivo"></dd>\n
+                            </dl>\n
+                            <h2 class="card-title">Equipos</h2>\n
+                            <table class="table table-sm">\n
+                                <thead>\n
+                                    <tr>\n
+                                        <th data-campo="equipos.nombre">Equipo</th>\n
+                                        <th data-campo="equipos.categoria.nombre">Categoría</th>\n
+                                        <th data-campo="equipos.posicion">Posición</th>\n
+                                    </tr>\n
+                                </thead>\n
+                                <tbody id="equipos-del-jugador"></tbody>\n
+                            </table>\n
+                        </div>\n
+                    </div>\n
+                    <div class="tab-pane fade" id="pestana-academica" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/situacion-academica">\n
+                        <p class="text-muted" data-mensaje>Cargando…</p>\n
+                        <div data-contenido hidden>\n
+                            <dl class="row">\n
+                                <dt class="col-sm-4">Periodo vigente</dt>\n
+                                <dd class="col-sm-8" data-campo="periodo.nombre"></dd>\n
+                                <dt class="col-sm-4">Promedio</dt>\n
+                                <dd class="col-sm-8" data-campo="promedio"></dd>\n
+                                <dt class="col-sm-4">Materias reprobadas</dt>\n
+                                <dd class="col-sm-8" data-campo="materias_reprobadas"></dd>\n
+                                <dt class="col-sm-4">Materias sin calificar</dt>\n
+                                <dd class="col-sm-8" data-campo="materias_sin_calificar"></dd>\n
+                                <dt class="col-sm-4">Asistencia a clase (%)</dt>\n
+                                <dd class="col-sm-8" data-campo="porcentaje_asistencia"></dd>\n
+                                <dt class="col-sm-4">Nivel de riesgo</dt>\n
+                                <dd class="col-sm-8" data-campo="nivel_riesgo"></dd>\n
+                                <dt class="col-sm-4">Datos incompletos</dt>\n
+                                <dd class="col-sm-8" data-campo="dato_incompleto"></dd>\n
+                                <dt class="col-sm-4">Calculado el</dt>\n
+                                <dd class="col-sm-8" data-campo="calculado_en"></dd>\n
+                            </dl>\n
+                            <div id="bloque-materias" hidden>\n
+                                <h2 class="card-title">Mis materias del periodo vigente</h2>\n
+                                <table id="tabla-materias" class="table table-striped text-nowrap w-100">\n
+                                    <thead>\n
+                                        <tr>\n
+                                            <th data-campo="materias.asignatura.clave">Clave</th>\n
+                                            <th data-campo="materias.asignatura.nombre">Asignatura</th>\n
+                                            <th data-campo="materias.calificacion">Calificación</th>\n
+                                            <th data-campo="materias.criterio.calificacion_minima">Calificación mínima</th>\n
+                                            <th data-campo="materias.aprobada">Aprobada</th>\n
+                                        </tr>\n
+                                    </thead>\n
+                                </table>\n
+                            </div>\n
+                        </div>\n
+                    </div>\n
+                    <div class="tab-pane fade" id="pestana-asistencia" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/asistencia-entrenamientos">\n
+                        <p class="text-muted" data-mensaje>Cargando…</p>\n
+                        <div data-contenido hidden>\n
+                            <dl class="row">\n
+                                <dt class="col-sm-4">Asistencia (%)</dt>\n
+                                <dd class="col-sm-8" data-campo="porcentaje"></dd>\n
+                                <dt class="col-sm-4">Presentes</dt>\n
+                                <dd class="col-sm-8" data-campo="presentes"></dd>\n
+                                <dt class="col-sm-4">Faltas</dt>\n
+                                <dd class="col-sm-8" data-campo="faltas"></dd>\n
+                                <dt class="col-sm-4">Faltas justificadas</dt>\n
+                                <dd class="col-sm-8" data-campo="faltas_justificadas"></dd>\n
+                            </dl>\n
+                        </div>\n
+                    </div>\n
+                    <div class="tab-pane fade" id="pestana-alertas" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/alertas">\n
+                        <p class="text-muted" data-mensaje>Cargando…</p>\n
+                        <div data-contenido hidden>\n
+                            <h2 class="card-title">Alertas abiertas</h2>\n
+                            <table class="table table-sm">\n
+                                <thead>\n
+                                    <tr>\n
+                                        <th data-campo="tipo">Tipo</th>\n
+                                        <th data-campo="causa">Causa</th>\n
+                                        <th data-campo="equipo_id">Equipo</th>\n
+                                        <th data-campo="activada_en">Activada el</th>\n
+                                    </tr>\n
+                                </thead>\n
+                                <tbody id="alertas-del-jugador"></tbody>\n
+                            </table>\n
+                        </div>\n
+                    </div>\n
+                    <div class="tab-pane fade" id="pestana-disponibilidad" role="tabpanel" data-endpoint="GET /jugadores/{jugador}/estado-disponibilidad">\n
+                        <p class="text-muted" data-mensaje>Cargando…</p>\n
+                        <div data-contenido hidden>\n
+                            <dl class="row">\n
+                                <dt class="col-sm-4">Estado oficial</dt>\n
+                                <dd class="col-sm-8" data-campo="estado"></dd>\n
+                                <dt class="col-sm-4">Fecha estimada de regreso</dt>\n
+                                <dd class="col-sm-8" data-campo="fecha_estimada_regreso"></dd>\n
+                                <dt class="col-sm-4">Vigente desde</dt>\n
+                                <dd class="col-sm-8" data-campo="vigente_desde"></dd>\n
+                                <dt class="col-sm-4">Origen</dt>\n
+                                <dd class="col-sm-8" data-campo="es_implicito"></dd>\n
+                                <dt class="col-sm-4">¿Requiere actualización?</dt>\n
+                                <dd class="col-sm-8" data-campo="requiere_actualizacion"></dd>\n
+                            </dl>\n
+                        </div>\n
+                    </div>\n
+                    <div class="tab-pane fade" id="pestana-avisos" role="tabpanel">\n
+                        <h2 class="card-title">Nuevo aviso</h2>\n
+                        <p class="text-muted small">El aviso queda pendiente hasta que un entrenador del jugador lo confirme o lo descarte; no cambia su estado oficial.</p>\n
+                        <div id="aviso-de-lesion" class="alert alert-danger d-none" role="alert"></div>\n
+                        <form id="formulario-aviso" data-endpoint="POST /jugadores/{jugador}/avisos-lesion" class="row g-3" novalidate>\n
+                            <div class="col-12">\n
+                                <label for="nota-aviso" class="form-label">Nota</label>\n
+                                <textarea class="form-control" id="nota-aviso" name="nota" rows="2"></textarea>\n
+                                <div class="invalid-feedback" data-error-de="nota"></div>\n
+                            </div>\n
+                            <div class="col-sm-6">\n
+                                <label for="fecha-aviso" class="form-label">Fecha</label>\n
+                                <input type="date" class="form-control" id="fecha-aviso" name="fecha">\n
+                                <div class="invalid-feedback" data-error-de="fecha"></div>\n
+                            </div>\n
+                            <div class="col-sm-6 d-flex align-items-end">\n
+                                <div class="form-check">\n
+                                    <input type="checkbox" class="form-check-input" id="reportado-por-jugador" name="reportado_por_jugador">\n
+                                    <label for="reportado-por-jugador" class="form-check-label">Lo reportó el propio jugador</label>\n
+                                </div>\n
+                            </div>\n
+                            <div class="col-12">\n
+                                <button type="submit" class="btn btn-primary">Registrar aviso</button>\n
+                            </div>\n
+                        </form>\n
+                        <h2 class="card-title mt-3">Avisos de molestia o lesión</h2>\n
+                        <table id="tabla-avisos" class="table table-striped w-100" data-endpoint="GET /jugadores/{jugador}/avisos-lesion">\n
+                            <thead>\n
+                                <tr>\n
+                                    <th data-campo="fecha_aviso">Fecha</th>\n
+                                    <th data-campo="estado">Estado</th>\n
+                                    <th data-campo="reportado_por_jugador">Reportado por el jugador</th>\n
+                                    <th data-campo="nota">Nota</th>\n
+                                    <th data-campo="es_propio">Registrado por usted</th>\n
+                                </tr>\n
+                            </thead>\n
+                        </table>\n
+                    </div>\n
+                </div>\n
+            </div>\n
+        </div>\n
+    </section>\n
+    </main>\n
+    <footer id="footer" class="footer">\n
+    <div class="copyright">\n
+        GestorDep: seguimiento académico y deportivo de futbolistas\n
+    </div>\n
+    <div class="credits">\n
+        Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>\n
+    </div>\n
+</footer>\n
+    <script src="/NiceAdmin/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>\n
+    <script src="/assets/js/tinymce-vacio.js"></script>\n
+    <script src="/NiceAdmin/assets/js/main.js"></script>\n
+    <script src="/assets/js/api.js"></script>\n
+    <script src="/assets/js/sesion.js"></script>\n
+        <script src="/assets/vendor/sweetalert2/sweetalert2.min.js"></script>\n
+    <script src="/assets/js/comun/avisos.js"></script>\n
+    <script src="/assets/js/comun/formularios.js"></script>\n
+    <script src="/assets/vendor/datatables/js/dataTables.min.js"></script>\n
+    <script src="/assets/vendor/datatables/js/dataTables.bootstrap5.min.js"></script>\n
+    <script src="/assets/vendor/datatables/js/dataTables.buttons.min.js"></script>\n
+    <script src="/assets/vendor/datatables/js/buttons.bootstrap5.min.js"></script>\n
+    <script src="/assets/vendor/jszip/jszip.min.js"></script>\n
+    <script src="/assets/vendor/pdfmake/pdfmake.min.js"></script>\n
+    <script src="/assets/vendor/pdfmake/vfs_fonts.js"></script>\n
+    <script src="/assets/js/comun/tabla.js"></script>\n
+    <script src="/assets/js/comun/estatus.js"></script>\n
+    <script src="/assets/js/modulos/jugadores/ver.js"></script>\n
+</body>\n
+</html>\n
+' matches PCRE pattern "/<li class="nav-item" role="presentation" data-roles="docente" hidden>\s*<button class="nav-link" id="boton-historial"/".
+
+  at tests/Feature/Web/AcademicoTest.php:243
+    239▕     /** @var TestCase $this */
+    240▕     usuarioAcademico($this);
+    241▕     $ficha = (string) $this->get('/jugadores/'.Identificador::generar()->valor())->getContent();
+    242▕ 
+  ➜ 243▕     expect($ficha)->toMatch('/<li class="nav-item" role="presentation" data-roles="docente" hidden>\s*<button class="nav-link" id="boton-historial"/')
+    244▕         ->and($ficha)->toContain('id="pestana-historial"')
+    245▕         ->and($ficha)->toContain(e(__('interfaz.jugadores.pestanas.historial')));
+    246▕ });
+    247▕
+
+  1   tests/Feature/Web/AcademicoTest.php:243
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 5: corregir una calif…   
+  Failed asserting that '/*\n
+ * Página de una materia (FRONT-R5a, docente): GET /materias/{materia} para sus datos y el criterio aplicado (RN-03), y\n
+ * PUT /materias/{materia}/criterio para definir el criterio propio (HU-08). La API responde 404 a una materia ajena o\n
+ * inexistente (DD-50), valida el valor (422 calificacion_fuera_de_rango) y recalcula los resúmenes de los inscritos; aquí\n
+ * solo se muestran sus respuestas. Definir el criterio pide confirmación, porque cierra el vigente y recalcula (CA-FOR-003).\n
+ */\n
+(function () {\n
+    'use strict';\n
+\n
+    var textos = window.Api.textos();\n
+    var ta = textos.academico;\n
+    var id = document.getElementById('materia').dataset.materia;\n
+    var ruta = '/materias/' + encodeURIComponent(id);\n
+    var datos = document.getElementById('datos-materia');\n
+    var formulario = document.getElementById('formulario-criterio');\n
+    var boton = formulario.querySelector('button[type="submit"]');\n
+    var aviso = document.getElementById('aviso-criterio');\n
+\n
+    function poner(campo, texto) {\n
+        datos.querySelector('[data-campo="' + campo + '"]').textContent = texto;\n
+    }\n
+\n
+    function ponerCriterio(criterio) {\n
+        poner('criterio_aplicado.calificacion_minima criterio_aplicado.ambito', ta.criterio_valor\n
+            .replace(':valor', criterio.calificacion_minima)\n
+            .replace(':ambito', ta.ambitos[criterio.ambito] || criterio.ambito));\n
+    }\n
+\n
+    function noDisponible() {\n
+        var avisoGeneral = document.getElementById('aviso-no-disponible');\n
+        avisoGeneral.textContent = ta.materia_no_disponible;\n
+        avisoGeneral.classList.remove('d-none');\n
+        document.getElementById('contenido-materia').hidden = true;\n
+    }\n
+\n
+    window.Api.solicitar('GET', ruta).then(function (respuesta) {\n
+        var materia = respuesta.datos;\n
+        document.getElementById('titulo-materia').textContent = materia.asignatura.clave + ' · ' + materia.asignatura.nombre;\n
+        document.getElementById('periodo-materia').textContent = materia.periodo.nombre;\n
+        poner('asignatura.clave', materia.asignatura.clave);\n
+        poner('asignatura.nombre', materia.asignatura.nombre);\n
+        poner('periodo.nombre', materia.periodo.nombre);\n
+        ponerCriterio(materia.criterio_aplicado);\n
+        boton.disabled = false;\n
+    }, function (error) {\n
+        if (error.status === 404) {\n
+            noDisponible();\n
+            return;\n
+        }\n
+        window.Avisos.error(error);\n
+    });\n
+\n
+    formulario.addEventListener('submit', function (evento) {\n
+        evento.preventDefault();\n
+        if (boton.disabled) {\n
+            return;\n
+        }\n
+        window.Formularios.limpiar(formulario);\n
+        window.Formularios.ocultarAviso(aviso);\n
+        window.Avisos.confirmar({\n
+            titulo: ta.criterio_titulo.replace(':valor', formulario.elements.calificacion_minima.value.trim()),\n
+            texto: ta.criterio_texto,\n
+            boton: ta.criterio_boton\n
+        }).then(function (confirmado) {\n
+            if (!confirmado) {\n
+                return;\n
+            }\n
+            window.Formularios.ocupar(boton);\n
+            window.Api.solicitar('PUT', ruta + '/criterio', window.Formularios.datos(formulario))\n
+                .then(function (respuesta) {\n
+                    formulario.reset();\n
+                    ponerCriterio(respuesta.datos);\n
+                    window.Avisos.aviso(ta.criterio_guardado);\n
+                }, function (error) {\n
+                    return window.Formularios.mostrarError(formulario, aviso, error);\n
+                })\n
+                .then(function () {\n
+                    window.Formularios.liberar(boton);\n
+                });\n
+        });\n
+    });\n
+})();\n
+' matches PCRE pattern "/window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?'PATCH', '\/calificaciones\/'/".
+
+  at tests/Feature/Web/AcademicoTest.php:252
+    248▕ test('FRONT-R5b 5: corregir una calificación o una asistencia pide confirmación antes de llamar a la API (CA-FOR-003)', function () {
+    249▕     $materia = File::get(public_path('assets/js/modulos/materias/ver.js'));
+    250▕     $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
+    251▕ 
+  ➜ 252▕     expect($materia)->toMatch('/'.$confirmacion."'PATCH', '\/calificaciones\/'/")
+    253▕         ->and($materia)->toMatch('/'.$confirmacion."'PATCH', '\/asistencias-clase\/'/");
+    254▕ });
+    255▕ 
+    256▕ test('FRONT-R5b 6: los textos de inscripciones, calificaciones, asistencia e historial salen de lang/es/interfaz.php', function () {
+
+  1   tests/Feature/Web/AcademicoTest.php:252
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\AcademicoTest > FRONT-R5b 6: los textos de insc…   
+  Expected: <!DOCTYPE html>\n
+  <html lang="es">\n
+  <head>\n
+  ... (173 more lines)
+
+  To contain: interfaz.materias.inscritos_titulo
+
+  at tests/Feature/Web/AcademicoTest.php:261
+    257▕     /** @var TestCase $this */
+    258▕     usuarioAcademico($this);
+    259▕ 
+    260▕     $this->get('/academico/materias/'.Identificador::generar()->valor())->assertOk()
+  ➜ 261▕         ->assertSee(__('interfaz.materias.inscritos_titulo'))->assertSee(__('interfaz.materias.inscribir_titulo'))
+    262▕         ->assertSee(__('interfaz.materias.calificaciones_titulo'))->assertSee(__('interfaz.materias.asistencias_titulo'));
+    263▕ 
+    264▕     $claves = [
+    265▕         'interfaz.js.academico.inscrito', 'interfaz.js.academico.calificacion_registrada', 'interfaz.js.academico.asistencia_registrada',
+
+
+  Tests:    7 failed, 90 passed (1767 assertions)
+  Duration: 50.60s
+

@@ -138,34 +138,31 @@ test('FRONT-R5a 6: los textos académicos salen de lang/es/interfaz.php', functi
     }
 });
 
-test('FRONT-R5a 7: cada página académica carga SweetAlert2, avisos, formularios y su script de módulo en orden, y DataTables solo las que tienen tabla (DAF-07)', function () {
+test('FRONT-R5a 7: cada página académica carga SweetAlert2, avisos, formularios, DataTables, tabla.js y su script de módulo, en ese orden (DAF-07; enmienda FRONT-R5b: la página de la materia suma tablas, así que las cuatro cargan DataTables)', function () {
     /** @var TestCase $this */
     usuarioAcademico($this);
     $casos = [
-        ['/academico/periodos', '/assets/js/modulos/periodos/index.js', true],
-        ['/academico/asignaturas', '/assets/js/modulos/asignaturas/index.js', true],
-        ['/academico/materias', '/assets/js/modulos/materias/index.js', true],
-        ['/academico/materias/'.Identificador::generar()->valor(), '/assets/js/modulos/materias/ver.js', false],
+        ['/academico/periodos', '/assets/js/modulos/periodos/index.js'],
+        ['/academico/asignaturas', '/assets/js/modulos/asignaturas/index.js'],
+        ['/academico/materias', '/assets/js/modulos/materias/index.js'],
+        ['/academico/materias/'.Identificador::generar()->valor(), '/assets/js/modulos/materias/ver.js'],
     ];
 
-    foreach ($casos as [$pagina, $script, $conTabla]) {
+    foreach ($casos as [$pagina, $script]) {
         $html = (string) $this->get($pagina)->getContent();
-        $archivos = $conTabla
-            ? ['/assets/js/sesion.js', '/assets/vendor/sweetalert2/sweetalert2.min.js', '/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', '/assets/vendor/datatables/js/dataTables.min.js', '/assets/js/comun/tabla.js', $script]
-            : ['/assets/js/sesion.js', '/assets/vendor/sweetalert2/sweetalert2.min.js', '/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', $script];
+        $archivos = ['/assets/js/sesion.js', '/assets/vendor/sweetalert2/sweetalert2.min.js', '/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', '/assets/vendor/datatables/js/dataTables.min.js', '/assets/js/comun/tabla.js', $script];
         $orden = array_map(fn (string $archivo) => strpos($html, '<script src="'.$archivo.'"></script>'), $archivos);
 
         expect(in_array(false, $orden, true))->toBeFalse($pagina)
-            ->and($orden)->toBe(collect($orden)->sort()->values()->all(), $pagina)
-            ->and(str_contains($html, '/assets/vendor/datatables/js/dataTables.min.js'))->toBe($conTabla, $pagina);
+            ->and($orden)->toBe(collect($orden)->sort()->values()->all(), $pagina);
     }
 });
 
-test('FRONT-R5a 8: eliminar periodo y asignatura piden confirmación de peligro y definir el criterio pide confirmación antes de llamar a la API (CA-FOR-003)', function () {
+test('FRONT-R5a 8: eliminar periodo y asignatura piden confirmación de peligro y definir el criterio pide confirmación antes de llamar a la API (CA-FOR-003; enmienda FRONT-R5b: la confirmación es la más cercana antes de la escritura)', function () {
     $periodos = File::get(public_path('assets/js/modulos/periodos/index.js'));
     $asignaturas = File::get(public_path('assets/js/modulos/asignaturas/index.js'));
     $materia = File::get(public_path('assets/js/modulos/materias/ver.js'));
-    $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?";
+    $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
 
     expect($periodos)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)[\s\S]*?'DELETE', '\/periodos-escolares\/'/")
         ->and($asignaturas)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)[\s\S]*?'DELETE', '\/asignaturas\/'/")
@@ -183,4 +180,93 @@ test('FRONT-R5a 10: Avisos.confirmar muestra el título como texto y no como HTM
 
     expect($avisos)->toContain('titleText: opciones.titulo')
         ->and(preg_match('/\b(title|html):/', $avisos))->toBe(0);
+});
+
+test('FRONT-R5b 1: la página de la materia tiene la inscripción por matrícula y, en el panel de la inscripción, la captura y la corrección de calificaciones y de asistencia, cada formulario con exactamente los campos de su endpoint (CA-FOR-001)', function () {
+    /** @var TestCase $this */
+    usuarioAcademico($this);
+    $materia = (string) $this->get('/academico/materias/'.Identificador::generar()->valor())->getContent();
+
+    expect(controlesAcademicos($materia, 'formulario-inscripcion'))->toBe([['matricula', 'text']])
+        ->and(controlesAcademicos($materia, 'formulario-calificacion'))->toBe([['tipo', 'select'], ['numero_parcial', 'number'], ['valor', 'text'], ['fecha', 'date']])
+        ->and(controlesAcademicos($materia, 'formulario-correccion-calificacion'))->toBe([['valor', 'text']])
+        ->and(controlesAcademicos($materia, 'formulario-asistencia'))->toBe([['fecha', 'date'], ['estado', 'select']])
+        ->and(controlesAcademicos($materia, 'formulario-correccion-asistencia'))->toBe([['estado', 'select']])
+        ->and($materia)->toContain('<div class="offcanvas offcanvas-end panel-de-inscripcion" tabindex="-1" id="panel-inscripcion"');
+});
+
+test('FRONT-R5b 2: solo los campos opcionales del contrato llevan data-opcional (numero_parcial y fecha de la calificación, fecha de la asistencia), y formularios.js omite esos campos vacíos y los deshabilitados', function () {
+    /** @var TestCase $this */
+    usuarioAcademico($this);
+    $materia = (string) $this->get('/academico/materias/'.Identificador::generar()->valor())->getContent();
+    preg_match_all('/<(?:input|select|textarea)\b[^>]*\bdata-opcional\b[^>]*>/', $materia, $opcionales);
+    $nombres = array_map(fn (string $control) => preg_match('/\bname="([^"]*)"/', $control, $nombre) === 1 ? $nombre[1] : '', $opcionales[0]);
+    $formularios = File::get(public_path('assets/js/comun/formularios.js'));
+
+    expect($nombres)->toBe(['numero_parcial', 'fecha', 'fecha'])
+        ->and($formularios)->toContain('if (!control.name || control.disabled) {')
+        ->and($formularios)->toContain("if (control.value === '' && control.hasAttribute('data-opcional')) {");
+});
+
+test('FRONT-R5b 3: las tablas de inscritos, calificaciones, asistencias e historiales usan su endpoint, no ordenan (sus rutas no tienen orden) y su columna de acciones, si la hay, no se exporta; tabla.js acepta la ruta como función, para el panel de cada inscripción (CA-TAB-003, F4)', function () {
+    /** @var TestCase $this */
+    usuarioAcademico($this);
+    $materia = (string) $this->get('/academico/materias/'.Identificador::generar()->valor())->getContent();
+    $ficha = (string) $this->get('/jugadores/'.Identificador::generar()->valor())->getContent();
+    $casos = [
+        [$materia, 'tabla-inscripciones', 'GET /materias/{materia}/inscripciones', true],
+        [$materia, 'tabla-calificaciones', 'GET /inscripciones/{inscripcion}/calificaciones', true],
+        [$materia, 'tabla-asistencias', 'GET /inscripciones/{inscripcion}/asistencias', true],
+        [$ficha, 'tabla-historial-calificaciones', 'GET /jugadores/{jugador}/historial/calificaciones', false],
+        [$ficha, 'tabla-historial-asistencias', 'GET /jugadores/{jugador}/historial/asistencias-clase', false],
+    ];
+
+    foreach ($casos as [$html, $id, $endpoint, $conAcciones]) {
+        preg_match('/<table id="'.$id.'"[^>]*>.*?<\/table>/s', $html, $tabla);
+
+        expect($tabla[0] ?? '')->toContain('data-endpoint="'.$endpoint.'"')
+            ->and(str_contains($tabla[0] ?? '', 'data-orden='))->toBeFalse($id)
+            ->and(str_contains($tabla[0] ?? '', '<th class="no-exportar"'))->toBe($conAcciones, $id);
+    }
+
+    expect(File::get(public_path('assets/js/comun/tabla.js')))->toContain("typeof config.ruta === 'function' ? config.ruta() : config.ruta");
+});
+
+test('FRONT-R5b 4: la ficha del jugador suma la pestaña Historial académico, solo para el docente y oculta hasta conocer la sesión (HU-26, CA-GEN-005)', function () {
+    /** @var TestCase $this */
+    usuarioAcademico($this);
+    $ficha = (string) $this->get('/jugadores/'.Identificador::generar()->valor())->getContent();
+
+    expect($ficha)->toMatch('/<li class="nav-item" role="presentation" data-roles="docente" hidden>\s*<button class="nav-link" id="boton-historial"/')
+        ->and($ficha)->toContain('id="pestana-historial"')
+        ->and($ficha)->toContain(e(__('interfaz.jugadores.pestanas.historial')));
+});
+
+test('FRONT-R5b 5: corregir una calificación o una asistencia pide confirmación antes de llamar a la API (CA-FOR-003)', function () {
+    $materia = File::get(public_path('assets/js/modulos/materias/ver.js'));
+    $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
+
+    expect($materia)->toMatch('/'.$confirmacion."'PATCH', '\/calificaciones\/'/")
+        ->and($materia)->toMatch('/'.$confirmacion."'PATCH', '\/asistencias-clase\/'/");
+});
+
+test('FRONT-R5b 6: los textos de inscripciones, calificaciones, asistencia e historial salen de lang/es/interfaz.php', function () {
+    /** @var TestCase $this */
+    usuarioAcademico($this);
+
+    $this->get('/academico/materias/'.Identificador::generar()->valor())->assertOk()
+        ->assertSee(__('interfaz.materias.inscritos_titulo'))->assertSee(__('interfaz.materias.inscribir_titulo'))
+        ->assertSee(__('interfaz.materias.calificaciones_titulo'))->assertSee(__('interfaz.materias.asistencias_titulo'));
+
+    $claves = [
+        'interfaz.js.academico.inscrito', 'interfaz.js.academico.calificacion_registrada', 'interfaz.js.academico.asistencia_registrada',
+        'interfaz.js.academico.corregir', 'interfaz.js.academico.corregir_calificacion_titulo', 'interfaz.js.academico.corregir_asistencia_titulo',
+        'interfaz.js.academico.corregir_texto', 'interfaz.js.academico.corregir_boton', 'interfaz.js.academico.calificacion_corregida',
+        'interfaz.js.academico.asistencia_corregida', 'interfaz.js.academico.tipos.parcial', 'interfaz.js.academico.tipos.final',
+        'interfaz.js.academico.estados.presente', 'interfaz.js.academico.estados.falta', 'interfaz.js.academico.estados.falta_justificada',
+        'interfaz.js.academico.operaciones.crear', 'interfaz.js.academico.operaciones.actualizar', 'interfaz.js.academico.sin_autor', 'interfaz.historial.columnas.cambios',
+    ];
+    foreach ($claves as $clave) {
+        expect(__($clave))->not->toBe($clave);
+    }
 });

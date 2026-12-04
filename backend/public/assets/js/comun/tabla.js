@@ -88,10 +88,15 @@
 
     /**
      * Crea una tabla. config: ruta (sin /api/v1) o datos (modo cliente), columnas, filtros(), titulo(), archivo.
+     * La ruta puede ser una función, cuando cambia sin recrear la tabla (el panel de cada inscripción, FRONT-R5b).
      * Devuelve { dt, recargar }.
      */
     function crear(elemento, config) {
         var servidor = Boolean(config.ruta);
+
+        function ruta() {
+            return typeof config.ruta === 'function' ? config.ruta() : config.ruta;
+        }
         var columnas = config.columnas.map(columnaDeDataTables);
         var ultimaMeta = null;
         var errorDeCarga = false;
@@ -241,7 +246,7 @@
                     }
                     boton.processing(true);
                     var obtener = servidor
-                        ? todas(config.ruta, parametros(dt.order()), filas)
+                        ? todas(ruta(), parametros(dt.order()), filas)
                         : Promise.resolve(dt.rows().data().toArray().slice(0, filas));
                     obtener
                         .then(function (datos) { return exportarFilas(datos, formato, total); })
@@ -293,7 +298,7 @@
                 var consulta = new URLSearchParams(parametros(solicitud.order));
                 consulta.set('pagina', Math.floor(solicitud.start / solicitud.length) + 1);
                 consulta.set('por_pagina', solicitud.length);
-                window.Api.solicitar('GET', config.ruta + '?' + consulta.toString()).then(function (respuesta) {
+                window.Api.solicitar('GET', ruta() + '?' + consulta.toString()).then(function (respuesta) {
                     errorDeCarga = false;
                     ultimaMeta = respuesta.meta;
                     responder({ draw: solicitud.draw, data: respuesta.datos, recordsTotal: respuesta.meta.total, recordsFiltered: respuesta.meta.total });
