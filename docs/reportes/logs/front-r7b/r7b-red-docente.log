@@ -1,0 +1,5 @@
+315. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+316. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [403] Forbidden
+317. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240d0-b26e-7c3e-a4e3-0412139febc7 => [403] Forbidden
+
+Note: 28 static requests not shown, run with "static" option to see them.

@@ -1,0 +1,26 @@
+9. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+21. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+54. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+55. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+56. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-fb8c-7360-bbea-b10af70f5467&pagina=1&por_pagina=15 => [200] OK
+57. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+58. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/entrenamientos?pagina=1&por_pagina=15 => [200] OK
+59. [POST] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/entrenamientos => [201] Created
+60. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/entrenamientos?pagina=1&por_pagina=15 => [200] OK
+61. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/entrenamientos?pagina=1&por_pagina=100 => [200] OK
+90. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+91. [GET] http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+92. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d => [200] OK
+93. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+94. [PATCH] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d => [200] OK
+95. [PATCH] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d => [200] OK
+96. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=15 => [200] OK
+97. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=100 => [200] OK
+98. [POST] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias => [201] Created
+99. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=15 => [200] OK
+100. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=100 => [200] OK
+101. [POST] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias => [201] Created
+102. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=15 => [200] OK
+103. [GET] http://127.0.0.1:8001/api/v1/entrenamientos/01a240e8-7e6e-7dae-87ba-f8fef32be65d/asistencias?pagina=1&por_pagina=100 => [200] OK
+
+Note: 78 static requests not shown, run with "static" option to see them.

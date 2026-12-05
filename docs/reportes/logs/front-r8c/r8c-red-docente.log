@@ -1,0 +1,44 @@
+8. [GET] http://127.0.0.1:8001/sanctum/csrf-cookie => [204] No Content
+9. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+21. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+53. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+54. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8 => [200] OK
+55. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/mediciones?pagina=1&por_pagina=15 => [200] OK
+56. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones?pagina=1&por_pagina=15 => [200] OK
+57. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones => [422] Unprocessable Content
+58. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones => [201] Created
+59. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones?pagina=1&por_pagina=15 => [200] OK
+60. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/mediciones?pagina=1&por_pagina=15 => [200] OK
+61. [POST] http://127.0.0.1:8001/_boost/browser-logs => [200] OK
+62. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones => [409] Conflict
+63. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones => [200] OK
+64. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones?pagina=1&por_pagina=15 => [200] OK
+65. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/mediciones?pagina=1&por_pagina=15 => [200] OK
+66. [POST] http://127.0.0.1:8001/_boost/browser-logs => [200] OK
+67. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones => [409] Conflict
+68. [GET] http://127.0.0.1:8001/api/v1/tipos-prueba => [200] OK
+69. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+70. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+71. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas => [201] Created
+72. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+73. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+74. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas => [201] Created
+75. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+76. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+77. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas => [409] Conflict
+78. [POST] http://127.0.0.1:8001/_boost/browser-logs => [200] OK
+79. [POST] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas => [200] OK
+80. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+81. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/historial/pruebas-fisicas?pagina=1&por_pagina=15 => [200] OK
+82. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?filtro%5Bperiodo%5D=2026-12 => [200] OK
+83. [POST] http://127.0.0.1:8001/_boost/browser-logs => [200] OK
+84. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?filtro%5Btipo_prueba_id%5D=01a20f12-1484-7049-a761-5f68f3080e53&pagina=1&por_pagina=15 => [200] OK
+85. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas?filtro%5Bperiodo%5D=2026-11 => [200] OK
+86. [DELETE] http://127.0.0.1:8001/api/v1/sesion => [204] No Content
+101. [GET] http://127.0.0.1:8001/sanctum/csrf-cookie => [204] No Content
+102. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+114. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+146. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+147. [GET] http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fe78-7800-b237-ec70ea001b15 => [200] OK
+
+Note: 105 static requests not shown, run with "static" option to see them.

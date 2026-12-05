@@ -1,0 +1,22 @@
+Total messages: 41 (Errors: 19, Warnings: 0)
+Returning 19 messages for level "warning"
+
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/periodos-escolares:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/periodos-escolares:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/periodos-escolares:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/asignaturas:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/asignaturas:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/asignaturas:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/materias:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/materias:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/criterio:1
+[ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8001/api/v1/materias/01a20f42-8202-7e95-945b-000000000000:1
+[ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/materias/01a21deb-94ae-7c73-bdfa-52b5757d5acc/inscripciones:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/calificaciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/inscripciones/01a21dfa-4c33-7da6-bd11-5047a7bdcc5d/asistencias:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/periodos-escolares?pagina=1&por_pagina=15:1

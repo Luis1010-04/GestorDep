@@ -1,0 +1,54 @@
+base: a0e5527 (FRONT-AUDITORIA: frontend/docs al día y licencia OFL de Roboto (AF-03, AF-04))
+docker compose exec -T app bash bin/con-candado.sh composer verificar
+Entrada estandar cerrada: el vigilante queda desactivado; protegen el candado y el tope de 20 min.
+
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ............................................................................
+  ................
+
+  ──────────────────────────────────────────────────────────────────── Laravel  
+    PASS   ........................................................ 1080 files  
+
+Note: Using configuration file /var/www/html/phpstan.neon.
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Feature/Web/AuditoriaWebTest.php                                 
+ ------ ----------------------------------------------------------------------- 
+  40     Cannot call method item() on DOMNodeList<DOMNameSpaceNode|DOMNode>|fa  
+         lse.                                                                   
+         🪪  method.nonObject                                                   
+  40     Using nullsafe method call on non-nullable type DOMNodeList<DOMNameSp  
+         aceNode|DOMNode>|false. Use -> instead.                                
+         🪪  nullsafe.neverNull                                                 
+         💡  Because the type is coming from a PHPDoc, you can turn off this    
+         check by setting treatPhpDocTypesAsCertain: false in your phpstan.neo  
+         n.                                                                     
+  142    Parameter #1 $expected of method Pest\Mixins\Expectation<int<0,        
+         max>|false>::toBeLessThan() expects                                    
+         DateTimeInterface|float|int|string, int<0, max>|false given.           
+         🪪  argument.type                                                      
+  184    Parameter #1 $expected of method Pest\Mixins\Expectation<int<0,        
+         max>|false>::toBeGreaterThan() expects                                 
+         DateTimeInterface|float|int|string, int<0, max>|false given.           
+         🪪  argument.type                                                      
+  290    Offset 1 might not exist on array{}|array{non-falsy-string,            
+         non-empty-string}.                                                     
+         🪪  offsetAccess.notFound                                              
+ ------ ----------------------------------------------------------------------- 
+
+
+ [ERROR] Found 5 errors                                                         
+
+Script @php vendor/bin/phpstan analyse --memory-limit=1G --no-progress handling the verificar event returned with error code 1
+codigo: 1 (UTC 20:19:53 a 20:20:46, 53 s)

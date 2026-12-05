@@ -1,0 +1,42 @@
+Total messages: 40 (Errors: 25, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/rendimiento/pendientes:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-3dfb-7aad-b283-d871abd90736:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/rendimiento/plantillas:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/plantel/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467:24
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/equipos/01a20f39-fb8c-7360-bbea-b10af70f5467/jugadores/01a20f41-b08e-745d-9ca3-bf18187c5bc3/umbral:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/rendimiento/pendientes:23
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/partidos/pendientes-de-rendimiento?pagina=1&por_pagina=15:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/rendimiento/plantillas:23
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/plantillas-evaluacion?pagina=1&por_pagina=15:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/metricas:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/rivales?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/torneos?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/tipos-prueba:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/metricas:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c/rendimientos?pagina=1&por_pagina=15:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:23
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/lugares?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/rivales?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/torneos?orden=nombre&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/temporadas?orden=-fecha_inicio&pagina=1&por_pagina=100:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/tipos-prueba:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/metricas:1
+[ERROR] Failed to load resource: the server responded with a status of 403 (Forbidden) @ http://127.0.0.1:8001/api/v1/partidos/01a24221-29e8-78a2-bf66-e36dbf6ef30c:1

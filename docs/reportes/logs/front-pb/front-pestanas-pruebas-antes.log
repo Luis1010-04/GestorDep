@@ -1,0 +1,50 @@
+# FRONT-PESTANAS: pruebas antes de implementar — 2026-12-05 15:44:57 UTC, commit base 7257f35
+
+
+   FAIL  Tests\Feature\Web\PestanasWebTest
+  ⨯ FRONT-PESTANAS 1: las pestañas del equipo y del partido quedan en u… 0.48s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PestanasWebTest > FRONT-PESTANAS 1: las pestaña…   
+  Failed asserting that two arrays are identical.
+                   1 => 'nav-tabs',
+                   2 => 'nav-tabs-bordered',
+                   3 => 'mb-3',
+  -                4 => 'pestanas-desplazables',
+               ],
+           ],
+  -        'hoja' => true,
+  +        'hoja' => false,
+       ],
+       '/partidos/' => Array &4 [
+           'barras' => Array &5 [
+  @@ @@
+                   1 => 'nav-tabs',
+                   2 => 'nav-tabs-bordered',
+                   3 => 'mb-3',
+  -                4 => 'pestanas-desplazables',
+               ],
+           ],
+  -        'hoja' => true,
+  +        'hoja' => false,
+       ],
+   ]
+  
+
+  at tests/Feature/Web/PestanasWebTest.php:32
+     28▕         }
+     29▕         $paginas[$ruta] = ['barras' => $barras, 'hoja' => str_contains($html, '<link href="/assets/css/comun/pestanas.css" rel="stylesheet">')];
+     30▕     }
+     31▕ 
+  ➜  32▕     expect($paginas)->toBe(array_fill_keys(array_keys($paginas), [
+     33▕         'barras' => [['nav', 'nav-tabs', 'nav-tabs-bordered', 'mb-3', 'pestanas-desplazables']],
+     34▕         'hoja' => true,
+     35▕     ]));
+     36▕ });
+
+  1   tests/Feature/Web/PestanasWebTest.php:32
+
+
+  Tests:    1 failed (3 assertions)
+  Duration: 1.01s
+
+codigo: 1

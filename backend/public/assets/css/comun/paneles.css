@@ -1,0 +1,7 @@
+/*
+ * Panel lateral (offcanvas) de una inscripción (FRONT-R5b): más ancho que el de Bootstrap (400 px) para que quepan sus
+ * formularios y tablas, sin pasar del ancho de la pantalla (CA-GEN-006).
+ */
+.panel-de-inscripcion {
+    --bs-offcanvas-width: min(760px, 100vw);
+}

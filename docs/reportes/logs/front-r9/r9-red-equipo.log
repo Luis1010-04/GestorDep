@@ -1,0 +1,21 @@
+185. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+186. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+187. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&pagina=1&por_pagina=15 => [200] OK
+188. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=1&por_pagina=100 => [200] OK
+189. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/graficos => [200] OK
+190. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=2&por_pagina=100 => [200] OK
+191. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=3&por_pagina=100 => [200] OK
+192. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=4&por_pagina=100 => [200] OK
+193. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=5&por_pagina=100 => [200] OK
+194. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=6&por_pagina=100 => [200] OK
+195. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=7&por_pagina=100 => [200] OK
+196. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=8&por_pagina=100 => [200] OK
+197. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=9&por_pagina=100 => [200] OK
+198. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=10&por_pagina=100 => [200] OK
+199. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a20f39-f9a3-77fc-a2ae-5886c82fc91f&orden=apellidos&pagina=11&por_pagina=100 => [200] OK
+200. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/graficos?filtro%5Bjugador_id%5D=01a20f3a-0203-74ea-9fef-6d6f6b4a6e5a => [200] OK
+201. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/graficos?filtro%5Bjugador_id%5D=01a20f3a-0203-74ea-9fef-6d6f6b4a6e5a => [200] OK
+202. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/entrenamientos?pagina=1&por_pagina=100 => [200] OK
+203. [GET] http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/graficos?filtro%5Bjugador_id%5D=01a20f39-0000-7000-8000-000000000000 => [404] Not Found
+
+Note: 30 static requests not shown, run with "static" option to see them.

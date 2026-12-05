@@ -1,0 +1,300 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 1: la ficha suma la pesta…   
+[39;1m  //button[@id="boton-lesiones"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m29[39m
+     25▕ function nodoDeSalud(DOMXPath $xpath, string $consulta): DOMElement
+     26▕ {
+     27▕     $resultado = $xpath->query($consulta);
+     28▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  29▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     30▕ 
+     31▕     /** @var DOMElement $nodo */
+     32▕     return $nodo;
+     33▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m29[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m82[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 2: cada formulario de sal…   
+[39;1m  //form[@id="formulario-confirmar-aviso"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m29[39m
+     25▕ function nodoDeSalud(DOMXPath $xpath, string $consulta): DOMElement
+     26▕ {
+     27▕     $resultado = $xpath->query($consulta);
+     28▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  29▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     30▕ 
+     31▕     /** @var DOMElement $nodo */
+     32▕     return $nodo;
+     33▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m29[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m110[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 3: al confirmar un aviso…    
+[39;1m  Expected: [39;22m[31m/*\n[39m[39;1m
+  [39;22m[31m * Ficha del jugador (FRONT-R3). Solo lectura: GET /jugadores/{id}, /situacion-academica y /asistencia-entrenamientos.\n[39m[39;1m
+  [39;22m[31m * Cada pestaña pide sus datos la primera vez que se abre (D9: php -S atiende una solicitud a la vez). Los decimales y\n[39m[39;1m
+  [39;22m[90m... (460 more lines)[39m[39;1m
+
+  To contain: [39;22m[32mvar camposDelDetalle = ['tipo', 'zona', 'causa', 'fecha_estimada_regreso', 'nota'];[39m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m122[39m
+    118▕ 
+    119▕ test('FRONT-R8b 3: al confirmar un aviso como apto, el formulario deshabilita tipo, zona, causa, fecha estimada de regreso y nota, que el contrato prohíbe con apto, y Formularios.datos no envía los controles deshabilitados (DD-57)', function () {
+    120▕     $script = scriptDeLaFicha();
+    121▕ 
+  ➜ 122▕     expect($script)->toContain("var camposDelDetalle = ['tipo', 'zona', 'causa', 'fecha_estimada_regreso', 'nota'];")
+    123▕         ->and($script)->toMatch("/var apto = formularioConfirmar\.elements\.estado\.value === 'apto';\s*camposDelDetalle\.forEach\(function \(campo\) \{\s*formularioConfirmar\.elements\[campo\]\.disabled = apto;/")
+    124▕         ->and($script)->toContain("formularioConfirmar.elements.estado.addEventListener('change', ajustarConfirmacion);")
+    125▕         ->and(File::get(public_path('assets/js/comun/formularios.js')))->toContain('if (!control.name || control.disabled) {');
+    126▕ });
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m122[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 4: las tablas de lesiones…   
+[39;1m  //table[@id="tabla-lesiones"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m29[39m
+     25▕ function nodoDeSalud(DOMXPath $xpath, string $consulta): DOMElement
+     26▕ {
+     27▕     $resultado = $xpath->query($consulta);
+     28▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  29▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     30▕ 
+     31▕     /** @var DOMElement $nodo */
+     32▕     return $nodo;
+     33▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m29[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m141[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 5: descartar un aviso (de…   
+[39;1m  descartar
+Failed asserting that false is true.[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m156[39m
+    152▕ 
+    153▕ test('FRONT-R8b 5: descartar un aviso (de peligro), confirmarlo, cambiar el estado oficial, dar de alta y corregir una lesión piden confirmación antes de enviar (CA-FOR-003, HU-20, HU-30)', function () {
+    154▕     $script = scriptDeLaFicha();
+    155▕ 
+  ➜ 156▕     expect(confirmaAntesDeEnviar($script, 'te\.descartar_titulo', "'POST', '\/avisos-lesion\/' \+ encodeURIComponent\(avisoElegido\.id\) \+ '\/descarte'"))->toBeTrue('descartar')
+    157▕         ->and($script)->toMatch('/titulo: te\.descartar_titulo,[^}]*peligro: true/')
+    158▕         ->and(confirmaAntesDeEnviar($script, 'te\.confirmar_aviso_titulo', "'POST', '\/avisos-lesion\/' \+ encodeURIComponent\(avisoElegido\.id\) \+ '\/confirmacion'"))->toBeTrue('confirmar')
+    159▕         ->and(confirmaAntesDeEnviar($script, 'te\.cambiar_estado_titulo', "'PATCH', ruta \+ '\/estado-disponibilidad'"))->toBeTrue('cambiar estado')
+    160▕         ->and(confirmaAntesDeEnviar($script, 'te\.alta_titulo', "'POST', ruta \+ '\/estado-disponibilidad\/alta'"))->toBeTrue('alta')
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m156[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 6: el 403 no_es_registran…   
+[39;1m  Failed asserting that '/*\n
+ * Avisos y confirmaciones sobre SweetAlert2 (F3). Es el único archivo que llama a Swal: las vistas y los scripts de\n
+ * los módulos usan window.Avisos. Los textos salen de lang/es/interfaz.php por data-textos.\n
+ *\n
+ * - exito(texto): ventana con icono de éxito y botón Aceptar.\n
+ * - error(detalle): un 401 lleva al ingreso; cualquier otro error abre una ventana con icon: 'error' y el mensaje que\n
+ *   corresponde a su código (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.\n
+ * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 1,5 s.\n
+ * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo.\n
+ * - advertencias(lista, textoDeExito): las advertencias[] de un 200 o 201; la API ya guardó. Sin advertencias, el aviso\n
+ *   breve de éxito; con ellas, una ventana de advertencia con el éxito de título y los mensajes como texto.\n
+ * Ningún aviso de éxito se muestra antes de la respuesta del servidor (CA-FOR-003): quien llama decide cuándo.\n
+ */\n
+(function () {\n
+    'use strict';\n
+\n
+    var textos = window.Api.textos();\n
+    var clasesDeBotones = { confirmButton: 'btn btn-primary mx-1', cancelButton: 'btn btn-outline-secondary mx-1' };\n
+\n
+    function mostrar(opciones) {\n
+        return window.Swal.fire(Object.assign({\n
+            buttonsStyling: false,\n
+            customClass: clasesDeBotones,\n
+            confirmButtonText: textos.aceptar,\n
+            cancelButtonText: textos.cancelar\n
+        }, opciones));\n
+    }\n
+\n
+    function mensajeDeError(detalle) {\n
+        if (detalle.status === 0) {\n
+            return textos.sin_conexion;\n
+        }\n
+        if (detalle.status === 403) {\n
+            return textos.sin_autorizacion;\n
+        }\n
+        if (detalle.status === 404) {\n
+            return textos.no_disponible;\n
+        }\n
+        if (detalle.status === 419) {\n
+            return textos.error_de_sesion;\n
+        }\n
+        if (detalle.status === 429) {\n
+            var minutos = detalle.retryAfter === null ? null : Math.ceil(detalle.retryAfter / 60);\n
+            return minutos === null ? (detalle.mensaje || textos.error_generico) : textos.bloqueada.replace(':minutos', minutos);\n
+        }\n
+        if ((detalle.status === 409 || detalle.status === 422) && detalle.mensaje) {\n
+            return detalle.mensaje;\n
+        }\n
+        return textos.error_generico;\n
+    }\n
+\n
+    function exito(texto) {\n
+        return mostrar({ icon: 'success', text: texto });\n
+    }\n
+\n
+    function error(detalle) {\n
+        if (typeof detalle === 'string') {\n
+            return mostrar({ icon: 'error', text: detalle });\n
+        }\n
+        if (detalle && detalle.status === 401) {\n
+            window.location.assign('/ingreso?expirada=1');\n
+            return Promise.resolve();\n
+        }\n
+        return mostrar({ icon: 'error', text: mensajeDeError(detalle || {}) });\n
+    }\n
+\n
+    function aviso(texto, icono) {\n
+        return window.Swal.fire({\n
+            toast: true,\n
+            position: 'top-end',\n
+            icon: icono || 'success',\n
+            text: texto,\n
+            showConfirmButton: false,\n
+            timer: 1500,\n
+            timerProgressBar: true\n
+        });\n
+    }\n
+\n
+    /** El título va como texto (titleText): suele llevar nombres que llegan de la API, y title de SweetAlert2 es HTML. */\n
+    function confirmar(opciones) {\n
+        return mostrar({\n
+            icon: opciones.peligro ? 'warning' : 'question',\n
+            titleText: opciones.titulo,\n
+            text: opciones.texto,\n
+            showCancelButton: true,\n
+            focusCancel: true,\n
+            confirmButtonText: opciones.boton || textos.aceptar,\n
+            customClass: {\n
+                confirmButton: (opciones.peligro ? 'btn btn-danger' : 'btn btn-primary') + ' mx-1',\n
+                cancelButton: clasesDeBotones.cancelButton\n
+            }\n
+        }).then(function (resultado) {\n
+            return resultado.isConfirmed === true;\n
+        });\n
+    }\n
+\n
+    /** Los mensajes van como texto, no como HTML: llegan de la API y pueden llevar nombres (de jugadores, por ejemplo). */\n
+    function advertencias(lista, textoDeExito) {\n
+        if (!lista || lista.length === 0) {\n
+            return aviso(textoDeExito);\n
+        }\n
+        return mostrar({\n
+            icon: 'warning',\n
+            titleText: textoDeExito,\n
+            text: lista.map(function (advertencia) {\n
+                return advertencia.mensaje;\n
+            }).join(' ')\n
+        });\n
+    }\n
+\n
+    window.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar, advertencias: advertencias };\n
+})();\n
+' matches PCRE pattern "/if \(detalle\.status === 403\) \{\s*return detalle\.codigo === 'no_es_registrante' && detalle\.mensaje \? detalle\.mensaje : textos\.sin_autorizacion;\s*\}/".[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m166[39m
+    162▕ });
+    163▕ 
+    164▕ test('FRONT-R8b 6: el 403 no_es_registrante (cambiar el estado o dar de alta sin ser quien lo registró) muestra el mensaje de la API, y no el aviso general de autorización (HU-20, RN-16)', function () {
+    165▕     expect(File::get(public_path('assets/js/comun/avisos.js')))
+  ➜ 166▕         ->toMatch("/if \(detalle\.status === 403\) \{\s*return detalle\.codigo === 'no_es_registrante' && detalle\.mensaje \? detalle\.mensaje : textos\.sin_autorizacion;\s*\}/");
+    167▕ });
+    168▕ 
+    169▕ test('FRONT-R8b 7: las acciones sobre los avisos solo se ofrecen al entrenador y en los avisos pendientes; las del estado oficial, solo al entrenador y si el estado no es apto (HU-20, HU-30, CA-LAY-002)', function () {
+    170▕     /** @var TestCase $this */
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m166[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 7: las acciones sobre los…   
+[39;1m  //div[@id="acciones-de-disponibilidad"]
+Failed asserting that null is an instance of class DOMElement.[39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m29[39m
+     25▕ function nodoDeSalud(DOMXPath $xpath, string $consulta): DOMElement
+     26▕ {
+     27▕     $resultado = $xpath->query($consulta);
+     28▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  29▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     30▕ 
+     31▕     /** @var DOMElement $nodo */
+     32▕     return $nodo;
+     33▕ }
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m29[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m173[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 8: la tabla y el detalle…    
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [[39m[39;1m
+  [39;22m[31m-    0 => 'tipo',[39m[39;1m
+  [39;22m[31m-    1 => 'zona',[39m[39;1m
+  [39;22m[31m-    2 => 'causa',[39m[39;1m
+  [39;22m[31m-    3 => 'fecha_inicio',[39m[39;1m
+  [39;22m[31m-    4 => 'fecha_estimada_regreso',[39m[39;1m
+  [39;22m[31m-    5 => 'fecha_alta',[39m[39;1m
+  [39;22m[31m-    6 => 'id',[39m[39;1m
+  [39;22m[31m-][39m[39;1m
+  [39;22m[32m+Array &0 [][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m193[39m
+    189▕     $xpath = fichaDeSalud($this);
+    190▕     $historial = ['ocurrido_en', 'operacion', 'datos_anteriores datos_nuevos', 'motivo'];
+    191▕ 
+    192▕     expect(atributosDeSalud($xpath, '//table[@id="tabla-lesiones"]//*[@data-campo]', 'data-campo'))
+  ➜ 193▕         ->toBe(['tipo', 'zona', 'causa', 'fecha_inicio', 'fecha_estimada_regreso', 'fecha_alta', 'id'])
+    194▕         ->and(nodoDeSalud($xpath, '//div[@id="datos-lesion"]')->getAttribute('data-endpoint'))->toBe('GET /lesiones/{lesion}')
+    195▕         ->and(atributosDeSalud($xpath, '//div[@id="datos-lesion"]//*[@data-campo]', 'data-campo'))
+    196▕         ->toBe(['tipo', 'zona', 'causa', 'fecha_inicio', 'fecha_estimada_regreso', 'fecha_alta', 'nota', 'actualizado_en']);
+    197▕     foreach (['tabla-historial-avisos', 'tabla-historial-estados', 'tabla-historial-lesiones'] as $tabla) {
+
+  [33m1   [39m[39;1mtests/Feature/Web/SaludTest.php[39;22m:[39;1m193[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SaludTest[22m [90m>[39m FRONT-R8b 9: los textos de salud sa…   
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n[39m[39;1m
+  [39;22m[31m<html lang="es">[39m[31m\n[39m[39;1m
+  [39;22m[31m<head>[39m[31m\n[39m[39;1m
+  [39;22m[90m... (487 more lines)[39m[39;1m
+
+  To contain: [39;22m[32minterfaz.jugadores.pestanas.lesiones[39m
+
+  at [32mtests/Feature/Web/SaludTest.php[39m:[32m207[39m
+    203▕ test('FRONT-R8b 9: los textos de salud salen de lang/es/interfaz.php', function () {
+    204▕     /** @var TestCase $this */
+    205▕     usuarioDeSalud($this);
+    206▕     $this->get('/jugadores/'.Identificador::generar()->valor())->assertOk()
+  ➜ 207▕         ->assertSee(__('interfaz.jugadores.pestanas.lesiones'))
+    208▕         ->assertSee(__('interfaz.lesiones.titulo'))
+    209▕         ->assertSee(__('interfaz.avisos.confirmar_titulo'))
+    210▕         ->assertSee(__('interfaz.disponibilidad.cambiar_titulo'));
+    211▕
+
+
+  [90mTests:[39m    [31;1m9 failed[39;22m[90m,[39m[39m [39m[32;1m122 passed[39;22m[90m (2906 assertions)[39m
+  [90mDuration:[39m [39m76.72s[39m
+

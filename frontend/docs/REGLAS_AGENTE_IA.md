@@ -69,7 +69,7 @@ El responsable del proyecto ha autorizado incorporar el frontend en `frontend/` 
 - Incluye credenciales y CSRF de acuerdo con la configuración real de Sanctum.
 - No guardes contraseñas, tokens o secretos en almacenamiento persistente del navegador.
 - Trata los errores HTTP de acuerdo con la respuesta real.
-- No presupongas que existe un endpoint para obtener la sesión actual: la auditoría inicial no identificó `GET /api/v1/sesion`. Verifica el estado actual antes de utilizarlo o proponerlo.
+- Para la sesión actual usa `GET /api/v1/sesion` (misma forma de datos que `POST /api/v1/sesion`; 401 `no_autenticado` sin sesión). Ya existe, está en OpenAPI y tiene pruebas; `sesion.js` lo consume en cada página con sesión.
 
 ## 6. Roles y autorización
 

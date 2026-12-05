@@ -1,0 +1,29 @@
+Total messages: 27 (Errors: 22, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/entrenamientos/01a23f0b-85a5-76fa-bccf-c2c2f0ec9de5/asistencias:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/entrenamientos/01a23f0b-8749-7fb7-bb44-771d1255ff34/asistencias:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/entrenamientos/01a23f0b-8850-72c5-9fd7-28c3f27cb992/asistencias:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/partidos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/partidos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/partidos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-8b33-7eee-b484-db1281f6953e/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-8b33-7eee-b484-db1281f6953e/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-8b33-7eee-b484-db1281f6953e/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-8b33-7eee-b484-db1281f6953e/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-926f-7ed6-a178-8801ef6d59d0/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-926f-7ed6-a178-8801ef6d59d0/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-926f-7ed6-a178-8801ef6d59d0/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-926f-7ed6-a178-8801ef6d59d0/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-991b-7537-a2e7-9423e0166788/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-991b-7537-a2e7-9423e0166788/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-991b-7537-a2e7-9423e0166788/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/partidos/01a23f0c-991b-7537-a2e7-9423e0166788/rendimientos:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fffd-7d65-8a17-5a8ab7f6b5c9/mediciones:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fffd-7d65-8a17-5a8ab7f6b5c9/mediciones:1
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f39-fffd-7d65-8a17-5a8ab7f6b5c9/mediciones:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f39-fffd-7d65-8a17-5a8ab7f6b5c9:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f3a-039a-7f34-bb52-f0ae36713538:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/plantel/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f:24
+[ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8001/api/v1/equipos/01a20f39-f9a3-77fc-a2ae-5886c82fc91f/graficos?filtro%5Bjugador_id%5D=01a20f39-0000-7000-8000-000000000000:1

@@ -1,0 +1,21 @@
+/*
+ * Foco visible (FRONT-AUDITORIA, AF-12). Se carga en el layout después de la hoja de la plantilla.
+ * - La plantilla quita el indicador de foco de .btn-close (NiceAdmin/assets/css/style.css, .btn-close:focus); aquí vuelve
+ *   el de Bootstrap cuando el foco llega con el teclado.
+ * - El botón del menú lateral es un <button>: sin fondo ni borde de botón, y con contorno al recibir el foco del teclado.
+ */
+.btn-close:focus-visible {
+    box-shadow: var(--bs-btn-close-focus-shadow);
+    opacity: var(--bs-btn-close-focus-opacity);
+}
+
+.header .toggle-sidebar-btn {
+    background: none;
+    border: 0;
+    line-height: 1;
+}
+
+.header .toggle-sidebar-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

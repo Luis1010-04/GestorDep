@@ -1,0 +1,9 @@
+Total messages: 7 (Errors: 4, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8:24
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/mediciones:1
+[ERROR] Failed to load resource: the server responded with a status of 409 (Conflict) @ http://127.0.0.1:8001/api/v1/jugadores/01a20f41-aeed-7b29-9690-a3dcc4d058e8/pruebas-fisicas:1

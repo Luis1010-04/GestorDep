@@ -1,0 +1,19 @@
+/*
+ * Pestañas que no se parten en dos líneas (FRONT-PULIDO, orden del responsable del 04/12/2026): si no caben, la barra
+ * se desplaza en horizontal. La línea gris de nav-tabs-bordered pasa del borde a una sombra interior porque, con el
+ * desplazamiento, lo que sale de la barra se recorta, y el subrayado azul de la pestaña activa se dibujaba encima del
+ * borde, fuera de ella.
+ */
+.pestanas-desplazables {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 0;
+    box-shadow: inset 0 -2px 0 #ebeef4;
+    scrollbar-width: thin;
+}
+
+.pestanas-desplazables .nav-link {
+    margin-bottom: 0;
+    white-space: nowrap;
+}

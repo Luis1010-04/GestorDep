@@ -1,0 +1,11 @@
+Total messages: 9 (Errors: 2, Warnings: 0)
+
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/ingreso:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/panel:19
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-b79d-7adb-8a99-fbfceeb6d930:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-b79d-7adb-8a99-fbfceeb6d930:24
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/avisos-lesion/01a240fc-502f-7e2d-a565-5eb34b4e8bd4/confirmacion:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-b592-73d8-837c-3f0c65ad4ac8:24
+[ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ http://127.0.0.1:8001/api/v1/avisos-lesion/01a240ff-41b3-78b1-9ad7-ded3a1f52e37/descarte:1
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-b971-78a1-add9-6037fb736b6a:24
+[LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://127.0.0.1:8001/_boost/browser-logs @ http://127.0.0.1:8001/jugadores/01a20f41-b79d-7adb-8a99-fbfceeb6d930:24

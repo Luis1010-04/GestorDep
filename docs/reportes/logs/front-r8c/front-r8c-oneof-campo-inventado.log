@@ -1,0 +1,24 @@
+
+  [31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\ContratoDeVistasTest[22m [90m>[39m FRONT-R3 9: cada columna…   
+[39;1m  Expecting [] not to be empty '/jugadores/01a24122-0b9d-72c6…entado'.[39;22m
+
+  at [32mtests/Feature/Web/ContratoDeVistasTest.php[39m:[32m243[39m
+    239▕             $esquemas = esquemasDeDatos(operacionDelContrato($contrato, $endpoint));
+    240▕ 
+    241▕             foreach (preg_split('/\s+/', trim($nodo->getAttribute('data-campo'))) ?: [] as $campo) {
+    242▕                 $conElCampo = array_filter($esquemas, fn (Schema $esquema) => campoDelEsquema($esquema, $campo) instanceof Schema);
+  ➜ 243▕                 expect($conElCampo)->not->toBeEmpty($pagina.': '.$endpoint.' no tiene '.$campo);
+    244▕             }
+    245▕         }
+    246▕     }
+    247▕ });
+
+  [33m1   [39m[39;1mtests/Feature/Web/ContratoDeVistasTest.php[39;22m:[39;1m243[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (780 assertions)[39m
+  [90mDuration:[39m [39m1.56s[39m
+
+salida=1
