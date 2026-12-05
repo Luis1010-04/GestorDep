@@ -655,7 +655,7 @@ return [
         'titulo' => 'Panel',
         'bienvenida' => 'Bienvenido',
         'roles' => 'Roles',
-        'sin_secciones' => 'Aún no hay secciones habilitadas en esta versión.',
+        'accesos' => 'Secciones a las que tiene acceso',
     ],
 
     'pie' => 'GestorDep: seguimiento académico y deportivo de futbolistas',
@@ -669,6 +669,7 @@ return [
         'sin_conexion' => 'Hay problemas de conexión. Revise su internet e intente de nuevo.',
         'bloqueada' => 'Demasiados intentos. Intente de nuevo en :minutos minutos.',
         'sesion_expirada' => 'Su sesión terminó. Inicie sesión de nuevo.',
+        'sesion_vencida' => 'Su sesión venció y el cambio no se guardó. Inicie sesión de nuevo y repita la operación.',
         'roles_ninguno' => 'Ninguno',
         'aceptar' => 'Aceptar',
         'cancelar' => 'Volver',

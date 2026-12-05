@@ -3,8 +3,9 @@
  * los módulos usan window.Avisos. Los textos salen de lang/es/interfaz.php por data-textos.
  *
  * - exito(texto): ventana con icono de éxito y botón Aceptar.
- * - error(detalle): un 401 lleva al ingreso; cualquier otro error abre una ventana con icon: 'error' y el mensaje que
- *   corresponde a su código (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.
+ * - error(detalle): un 401 lleva al ingreso; un 419 (sesión vencida) avisa que el cambio no se guardó y, al aceptar, lleva
+ *   al ingreso; cualquier otro error abre una ventana con icon: 'error' y el mensaje que corresponde a su código
+ *   (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.
  * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 1,5 s.
  * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo. Con motivo: true
  *   (FRONT-R8c, corrección de docs/convenciones-api.md §4.1) pide además el motivo, que no puede quedar vacío, y resuelve
@@ -39,9 +40,6 @@
         if (detalle.status === 404) {
             return textos.no_disponible;
         }
-        if (detalle.status === 419) {
-            return textos.error_de_sesion;
-        }
         if (detalle.status === 429) {
             var minutos = detalle.retryAfter === null ? null : Math.ceil(detalle.retryAfter / 60);
             return minutos === null ? (detalle.mensaje || textos.error_generico) : textos.bloqueada.replace(':minutos', minutos);
@@ -63,6 +61,12 @@
         if (detalle && detalle.status === 401) {
             window.location.assign('/ingreso?expirada=1');
             return Promise.resolve();
+        }
+        // 419 (FRONT-AUDITORIA, AF-01): la sesión venció y la API rechazó la escritura sin guardar nada.
+        if (detalle && detalle.status === 419) {
+            return mostrar({ icon: 'warning', text: textos.sesion_vencida, allowOutsideClick: false }).then(function () {
+                window.location.assign('/ingreso?expirada=1');
+            });
         }
         return mostrar({ icon: 'error', text: mensajeDeError(detalle || {}) });
     }

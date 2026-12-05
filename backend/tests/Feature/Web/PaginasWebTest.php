@@ -29,7 +29,7 @@ test('PT-12 10: ninguna vista ni script propio usa localStorage ni sessionStorag
     }
 });
 
-test('PT-12 11: los textos de ingreso y panel salen de lang/es/interfaz.php', function () {
+test('PT-12 11: los textos de ingreso y panel salen de lang/es/interfaz.php (enmienda FRONT-AUDITORIA, AF-02: el panel muestra el título de sus accesos en vez de «sin secciones»)', function () {
     /** @var TestCase $this */
     $this->get('/ingreso')
         ->assertOk()
@@ -43,7 +43,7 @@ test('PT-12 11: los textos de ingreso y panel salen de lang/es/interfaz.php', fu
     $this->get('/panel')
         ->assertOk()
         ->assertSee(__('interfaz.panel.titulo'))
-        ->assertSee(__('interfaz.panel.sin_secciones'))
+        ->assertSee(__('interfaz.panel.accesos'))
         ->assertSee(__('interfaz.menu.panel'))
         ->assertSee(__('interfaz.menu.cerrar_sesion'));
 

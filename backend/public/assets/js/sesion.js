@@ -77,7 +77,8 @@
         window.Api.solicitar('DELETE', '/sesion')
             .then(function () { irAlIngreso(false); })
             .catch(function (error) {
-                if (error.status === 401) {
+                // 401 o 419 (FRONT-AUDITORIA, AF-01): la sesión ya no existe; se vuelve al ingreso.
+                if (error.status === 401 || error.status === 419) {
                     irAlIngreso(true);
                     return;
                 }
