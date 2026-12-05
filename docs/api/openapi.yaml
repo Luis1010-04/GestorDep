@@ -2078,6 +2078,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /equipos/{equipo}:
+    get:
+      operationId: verEquipo
+      summary: Consulta un equipo del entrenador
+      description: >-
+        Solo entrenadores (PT-20). Mismo alcance que el listado: un equipo con asignacion vigente del usuario (RN-22).
+        La categoria se muestra aunque haya sido eliminada. Un equipo ajeno, eliminado, con la asignacion cerrada,
+        inexistente o con un UUID que no es v7 responde el mismo 404.
+      tags: [Equipos]
+      parameters:
+        - name: equipo
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: El equipo.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [datos]
+                properties:
+                  datos:
+                    $ref: '#/components/schemas/Equipo'
+        '401':
+          description: No hay sesion (codigo no_autenticado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es entrenador (codigo sin_permiso).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El equipo no existe o el usuario no lo entrena (codigo recurso_no_encontrado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /jugadores:
     get:
       operationId: listarJugadores

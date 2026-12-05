@@ -106,6 +106,7 @@ Route::middleware('auth:web')->group(function () {
 
         Route::get('/equipos', [EquipoController::class, 'listar']);
         Route::post('/equipos', [EquipoController::class, 'crear']);
+        Route::get('/equipos/{equipo}', [EquipoController::class, 'ver'])->whereUuid('equipo');
 
         Route::post('/equipos/{equipo}/jugadores', [EquipoJugadorController::class, 'asignar'])->whereUuid('equipo');
         Route::patch('/equipos/{equipo}/jugadores/{jugador}', [EquipoJugadorController::class, 'cambiarPosicion'])->whereUuid(['equipo', 'jugador']);
