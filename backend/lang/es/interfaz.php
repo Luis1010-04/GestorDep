@@ -912,8 +912,6 @@ return [
             'corregir_boton' => 'Sí, corregir',
             'asistencia_corregida' => 'Asistencia corregida.',
             'jugador_no_disponible' => 'Jugador no disponible',
-            'lugar_no_disponible' => 'Lugar no disponible',
-            'responsable_otro' => 'Otro entrenador',
             'elegir' => 'Elija',
             // Los mismos textos que interfaz.estados_de_entrenamiento e interfaz.estados_de_asistencia, para los scripts.
             'estados_entrenamiento' => ['programado' => 'Programado', 'realizado' => 'Realizado', 'cancelado' => 'Cancelado'],
@@ -937,8 +935,6 @@ return [
             'jugador_quitado' => 'Jugador quitado de la convocatoria.',
             'jugador_convocado' => 'Jugador convocado.',
             'partido_no_disponible' => 'El partido no existe o usted no entrena a su equipo.',
-            'rival_no_disponible' => 'Rival no disponible',
-            'torneo_no_disponible' => 'Torneo no disponible',
             'sin_torneo' => 'Sin torneo',
             'torneo_con_temporada' => ':torneo (:temporada)',
             'alineacion_guardada' => 'Alineación guardada.',

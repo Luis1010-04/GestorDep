@@ -269,8 +269,8 @@
                                     <tr>
                                         <th data-campo="inicia_en" data-orden="inicia_en">{{ __('interfaz.entrenamientos.inicia_en') }}</th>
                                         <th data-campo="termina_en">{{ __('interfaz.entrenamientos.termina_en') }}</th>
-                                        <th data-campo="lugar_id">{{ __('interfaz.entrenamientos.lugar') }}</th>
-                                        <th data-campo="responsable_id">{{ __('interfaz.entrenamientos.responsable') }}</th>
+                                        <th data-campo="lugar.nombre">{{ __('interfaz.entrenamientos.lugar') }}</th>
+                                        <th data-campo="responsable.nombre">{{ __('interfaz.entrenamientos.responsable') }}</th>
                                         <th data-campo="estado">{{ __('interfaz.entrenamientos.estado') }}</th>
                                         <th class="no-exportar" data-campo="id">{{ __('interfaz.entrenamientos.acciones') }}</th>
                                     </tr>
@@ -396,9 +396,9 @@
                                 <thead>
                                     <tr>
                                         <th data-campo="inicia_en" data-orden="inicia_en">{{ __('interfaz.partidos.inicia_en') }}</th>
-                                        <th data-campo="rival_id">{{ __('interfaz.partidos.rival') }}</th>
-                                        <th data-campo="lugar_id">{{ __('interfaz.partidos.lugar') }}</th>
-                                        <th data-campo="torneo_id">{{ __('interfaz.partidos.torneo') }}</th>
+                                        <th data-campo="rival.nombre">{{ __('interfaz.partidos.rival') }}</th>
+                                        <th data-campo="lugar.nombre">{{ __('interfaz.partidos.lugar') }}</th>
+                                        <th data-campo="torneo.nombre">{{ __('interfaz.partidos.torneo') }}</th>
                                         <th data-campo="tipo">{{ __('interfaz.partidos.tipo') }}</th>
                                         <th data-campo="condicion">{{ __('interfaz.partidos.condicion') }}</th>
                                         <th data-campo="estado">{{ __('interfaz.partidos.estado') }}</th>

@@ -166,7 +166,7 @@ test('FRONT-R7b 5: la pestaña Asistencia muestra el resumen del equipo y el det
         ]);
 });
 
-test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entrenamientos/{entrenamiento}; marcarlo realizado o cancelado (irreversible; cancelar, de peligro) y corregir una asistencia piden confirmación antes del PATCH (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el título y el texto de corregir se arman con Tabla.reemplazar)', function () {
+test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entrenamientos/{entrenamiento}; marcarlo realizado o cancelado (irreversible; cancelar, de peligro) y corregir una asistencia piden confirmación antes del PATCH (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el título y el texto de corregir se arman con Tabla.reemplazar) (enmienda FRONT-AUDITORIA, orden anterior: el lugar y el responsable se declaran como lugar.nombre y responsable.nombre, lo que muestran)', function () {
     /** @var TestCase $this */
     usuarioDeEntrenamientos($this);
     $xpath = documentoDeEntrenamientos(paginaDelEntrenamiento($this));
@@ -174,7 +174,7 @@ test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entren
     $script = File::get(public_path('assets/js/modulos/entrenamientos/ver.js'));
 
     expect($datos->getAttribute('data-endpoint'))->toBe('GET /entrenamientos/{entrenamiento}')
-        ->and(atributosDeEntrenamientos($xpath, './/*[@data-campo]', 'data-campo', $datos))->toBe(['inicia_en', 'termina_en', 'lugar_id', 'responsable_id', 'estado'])
+        ->and(atributosDeEntrenamientos($xpath, './/*[@data-campo]', 'data-campo', $datos))->toBe(['inicia_en', 'termina_en', 'lugar.nombre', 'responsable.nombre', 'estado'])
         ->and(atributosDeEntrenamientos($xpath, '//button[@data-estado]', 'data-estado'))->toBe(['realizado', 'cancelado'])
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: estado === 'cancelado'[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', ruta, \{ estado: estado \}/")
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: window\.Tabla\.reemplazar\(tc\.corregir_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', '\/asistencias-entrenamiento\/'/");
@@ -224,7 +224,7 @@ test('FRONT-R7b 8: comun/fechas.js muestra y pide las fechas con hora en la zona
     }
 });
 
-test('FRONT-R7b 9: los textos de entrenamientos salen de lang/es/interfaz.php', function () {
+test('FRONT-R7b 9: los textos de entrenamientos salen de lang/es/interfaz.php (enmienda FRONT-AUDITORIA, orden anterior: lugar_no_disponible y responsable_otro ya no se usan y salen de lang/es)', function () {
     /** @var TestCase $this */
     usuarioDeEntrenamientos($this);
     $this->get('/entrenamientos/'.Identificador::generar()->valor())->assertOk()
@@ -241,12 +241,15 @@ test('FRONT-R7b 9: los textos de entrenamientos salen de lang/es/interfaz.php', 
         'interfaz.js.competencia.entrenamiento_realizado', 'interfaz.js.competencia.entrenamiento_cancelado',
         'interfaz.js.competencia.asistencia_registrada', 'interfaz.js.competencia.corregir', 'interfaz.js.competencia.corregir_titulo',
         'interfaz.js.competencia.corregir_texto', 'interfaz.js.competencia.corregir_boton', 'interfaz.js.competencia.asistencia_corregida',
-        'interfaz.js.competencia.jugador_no_disponible', 'interfaz.js.competencia.lugar_no_disponible', 'interfaz.js.competencia.responsable_otro',
+        'interfaz.js.competencia.jugador_no_disponible',
         'interfaz.js.competencia.entrenamiento_no_disponible', 'interfaz.js.competencia.ver', 'interfaz.js.competencia.todos_registrados',
         'interfaz.js.competencia.asistencia_programado', 'interfaz.js.competencia.asistencia_cancelado',
         'interfaz.js.competencia.estados_entrenamiento.programado', 'interfaz.js.competencia.estados_asistencia.falta_justificada',
     ];
     foreach ($claves as $clave) {
         expect(__($clave))->not->toBe($clave);
+    }
+    foreach (['interfaz.js.competencia.lugar_no_disponible', 'interfaz.js.competencia.responsable_otro'] as $retirada) {
+        expect(__($retirada))->toBe($retirada);
     }
 });

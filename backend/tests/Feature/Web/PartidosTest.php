@@ -192,7 +192,7 @@ test('FRONT-R7c 5: la convocatoria no trae datos del jugador: sus nombres salen 
         ->and($script)->toMatch('/\.filter\(function \(jugador\) \{\s*return !convocados\[jugador\.id\];\s*\}\)/');
 });
 
-test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{partido}; cancelarlo (de peligro), registrar el resultado (pasa a jugado y no se corrige) y quitar a un jugador de la convocatoria (de peligro) piden confirmación antes de enviar (CA-FOR-003, HU-12, HU-13) (enmienda FRONT-AUDITORIA, AF-07: el texto del resultado y el título de quitar se arman con Tabla.reemplazar)', function () {
+test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{partido}; cancelarlo (de peligro), registrar el resultado (pasa a jugado y no se corrige) y quitar a un jugador de la convocatoria (de peligro) piden confirmación antes de enviar (CA-FOR-003, HU-12, HU-13) (enmienda FRONT-AUDITORIA, AF-07: el texto del resultado y el título de quitar se arman con Tabla.reemplazar) (enmienda FRONT-AUDITORIA, orden anterior: el rival, el lugar y el torneo se declaran como rival.nombre, lugar.nombre y torneo.nombre, lo que muestran)', function () {
     /** @var TestCase $this */
     usuarioDePartidos($this);
     $xpath = documentoDePartidos(paginaDelPartido($this));
@@ -201,7 +201,7 @@ test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{pa
 
     expect($datos->getAttribute('data-endpoint'))->toBe('GET /partidos/{partido}')
         ->and(atributosDePartidos($xpath, './/*[@data-campo]', 'data-campo', $datos))->toBe([
-            'inicia_en', 'rival_id', 'lugar_id', 'torneo_id', 'temporada_id', 'tipo', 'condicion', 'estado', 'goles_favor goles_contra',
+            'inicia_en', 'rival.nombre', 'lugar.nombre', 'torneo.nombre', 'temporada_id', 'tipo', 'condicion', 'estado', 'goles_favor goles_contra',
         ])
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.cancelar_partido_titulo[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', ruta, \{ estado: 'cancelado' \}/")
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.resultado_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PUT', ruta \+ '\/resultado'/")
@@ -276,7 +276,7 @@ test('FRONT-R7c 10: las tres páginas cargan comun/fechas.js y comun/convocar.js
     }
 });
 
-test('FRONT-R7c 11: los textos de partidos y de la vista para convocar salen de lang/es/interfaz.php', function () {
+test('FRONT-R7c 11: los textos de partidos y de la vista para convocar salen de lang/es/interfaz.php (enmienda FRONT-AUDITORIA, orden anterior: rival_no_disponible y torneo_no_disponible ya no se usan y salen de lang/es)', function () {
     /** @var TestCase $this */
     usuarioDePartidos($this);
     $this->get('/partidos/'.Identificador::generar()->valor())->assertOk()
@@ -297,12 +297,15 @@ test('FRONT-R7c 11: los textos de partidos y de la vista para convocar salen de 
         'interfaz.js.competencia.resultado_boton', 'interfaz.js.competencia.resultado_registrado', 'interfaz.js.competencia.quitar',
         'interfaz.js.competencia.quitar_titulo', 'interfaz.js.competencia.quitar_texto', 'interfaz.js.competencia.quitar_boton',
         'interfaz.js.competencia.jugador_quitado', 'interfaz.js.competencia.jugador_convocado', 'interfaz.js.competencia.partido_no_disponible',
-        'interfaz.js.competencia.rival_no_disponible', 'interfaz.js.competencia.torneo_no_disponible', 'interfaz.js.competencia.sin_torneo',
+        'interfaz.js.competencia.sin_torneo',
         'interfaz.js.competencia.tipos_partido.amistoso', 'interfaz.js.competencia.condiciones_partido.visitante', 'interfaz.js.competencia.estados_partido.jugado',
         'interfaz.js.convocar.actualizado', 'interfaz.js.convocar.sin_actualizacion', 'interfaz.js.convocar.desactualizado', 'interfaz.js.convocar.aviso_pendiente',
     ];
     foreach ($claves as $clave) {
         expect(__($clave))->not->toBe($clave);
+    }
+    foreach (['interfaz.js.competencia.rival_no_disponible', 'interfaz.js.competencia.torneo_no_disponible'] as $retirada) {
+        expect(__($retirada))->toBe($retirada);
     }
 });
 

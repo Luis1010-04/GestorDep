@@ -78,7 +78,10 @@
     function pintar(datosDelPartido) {
         partido = datosDelPartido;
         poner('inicia_en', window.Fechas.mostrar(partido.inicia_en, zona));
-        ['rival_id', 'lugar_id', 'torneo_id', 'temporada_id', 'tipo', 'condicion', 'estado'].forEach(function (campo) {
+        poner('rival.nombre', window.Partidos.texto('rival_id', partido, catalogo));
+        poner('lugar.nombre', window.Partidos.texto('lugar_id', partido, catalogo));
+        poner('torneo.nombre', window.Partidos.texto('torneo_id', partido, catalogo));
+        ['temporada_id', 'tipo', 'condicion', 'estado'].forEach(function (campo) {
             poner(campo, window.Partidos.texto(campo, partido, catalogo));
         });
         poner('goles_favor goles_contra', window.Partidos.resultado(partido));

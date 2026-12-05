@@ -32,9 +32,9 @@
                         <dt class="col-sm-4">{{ __('interfaz.entrenamientos.termina_en') }}</dt>
                         <dd class="col-sm-8" data-campo="termina_en"></dd>
                         <dt class="col-sm-4">{{ __('interfaz.entrenamientos.lugar') }}</dt>
-                        <dd class="col-sm-8" data-campo="lugar_id"></dd>
+                        <dd class="col-sm-8" data-campo="lugar.nombre"></dd>
                         <dt class="col-sm-4">{{ __('interfaz.entrenamientos.responsable') }}</dt>
-                        <dd class="col-sm-8" data-campo="responsable_id"></dd>
+                        <dd class="col-sm-8" data-campo="responsable.nombre"></dd>
                         <dt class="col-sm-4">{{ __('interfaz.entrenamientos.estado') }}</dt>
                         <dd class="col-sm-8" data-campo="estado"></dd>
                     </dl>

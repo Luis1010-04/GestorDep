@@ -25,14 +25,14 @@ test('FRONT-NOMBRES 1: el lugar, el rival y el torneo de un partido se muestran 
         ->and($comun)->not->toContain('torneo_no_disponible');
 });
 
-test('FRONT-NOMBRES 2: el lugar y el responsable de un entrenamiento se muestran con el nombre que trae el entrenamiento, aunque el lugar esté eliminado o el responsable desactivado, en la tabla del equipo y en la página del entrenamiento; ya no hay «otro entrenador» (PB-02, PT-21, HU-10)', function () {
+test('FRONT-NOMBRES 2: el lugar y el responsable de un entrenamiento se muestran con el nombre que trae el entrenamiento, aunque el lugar esté eliminado o el responsable desactivado, en la tabla del equipo y en la página del entrenamiento; ya no hay «otro entrenador» (PB-02, PT-21, HU-10) (enmienda FRONT-AUDITORIA, orden anterior: los datos de la página se ponen en lugar.nombre y responsable.nombre, como los declara la vista)', function () {
     $tabla = scriptDeNombresWeb('modulos/equipos/entrenamientos.js');
     $pagina = scriptDeNombresWeb('modulos/entrenamientos/ver.js');
 
     expect($tabla)->toContain("{ data: 'lugar_id', texto: function (id, entrenamiento) { return entrenamiento.lugar.nombre; } }")
         ->and($tabla)->toContain("{ data: 'responsable_id', texto: function (id, entrenamiento) { return entrenamiento.responsable.nombre; } }")
-        ->and($pagina)->toContain("poner('lugar_id', entrenamiento.lugar.nombre);")
-        ->and($pagina)->toContain("poner('responsable_id', entrenamiento.responsable.nombre);");
+        ->and($pagina)->toContain("poner('lugar.nombre', entrenamiento.lugar.nombre);")
+        ->and($pagina)->toContain("poner('responsable.nombre', entrenamiento.responsable.nombre);");
     foreach (['equipos/entrenamientos.js' => $tabla, 'entrenamientos/ver.js' => $pagina] as $archivo => $script) {
         expect(['responsable_otro' => str_contains($script, 'responsable_otro'), 'lugar_no_disponible' => str_contains($script, 'lugar_no_disponible')])
             ->toBe(['responsable_otro' => false, 'lugar_no_disponible' => false], $archivo);

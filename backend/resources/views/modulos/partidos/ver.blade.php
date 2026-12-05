@@ -55,11 +55,11 @@
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.inicia_en') }}</dt>
                                 <dd class="col-sm-8" data-campo="inicia_en"></dd>
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.rival') }}</dt>
-                                <dd class="col-sm-8" data-campo="rival_id"></dd>
+                                <dd class="col-sm-8" data-campo="rival.nombre"></dd>
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.lugar') }}</dt>
-                                <dd class="col-sm-8" data-campo="lugar_id"></dd>
+                                <dd class="col-sm-8" data-campo="lugar.nombre"></dd>
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.torneo') }}</dt>
-                                <dd class="col-sm-8" data-campo="torneo_id"></dd>
+                                <dd class="col-sm-8" data-campo="torneo.nombre"></dd>
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.temporada') }}</dt>
                                 <dd class="col-sm-8" data-campo="temporada_id"></dd>
                                 <dt class="col-sm-4">{{ __('interfaz.partidos.tipo') }}</dt>

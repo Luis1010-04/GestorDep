@@ -231,3 +231,30 @@ test('FRONT-AUDITORIA AF-14: al cerrar una tarjeta en línea el foco vuelve al b
         }
     }
 });
+
+test('FRONT-AUDITORIA, orden anterior: en las páginas del equipo, del entrenamiento y del partido, el lugar, el rival, el torneo y el responsable se declaran por el nombre que muestran (lugar.nombre, rival.nombre, torneo.nombre, responsable.nombre), no por su identificador', function () {
+    /** @var TestCase $this */
+    usuarioDeAuditoria($this);
+    $paginas = [
+        '/plantel/equipos/'.Identificador::generar()->valor() => [
+            'tabla-entrenamientos' => ['lugar.nombre', 'responsable.nombre'],
+            'tabla-partidos' => ['rival.nombre', 'lugar.nombre', 'torneo.nombre'],
+        ],
+        '/entrenamientos/'.Identificador::generar()->valor() => ['datos-entrenamiento' => ['lugar.nombre', 'responsable.nombre']],
+        '/partidos/'.Identificador::generar()->valor() => ['datos-partido' => ['rival.nombre', 'lugar.nombre', 'torneo.nombre']],
+    ];
+
+    foreach ($paginas as $ruta => $bloques) {
+        $documento = new DOMDocument;
+        @$documento->loadHTML('<?xml encoding="utf-8"?>'.$this->get($ruta)->assertOk()->getContent());
+        $xpath = new DOMXPath($documento);
+        foreach ($bloques as $id => $nombres) {
+            $campos = [];
+            foreach ($xpath->query('//*[@id="'.$id.'"]//*[@data-campo]') ?: [] as $nodo) {
+                $campos[] = $nodo instanceof DOMElement ? $nodo->getAttribute('data-campo') : '';
+            }
+            expect(array_values(array_intersect($campos, ['lugar_id', 'rival_id', 'torneo_id', 'responsable_id'])))->toBe([], $ruta.' #'.$id)
+                ->and(array_values(array_intersect($campos, $nombres)))->toBe($nombres, $ruta.' #'.$id);
+        }
+    }
+});

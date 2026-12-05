@@ -78,8 +78,8 @@
         });
         poner('inicia_en', window.Fechas.mostrar(entrenamiento.inicia_en, zona));
         poner('termina_en', window.Fechas.mostrar(entrenamiento.termina_en, zona));
-        poner('lugar_id', entrenamiento.lugar.nombre);
-        poner('responsable_id', entrenamiento.responsable.nombre);
+        poner('lugar.nombre', entrenamiento.lugar.nombre);
+        poner('responsable.nombre', entrenamiento.responsable.nombre);
         poner('estado', tc.estados_entrenamiento[entrenamiento.estado] || entrenamiento.estado);
 
         var programado = entrenamiento.estado === 'programado';
