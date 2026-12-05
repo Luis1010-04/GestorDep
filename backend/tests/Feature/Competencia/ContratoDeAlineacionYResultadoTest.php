@@ -21,6 +21,10 @@ test('HU-13: las respuestas de alineación y resultado cumplen el contrato', fun
         'inicia_en' => '2026-09-12 23:00:00+00', 'tipo' => 'amistoso', 'condicion' => 'local', 'estado' => 'programado',
     ]);
     mundoInsertar('convocatorias', ['partido_id' => $partido, 'jugador_id' => $m['j1']]);
+    $futuro = mundoInsertar('partidos', [
+        'equipo_id' => $m['a'], 'temporada_id' => $m['t1'], 'rival_id' => $m['r1'], 'lugar_id' => $m['l1'],
+        'inicia_en' => (new DateTimeImmutable('+1 day'))->format(DATE_ATOM), 'tipo' => 'amistoso', 'condicion' => 'local', 'estado' => 'programado',
+    ]);
     $defensa = (string) DB::table('posiciones')->where('codigo', 'defensa')->value('id');
     $alineacion = "/api/v1/partidos/$partido/alineacion";
     $resultado = "/api/v1/partidos/$partido/resultado";
@@ -40,6 +44,8 @@ test('HU-13: las respuestas de alineación y resultado cumplen el contrato', fun
         ['/partidos/{partido}/resultado', sesionesPeticion($this, 'PUT', $resultado, ['goles_favor' => 3, 'goles_contra' => 1], $sesion)->assertOk()],
         ['/partidos/{partido}/resultado', sesionesPeticion($this, 'PUT', $resultado, ['goles_favor' => 3, 'goles_contra' => 1], $sesion)->assertStatus(409)],
         ['/partidos/{partido}/alineacion', sesionesPeticion($this, 'PUT', $alineacion, $cuerpo, $sesion)->assertStatus(409)],
+        ['/partidos/{partido}/resultado', sesionesPeticion($this, 'PUT', "/api/v1/partidos/$futuro/resultado", ['goles_favor' => 3, 'goles_contra' => 1], $sesion)
+            ->assertStatus(409)->assertJsonPath('codigo', 'partido_futuro')],
     ];
 
     foreach ($respuestas as [$plantilla, $respuesta]) {

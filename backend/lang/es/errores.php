@@ -101,6 +101,7 @@ return [
         'rival_inexistente' => 'El rival indicado no existe.',
         'torneo_inexistente' => 'El torneo indicado no existe.',
         'partido_no_programado' => 'El partido ya no está programado.',
+        'partido_futuro' => 'Todavía no se puede capturar el resultado: el partido no ha empezado.',
         'jugador_ya_convocado' => 'El jugador ya está convocado al partido.',
         'jugador_no_convocado' => 'El jugador no está convocado al partido.',
         'posicion_inexistente' => 'La posición indicada no existe.',

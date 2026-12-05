@@ -10,6 +10,7 @@ use Src\Compartido\Aplicacion\PorcentajeDeAsistenciaAEntrenamientos;
 use Src\Compartido\Aplicacion\TemporadaDeFecha;
 use Src\Competencia\Aplicacion\ConsultaDeAsistencia;
 use Src\Competencia\Aplicacion\ConsultaDeConvocatoria;
+use Src\Competencia\Aplicacion\NombresDeCatalogos;
 use Src\Competencia\Aplicacion\VisibilidadDeJugador;
 use Src\Competencia\Dominio\RepositorioDeAsistenciasDeEntrenamiento;
 use Src\Competencia\Dominio\RepositorioDeConvocatorias;
@@ -30,6 +31,7 @@ class CompetenciaServiceProvider extends ServiceProvider
         $this->app->bind(ConvocatoriaDePartido::class, ConvocatoriaDePartidoCompetencia::class);
         $this->app->bind(FaltasDeEntrenamiento::class, FaltasDeEntrenamientoSql::class);
         $this->app->bind(InicioDePartidos::class, InicioDePartidosCompetencia::class);
+        $this->app->bind(NombresDeCatalogos::class, NombresDeCatalogosSql::class);
         $this->app->bind(RepositorioDeAsistenciasDeEntrenamiento::class, RepositorioDeAsistenciasDeEntrenamientoEloquent::class);
         $this->app->bind(RepositorioDeConvocatorias::class, RepositorioDeConvocatoriasEloquent::class);
         $this->app->bind(RepositorioDeEntrenamientos::class, RepositorioDeEntrenamientosEloquent::class);

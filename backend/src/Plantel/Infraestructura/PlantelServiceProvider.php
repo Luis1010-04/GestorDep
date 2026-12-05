@@ -10,6 +10,7 @@ use Src\Compartido\Aplicacion\LocalizadorDeJugadores;
 use Src\Compartido\Aplicacion\MembresiasVigentes;
 use Src\Compartido\Aplicacion\PosicionEnEquipo;
 use Src\Plantel\Aplicacion\BuscadorDeJugadorPorMatricula;
+use Src\Plantel\Aplicacion\CatalogoDePosiciones;
 use Src\Plantel\Aplicacion\ConsultaDeJugadores;
 use Src\Plantel\Dominio\RepositorioDeCategorias;
 use Src\Plantel\Dominio\RepositorioDeEquipos;
@@ -23,6 +24,7 @@ class PlantelServiceProvider extends ServiceProvider
     {
         $this->app->bind(BuscadorDeJugadorPorMatricula::class, BusquedaDeJugadorPorMatricula::class);
         $this->app->bind(CandadoDeJugadores::class, CandadoDeJugadoresPlantel::class);
+        $this->app->bind(CatalogoDePosiciones::class, CatalogoDePosicionesSql::class);
         $this->app->bind(ConsultaDeJugadores::class, ConsultaDeJugadoresSql::class);
         $this->app->bind(EquiposDelEntrenador::class, EquiposDelEntrenadorPlantel::class);
         $this->app->bind(JugadoresDelEquipo::class, JugadoresDelEquipoPlantel::class);

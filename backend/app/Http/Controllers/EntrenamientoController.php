@@ -17,6 +17,7 @@ use Src\Competencia\Aplicacion\ComprobarEquipoEntrenado;
 use Src\Competencia\Aplicacion\EntrenamientoConJugadores;
 use Src\Competencia\Aplicacion\ListarEntrenamientos;
 use Src\Competencia\Aplicacion\ModificarEntrenamiento;
+use Src\Competencia\Aplicacion\NombrarEntrenamientos;
 use Src\Competencia\Aplicacion\ProgramarEntrenamiento;
 use Src\Competencia\Aplicacion\VerEntrenamiento;
 use Src\Competencia\Dominio\EstadoDeEntrenamiento;
@@ -27,7 +28,7 @@ class EntrenamientoController extends Controller
     private const POR_PAGINA_PREDETERMINADO = 15;
 
     /** Los filtros son días locales (DA-10): `desde` desde su medianoche y `hasta` hasta la medianoche del día siguiente. */
-    public function listar(Request $solicitud, string $equipo, ComprobarEquipoEntrenado $comprobarEquipo, ListarEntrenamientos $listarEntrenamientos): ColeccionPaginada
+    public function listar(Request $solicitud, string $equipo, ComprobarEquipoEntrenado $comprobarEquipo, ListarEntrenamientos $listarEntrenamientos, NombrarEntrenamientos $nombrarEntrenamientos): ColeccionPaginada
     {
         $equipoId = IdentificadorDeRuta::desde($equipo);
         $comprobarEquipo->ejecutar($equipoId);
@@ -48,14 +49,14 @@ class EntrenamientoController extends Controller
         $listado = $listarEntrenamientos->ejecutar($equipoId, $desde, $hasta, $pagina, $porPagina, ($datos['orden'] ?? 'inicia_en') === '-inicia_en');
 
         return new ColeccionPaginada(new LengthAwarePaginator(
-            array_map(fn ($entrenamiento) => new EntrenamientoRecurso($entrenamiento), $listado['elementos']),
+            array_map(fn ($entrenamiento) => new EntrenamientoRecurso($entrenamiento), $nombrarEntrenamientos->ejecutar($listado['elementos'])),
             $listado['total'],
             $porPagina,
             $pagina,
         ));
     }
 
-    public function crear(SolicitudDeNuevoEntrenamiento $solicitud, string $equipo, ProgramarEntrenamiento $programarEntrenamiento): JsonResponse
+    public function crear(SolicitudDeNuevoEntrenamiento $solicitud, string $equipo, ProgramarEntrenamiento $programarEntrenamiento, NombrarEntrenamientos $nombrarEntrenamientos): JsonResponse
     {
         $programado = $programarEntrenamiento->ejecutar(
             IdentificadorDeRuta::desde($equipo),
@@ -65,15 +66,15 @@ class EntrenamientoController extends Controller
             (string) $solicitud->validated('responsable_id'),
         );
 
-        return $this->respuesta($solicitud, $programado, 201);
+        return $this->respuesta($solicitud, $programado, $nombrarEntrenamientos, 201);
     }
 
-    public function ver(Request $solicitud, string $entrenamiento, VerEntrenamiento $verEntrenamiento): JsonResponse
+    public function ver(Request $solicitud, string $entrenamiento, VerEntrenamiento $verEntrenamiento, NombrarEntrenamientos $nombrarEntrenamientos): JsonResponse
     {
-        return $this->respuesta($solicitud, $verEntrenamiento->ejecutar(IdentificadorDeRuta::desde($entrenamiento)));
+        return $this->respuesta($solicitud, $verEntrenamiento->ejecutar(IdentificadorDeRuta::desde($entrenamiento)), $nombrarEntrenamientos);
     }
 
-    public function modificar(SolicitudDeCambioDeEntrenamiento $solicitud, string $entrenamiento, ModificarEntrenamiento $modificarEntrenamiento): JsonResponse
+    public function modificar(SolicitudDeCambioDeEntrenamiento $solicitud, string $entrenamiento, ModificarEntrenamiento $modificarEntrenamiento, NombrarEntrenamientos $nombrarEntrenamientos): JsonResponse
     {
         $datos = $solicitud->validated();
 
@@ -86,15 +87,15 @@ class EntrenamientoController extends Controller
             isset($datos['estado']) ? EstadoDeEntrenamiento::from($datos['estado']) : null,
         );
 
-        return $this->respuesta($solicitud, $modificado);
+        return $this->respuesta($solicitud, $modificado, $nombrarEntrenamientos);
     }
 
-    private function respuesta(Request $solicitud, EntrenamientoConJugadores $entrenamiento, int $estado = 200): JsonResponse
+    private function respuesta(Request $solicitud, EntrenamientoConJugadores $entrenamiento, NombrarEntrenamientos $nombrarEntrenamientos, int $estado = 200): JsonResponse
     {
         $advertencias = $entrenamiento->empalmado
             ? [['codigo' => 'empalme_de_lugar', 'mensaje' => (string) __('advertencias.empalme_de_lugar')]]
             : [];
 
-        return Respuesta::conDatos((new EntrenamientoRecurso($entrenamiento))->resolve($solicitud), $advertencias, $estado);
+        return Respuesta::conDatos((new EntrenamientoRecurso($nombrarEntrenamientos->uno($entrenamiento)))->resolve($solicitud), $advertencias, $estado);
     }
 }

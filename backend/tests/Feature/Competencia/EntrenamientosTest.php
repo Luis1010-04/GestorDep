@@ -58,7 +58,9 @@ test('HU-10 (§7.2 fila 1): E1 crea un entrenamiento de A con L1 y responsable E
     expect($respuesta->json())->toBe(['datos' => [
         'id' => $id, 'equipo_id' => $m['a'], 'lugar_id' => $m['l1'],
         'inicia_en' => '2026-09-10T23:00:00+00:00', 'termina_en' => '2026-09-11T00:00:00+00:00',
-        'responsable_id' => $m['e1'], 'estado' => 'programado', 'actualizado_en' => '2026-09-01T15:00:00+00:00',
+        'responsable_id' => $m['e1'],
+        'lugar' => ['id' => $m['l1'], 'nombre' => 'Cancha norte'], 'responsable' => ['id' => $m['e1'], 'nombre' => 'E1'],
+        'estado' => 'programado', 'actualizado_en' => '2026-09-01T15:00:00+00:00',
         'jugadores_del_equipo' => [
             ['id' => $m['j2'], 'nombres' => 'J2', 'apellidos' => 'Dos'],
             ['id' => $m['j3'], 'nombres' => 'J3', 'apellidos' => 'Tres'],

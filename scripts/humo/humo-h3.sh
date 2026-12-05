@@ -38,6 +38,8 @@ sin_sesion="${HUMO_TMP}/anonimo.cookies"
 # Fechas e instantes relativos al dia de negocio (America/Mexico_City, RNF-04), para que la temporada contenga hoy.
 fecha() { php -r 'echo (new DateTimeImmutable("now", new DateTimeZone("America/Mexico_City")))->modify($argv[1])->format("Y-m-d");' -- "$1"; }
 instante() { php -r 'echo (new DateTimeImmutable("today ".$argv[1], new DateTimeZone("America/Mexico_City")))->format(DATE_ATOM);' -- "$1"; }
+# Los partidos son de ayer: el resultado solo se captura desde la hora de inicio del partido (PT-18).
+instante_de_ayer() { php -r 'echo (new DateTimeImmutable("yesterday ".$argv[1], new DateTimeZone("America/Mexico_City")))->format(DATE_ATOM);' -- "$1"; }
 hoy=$(fecha "today")
 
 humo_peticion "$sin_sesion" GET /api/v1/salud
@@ -116,7 +118,7 @@ humo_peticion "$e1" POST /api/v1/rivales '{"nombre":"Rival Humo H3"}'
 humo_paso 9 "E1 crea el rival R1" 201
 rival=$(humo_campo datos.id)
 humo_peticion "$e1" POST "/api/v1/equipos/$equipo_a/partidos" \
-    "{\"inicia_en\":\"$(instante 12:00)\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"torneo_id\":\"$torneo\",\"tipo\":\"oficial\",\"condicion\":\"local\"}"
+    "{\"inicia_en\":\"$(instante_de_ayer 12:00)\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"torneo_id\":\"$torneo\",\"tipo\":\"oficial\",\"condicion\":\"local\"}"
 humo_paso 9 "E1 crea un partido oficial con el torneo, en la temporada esperada" 201 \
     '$d["datos"]["temporada_id"] === "'"$temporada"'" && $d["datos"]["estado"] === "programado"'
 partido=$(humo_campo datos.id)
@@ -128,8 +130,10 @@ humo_peticion "$e1" POST "/api/v1/partidos/$partido/convocatoria" "{\"jugador_id
 humo_paso 10 "E1 convoca a J1" 201 '$d["datos"]["jugador_id"] === "'"$j1"'"'
 humo_peticion "$e1" POST "/api/v1/partidos/$partido/convocatoria" "{\"jugador_id\":\"$j5\"}"
 humo_paso 10 "E1 convoca a J5" 201
-# El catálogo de posiciones no tiene ruta (H1 §5.6): se lee su identificador sembrado, sin modificar datos.
-posicion=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo Illuminate\Support\Facades\DB::table("posiciones")->where("codigo", "medio")->value("id");')
+# El identificador de la posición «medio» sale del catálogo de posiciones (PT-17).
+humo_peticion "$e1" GET /api/v1/posiciones
+humo_paso 10 "E1 consulta el catálogo de posiciones" 200 'count($d["datos"]) === 4'
+posicion=$(printf '%s' "$HUMO_CUERPO" | php -r 'echo array_column(json_decode(stream_get_contents(STDIN), true)["datos"], "id", "codigo")["medio"];')
 humo_peticion "$e1" PUT "/api/v1/partidos/$partido/alineacion" \
     "{\"alineacion\":[{\"jugador_id\":\"$j1\",\"posicion_id\":\"$posicion\",\"rol_alineacion\":\"titular\"}]}"
 humo_paso 10 "E1 define la alineación: J1 titular" 200 \
@@ -162,7 +166,7 @@ humo_paso 14 "J5 desaparece de la convocatoria y J1 sigue" 200 \
 
 # El partido del paso 11 ya está jugado (409): el rango se prueba sobre un amistoso programado, sin torneo.
 humo_peticion "$e1" POST "/api/v1/equipos/$equipo_a/partidos" \
-    "{\"inicia_en\":\"$(instante 18:00)\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"tipo\":\"amistoso\",\"condicion\":\"visitante\"}"
+    "{\"inicia_en\":\"$(instante_de_ayer 18:00)\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"tipo\":\"amistoso\",\"condicion\":\"visitante\"}"
 humo_paso 15 "E1 crea un amistoso programado" 201
 amistoso=$(humo_campo datos.id)
 humo_peticion "$e1" PUT "/api/v1/partidos/$amistoso/resultado" '{"goles_favor":100,"goles_contra":0}'

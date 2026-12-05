@@ -112,7 +112,7 @@ test('HU-05: un jugador en baja puede actualizar su expediente', function () {
     expedienteActualizar($this, 'a@x.com', $m['j5'], ['nombres' => 'Cinco B'])->assertOk()->assertJsonPath('datos.estatus_deportivo', 'baja');
 });
 
-test('HU-05: un campo no permitido da 422 validacion_fallida señalando el campo y no cambia nada', function (string $campo, mixed $valor) {
+test('HU-05: un campo no permitido da 422 validacion_fallida señalando el campo y no cambia nada', function (string $campo, mixed $valor, string $nombreLegible) {
     /** @var TestCase $this */
     $m = mundoDeJugadores();
     $antes = expedienteFila($m['j1']);
@@ -122,16 +122,17 @@ test('HU-05: un campo no permitido da 422 validacion_fallida señalando el campo
         ->assertJsonPath('codigo', 'validacion_fallida')
         ->assertJsonPath('errores.0.campo', $campo)
         ->assertJsonPath('errores.0.codigo', 'prohibited')
-        ->assertJsonPath('errores.0.mensaje', 'El campo '.str_replace('_', ' ', $campo).' no está permitido.');
+        ->assertJsonPath('errores.0.mensaje', "El campo $nombreLegible no está permitido.");
 
     expect(expedienteFila($m['j1']))->toBe($antes)
         ->and(DB::table('jugadores_historial')->count())->toBe(0);
 })->with([
-    'matricula' => ['matricula', 'M-99'],
-    'estatus_academico' => ['estatus_academico', 'baja'],
-    'estatus_deportivo' => ['estatus_deportivo', 'baja'],
-    'id' => ['id', '0198f6a0-0000-7000-8000-000000000001'],
-    'otro' => ['equipo_id', 'x'],
+    // El mensaje nombra el campo como lang/es/validation.php (PT-19).
+    'matricula' => ['matricula', 'M-99', 'matrícula'],
+    'estatus_academico' => ['estatus_academico', 'baja', 'estatus académico'],
+    'estatus_deportivo' => ['estatus_deportivo', 'baja', 'estatus deportivo'],
+    'id' => ['id', '0198f6a0-0000-7000-8000-000000000001', 'id'],
+    'otro' => ['equipo_id', 'x', 'equipo'],
 ]);
 
 test('HU-05: un cuerpo vacío da 422 en el campo cuerpo y uno sin campos permitidos señala el campo', function (array $cuerpo, array $campos, string $mensaje) {
@@ -145,7 +146,7 @@ test('HU-05: un cuerpo vacío da 422 en el campo cuerpo y uno sin campos permiti
         ->and(DB::table('jugadores_historial')->count())->toBe(0);
 })->with([
     'vacío' => [[], ['cuerpo'], 'Debe enviar al menos uno de: nombres, apellidos, fecha_nacimiento'],
-    'solo no permitidos' => [['matricula' => 'M-9'], ['matricula'], 'El campo matricula no está permitido.'],
+    'solo no permitidos' => [['matricula' => 'M-9'], ['matricula'], 'El campo matrícula no está permitido.'],
 ]);
 
 test('HU-05: nombres y apellidos vacíos, de solo espacios, largos o de tipo incorrecto, y fecha mal formada, dan 422 con el campo', function (string $campo, mixed $valor) {

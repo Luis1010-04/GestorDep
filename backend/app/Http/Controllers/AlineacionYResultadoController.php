@@ -11,6 +11,7 @@ use App\Http\Respuestas\Respuesta;
 use Illuminate\Http\JsonResponse;
 use Src\Competencia\Aplicacion\CapturarResultado;
 use Src\Competencia\Aplicacion\DefinirAlineacion;
+use Src\Competencia\Aplicacion\NombrarPartidos;
 use Src\Competencia\Dominio\RolDeAlineacion;
 
 class AlineacionYResultadoController extends Controller
@@ -32,7 +33,7 @@ class AlineacionYResultadoController extends Controller
         return Respuesta::conDatos(array_map(fn ($convocado) => (new ConvocatoriaRecurso($convocado))->resolve($solicitud), $convocatoria));
     }
 
-    public function resultado(SolicitudDeResultado $solicitud, string $partido, CapturarResultado $capturarResultado): JsonResponse
+    public function resultado(SolicitudDeResultado $solicitud, string $partido, CapturarResultado $capturarResultado, NombrarPartidos $nombrarPartidos): JsonResponse
     {
         $jugado = $capturarResultado->ejecutar(
             IdentificadorDeRuta::desde($partido),
@@ -40,6 +41,6 @@ class AlineacionYResultadoController extends Controller
             (int) $solicitud->validated('goles_contra'),
         );
 
-        return Respuesta::conDatos((new PartidoRecurso($jugado))->resolve($solicitud));
+        return Respuesta::conDatos((new PartidoRecurso($nombrarPartidos->uno($jugado)))->resolve($solicitud));
     }
 }

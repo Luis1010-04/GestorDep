@@ -1924,6 +1924,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /posiciones:
+    get:
+      operationId: listarPosiciones
+      summary: Lista el catalogo de posiciones
+      description: >-
+        Solo entrenadores (PT-17). Las posiciones vigentes por codigo ascendente, sin paginar: no lee pagina ni
+        por_pagina. El id es el posicion_id que piden la alineacion, las plantillas de evaluacion y el filtro de
+        metricas; el codigo es el de posicion en los equipos del jugador.
+      tags: [Posiciones]
+      responses:
+        '200':
+          description: Catalogo de posiciones.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [datos]
+                properties:
+                  datos:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Posicion'
+        '401':
+          description: No hay sesion (codigo no_autenticado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene el rol entrenador (codigo sin_permiso).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /equipos:
     get:
       operationId: listarEquipos
@@ -2039,6 +2074,50 @@ paths:
           description: >-
             Nombre ausente, vacio o de mas de 100 caracteres, o categoria_id ausente o mal formado
             (validacion_fallida); categoria inexistente o eliminada (categoria_inexistente).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /equipos/{equipo}:
+    get:
+      operationId: verEquipo
+      summary: Consulta un equipo del entrenador
+      description: >-
+        Solo entrenadores (PT-20). Mismo alcance que el listado: un equipo con asignacion vigente del usuario (RN-22).
+        La categoria se muestra aunque haya sido eliminada. Un equipo ajeno, eliminado, con la asignacion cerrada,
+        inexistente o con un UUID que no es v7 responde el mismo 404.
+      tags: [Equipos]
+      parameters:
+        - name: equipo
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: El equipo.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [datos]
+                properties:
+                  datos:
+                    $ref: '#/components/schemas/Equipo'
+        '401':
+          description: No hay sesion (codigo no_autenticado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es entrenador (codigo sin_permiso).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El equipo no existe o el usuario no lo entrena (codigo recurso_no_encontrado).
           content:
             application/json:
               schema:
@@ -4404,7 +4483,9 @@ paths:
       summary: Captura el resultado de un partido programado
       description: >-
         Solo entrenadores del equipo del partido (HU-13). El partido pasa a jugado. Un partido jugado o cancelado no
-        admite resultado (409); el resultado no se corrige (§2.3). Primero el estado y despues el rango (DA-33).
+        admite resultado (409); el resultado no se corrige (§2.3). Tampoco lo admite un partido que todavia no empieza:
+        el resultado se captura desde la hora de inicio (inicia_en) del partido (409, PT-18). Primero el estado, despues
+        la hora de inicio y al final el rango (DA-33).
       tags: [Partidos]
       parameters:
         - name: partido
@@ -4459,7 +4540,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: El partido no esta programado (partido_no_programado).
+          description: >-
+            El partido no esta programado (partido_no_programado) o todavia no empieza (partido_futuro).
           content:
             application/json:
               schema:
@@ -7131,6 +7213,19 @@ components:
         mejor_resultado:
           type: string
           enum: [mayor, menor]
+    Posicion:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+          enum: [portero, defensa, medio, delantero]
+        nombre:
+          type: string
     Lesion:
       type: object
       additionalProperties: false
@@ -7645,10 +7740,21 @@ components:
         actualizado_en:
           type: string
           format: date-time
+    ReferenciaConNombre:
+      type: object
+      additionalProperties: false
+      description: Identificador de otro registro con su nombre legible (PT-21).
+      required: [id, nombre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
     Entrenamiento:
       type: object
       additionalProperties: false
-      required: [id, equipo_id, lugar_id, inicia_en, termina_en, responsable_id, estado, actualizado_en]
+      required: [id, equipo_id, lugar_id, inicia_en, termina_en, responsable_id, lugar, responsable, estado, actualizado_en]
       properties:
         id:
           type: string
@@ -7668,6 +7774,14 @@ components:
         responsable_id:
           type: string
           format: uuid
+        lugar:
+          allOf:
+            - $ref: '#/components/schemas/ReferenciaConNombre'
+          description: El lugar del entrenamiento con su nombre, aunque este eliminado (PT-21).
+        responsable:
+          allOf:
+            - $ref: '#/components/schemas/ReferenciaConNombre'
+          description: El usuario responsable con su nombre, aunque este desactivado (PT-21).
         estado:
           type: string
           enum: [programado, realizado, cancelado]
@@ -7744,8 +7858,10 @@ components:
     Partido:
       type: object
       additionalProperties: false
-      description: Sin categoria, que se toma del equipo (DD-18).
-      required: [id, equipo_id, temporada_id, torneo_id, rival_id, lugar_id, inicia_en, tipo, condicion, estado, goles_favor, goles_contra, actualizado_en]
+      description: >-
+        Sin categoria, que se toma del equipo (DD-18). Torneo, rival y lugar van tambien con su nombre, aunque esten
+        eliminados (PT-21).
+      required: [id, equipo_id, temporada_id, torneo_id, rival_id, lugar_id, torneo, rival, lugar, inicia_en, tipo, condicion, estado, goles_favor, goles_contra, actualizado_en]
       properties:
         id:
           type: string
@@ -7766,6 +7882,22 @@ components:
         lugar_id:
           type: string
           format: uuid
+        torneo:
+          type: object
+          nullable: true
+          additionalProperties: false
+          description: Nulo cuando el partido no es de un torneo, igual que torneo_id.
+          required: [id, nombre]
+          properties:
+            id:
+              type: string
+              format: uuid
+            nombre:
+              type: string
+        rival:
+          $ref: '#/components/schemas/ReferenciaConNombre'
+        lugar:
+          $ref: '#/components/schemas/ReferenciaConNombre'
         inicia_en:
           type: string
           format: date-time
