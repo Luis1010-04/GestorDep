@@ -7,6 +7,7 @@
     <link href="/assets/vendor/datatables/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/vendor/datatables/css/buttons.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/css/comun/tablas.css" rel="stylesheet">
+    <link href="/assets/css/comun/pestanas.css" rel="stylesheet">
 @endpush
 
 @php
@@ -37,7 +38,7 @@
     <section class="section" id="partido" data-partido="{{ $partido }}" data-zona="{{ config('app.zona_presentacion') }}">
         <div id="aviso-no-disponible" class="alert alert-warning d-none" role="alert"></div>
         <div id="contenido-partido" hidden>
-            <ul class="nav nav-tabs nav-tabs-bordered mb-3" role="tablist">
+            <ul class="nav nav-tabs nav-tabs-bordered mb-3 pestanas-desplazables" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="boton-partido" data-bs-toggle="tab" data-bs-target="#pestana-partido" type="button" role="tab">{{ __('interfaz.partidos.pestanas.partido') }}</button>
                 </li>

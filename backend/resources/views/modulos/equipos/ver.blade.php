@@ -7,6 +7,7 @@
     <link href="/assets/vendor/datatables/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/vendor/datatables/css/buttons.bootstrap5.min.css" rel="stylesheet">
     <link href="/assets/css/comun/tablas.css" rel="stylesheet">
+    <link href="/assets/css/comun/pestanas.css" rel="stylesheet">
     <link href="/NiceAdmin/assets/vendor/apexcharts/apexcharts.css" rel="stylesheet">
 @endpush
 
@@ -43,7 +44,7 @@
     <section class="section" id="equipo" data-equipo="{{ $equipo }}" data-zona="{{ config('app.zona_presentacion') }}">
         <div id="aviso-no-disponible" class="alert alert-warning d-none" role="alert"></div>
         <div id="contenido-equipo">
-            <ul class="nav nav-tabs nav-tabs-bordered mb-3" role="tablist">
+            <ul class="nav nav-tabs nav-tabs-bordered mb-3 pestanas-desplazables" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="boton-jugadores-equipo" data-bs-toggle="tab" data-bs-target="#pestana-jugadores-equipo" type="button" role="tab">{{ __('interfaz.equipos.pestanas.jugadores') }}</button>
                 </li>
