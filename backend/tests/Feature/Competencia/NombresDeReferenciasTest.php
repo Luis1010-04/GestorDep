@@ -103,3 +103,15 @@ test('PT-21 (PB-02): el lugar eliminado de un entrenamiento se sigue nombrando',
         ->assertJsonPath('datos.lugar.nombre', 'Cancha norte')
         ->assertJsonPath('datos.responsable.nombre', 'E1');
 });
+
+test('PT-21 (PB-02): el responsable desactivado de un entrenamiento se sigue nombrando en el detalle y en el listado', function () {
+    /** @var TestCase $this */
+    $m = mundoDeCompetencia();
+    $entrenamiento = mundoEntrenamiento($m['a'], $m['l1'], $m['e3'], '2026-09-15 22:00:00+00', '2026-09-15 23:30:00+00');
+    DB::connection('propietario')->table('usuarios')->where('id', $m['e3'])->update(['activo' => false]);
+    $sesion = sesionesIniciar($this, 'e1@x.com');
+    $esperado = ['id' => $m['e3'], 'nombre' => 'E3'];
+
+    expect(sesionesPeticion($this, 'GET', "/api/v1/entrenamientos/$entrenamiento", idDeSesion: $sesion)->assertOk()->json('datos.responsable'))->toBe($esperado)
+        ->and(sesionesPeticion($this, 'GET', "/api/v1/equipos/{$m['a']}/entrenamientos", idDeSesion: $sesion)->assertOk()->json('datos.0.responsable'))->toBe($esperado);
+});
