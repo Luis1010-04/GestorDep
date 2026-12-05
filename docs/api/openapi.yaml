@@ -1924,6 +1924,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /posiciones:
+    get:
+      operationId: listarPosiciones
+      summary: Lista el catalogo de posiciones
+      description: >-
+        Solo entrenadores (PT-17). Las posiciones vigentes por codigo ascendente, sin paginar: no lee pagina ni
+        por_pagina. El id es el posicion_id que piden la alineacion, las plantillas de evaluacion y el filtro de
+        metricas; el codigo es el de posicion en los equipos del jugador.
+      tags: [Posiciones]
+      responses:
+        '200':
+          description: Catalogo de posiciones.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [datos]
+                properties:
+                  datos:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Posicion'
+        '401':
+          description: No hay sesion (codigo no_autenticado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no tiene el rol entrenador (codigo sin_permiso).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /equipos:
     get:
       operationId: listarEquipos
@@ -7131,6 +7166,19 @@ components:
         mejor_resultado:
           type: string
           enum: [mayor, menor]
+    Posicion:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+          enum: [portero, defensa, medio, delantero]
+        nombre:
+          type: string
     Lesion:
       type: object
       additionalProperties: false

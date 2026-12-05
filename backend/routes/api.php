@@ -29,6 +29,7 @@ use App\Http\Controllers\MedicionController;
 use App\Http\Controllers\PartidoController;
 use App\Http\Controllers\PeriodoEscolarController;
 use App\Http\Controllers\PlantillaEvaluacionController;
+use App\Http\Controllers\PosicionController;
 use App\Http\Controllers\PruebaFisicaController;
 use App\Http\Controllers\RendimientoController;
 use App\Http\Controllers\RivalController;
@@ -100,6 +101,8 @@ Route::middleware('auth:web')->group(function () {
         Route::get('/categorias', [CategoriaController::class, 'listar']);
         Route::post('/categorias', [CategoriaController::class, 'crear']);
         Route::delete('/categorias/{id}', [CategoriaController::class, 'eliminar'])->whereUuid('id');
+
+        Route::get('/posiciones', [PosicionController::class, 'listar']);
 
         Route::get('/equipos', [EquipoController::class, 'listar']);
         Route::post('/equipos', [EquipoController::class, 'crear']);
