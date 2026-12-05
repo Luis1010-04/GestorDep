@@ -37,7 +37,8 @@ function accesosPorRol(string $html, string $consulta): array
         if (! $nodo instanceof DOMElement) {
             continue;
         }
-        $enlace = $xpath->query('.//a', $nodo)?->item(0);
+        $enlaces = $xpath->query('.//a', $nodo);
+        $enlace = $enlaces === false ? null : $enlaces->item(0);
         if ($enlace instanceof DOMElement) {
             $pares[$enlace->getAttribute('href')] = $nodo->getAttribute('data-roles').($nodo->hasAttribute('hidden') ? ' (oculto)' : '');
         }
@@ -138,8 +139,10 @@ test('FRONT-AUDITORIA AF-15: «para convocar» y los convocados descargan la dis
     foreach (['modulos/equipos/ver.blade.php', 'modulos/partidos/ver.blade.php', 'modulos/jugadores/ver.blade.php'] as $archivo) {
         $vista = File::get(resource_path('views/'.$archivo));
         $estatus = strpos($vista, '/assets/js/comun/estatus.js');
+        $convocarEnLaVista = strpos($vista, '/assets/js/comun/convocar.js');
         expect($estatus)->not->toBeFalse($archivo)
-            ->and($estatus)->toBeLessThan(strpos($vista, '/assets/js/comun/convocar.js'));
+            ->and($convocarEnLaVista)->not->toBeFalse($archivo)
+            ->and($estatus)->toBeLessThan((int) $convocarEnLaVista);
     }
 });
 
@@ -176,12 +179,14 @@ test('FRONT-AUDITORIA AF-12: el botón del menú lateral es un button con nombre
     usuarioDeAuditoria($this);
     $html = (string) $this->get('/panel')->assertOk()->getContent();
     $layout = File::get(resource_path('views/layouts/app.blade.php'));
+    $hojaDeLaPlantilla = strpos($layout, '/NiceAdmin/assets/css/style.css');
 
     expect($html)->toContain('<button type="button" class="toggle-sidebar-btn" aria-label="'.e(__('interfaz.menu.alternar')).'" aria-controls="sidebar">')
         ->and($html)->toContain('<i class="bi bi-list" aria-hidden="true"></i>')
         ->and($html)->not->toContain('<i class="bi bi-list toggle-sidebar-btn">')
         ->and(__('interfaz.menu.alternar'))->not->toBe('interfaz.menu.alternar')
-        ->and(strpos($layout, '/assets/css/comun/foco.css'))->toBeGreaterThan(strpos($layout, '/NiceAdmin/assets/css/style.css'))
+        ->and($hojaDeLaPlantilla)->not->toBeFalse()
+        ->and(strpos($layout, '/assets/css/comun/foco.css'))->toBeGreaterThan((int) $hojaDeLaPlantilla)
         ->and(File::get(public_path('assets/css/comun/foco.css')))->toMatch('/\.btn-close:focus-visible \{\s*box-shadow: var\(--bs-btn-close-focus-shadow\);\s*opacity: var\(--bs-btn-close-focus-opacity\);\s*\}/');
 });
 
@@ -287,5 +292,5 @@ test('FRONT-AUDITORIA AF-04: el texto de la SIL Open Font License 1.1 acompaña 
         ->and(File::get($licencia))->toStartWith($aviso."\n")
         ->and(File::get($licencia))->toContain('SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007')
         ->and($fuente)->toHaveCount(2)
-        ->and(str_contains((string) base64_decode($fuente[1]), mb_convert_encoding($aviso, 'UTF-16BE', 'UTF-8')))->toBeTrue();
+        ->and(str_contains((string) base64_decode($fuente[1] ?? ''), mb_convert_encoding($aviso, 'UTF-16BE', 'UTF-8')))->toBeTrue();
 });
