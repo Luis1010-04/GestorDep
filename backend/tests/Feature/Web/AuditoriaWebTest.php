@@ -49,7 +49,7 @@ function accesosPorRol(string $html, string $consulta): array
 test('FRONT-AUDITORIA AF-01: un 419 es una sesión vencida: Avisos.error muestra un mensaje claro de lang/es y lleva al ingreso; ya no dice que la sesión no se pudo abrir desde este origen', function () {
     $avisos = scriptDeAuditoria('comun/avisos.js');
 
-    expect($avisos)->toMatch("/if \(detalle && detalle\.status === 419\) \{\s*return mostrar\(\{ icon: 'warning', text: textos\.sesion_vencida, allowOutsideClick: false \}\)\.then\(function \(\) \{\s*window\.location\.assign\('\/ingreso\?expirada=1'\);\s*\}\);\s*\}/")
+    expect($avisos)->toMatch("/if \(detalle && detalle\.status === 419\) \{\s*return mostrar\(\{ icon: 'error', text: textos\.sesion_vencida, allowOutsideClick: false \}\)\.then\(function \(\) \{\s*window\.location\.assign\('\/ingreso\?expirada=1'\);\s*\}\);\s*\}/")
         ->and($avisos)->not->toContain('error_de_sesion')
         ->and(__('interfaz.js.sesion_vencida'))->not->toBe('interfaz.js.sesion_vencida')
         ->and(__('interfaz.js.sesion_vencida'))->not->toContain('origen');
@@ -77,4 +77,68 @@ test('FRONT-AUDITORIA AF-02: el panel ya no dice que no hay secciones; da la bie
         ->and($principal[0] ?? '')->toContain(e(__('interfaz.panel.accesos')))
         ->and(File::get(resource_path('views/panel.blade.php')))->not->toContain('sin_secciones')
         ->and(__('interfaz.panel.sin_secciones'))->toBe('interfaz.panel.sin_secciones');
+});
+
+test('FRONT-AUDITORIA AF-05: «Generado el…» y la fecha del nombre del archivo de las descargas salen en la zona de presentación (data-zona del layout), no en la del navegador (DAF-18)', function () {
+    $tabla = scriptDeAuditoria('comun/tabla.js');
+
+    expect($tabla)->toContain("function zona() {\n        return document.body.dataset.zona;\n    }")
+        ->and($tabla)->toContain("return window.Fechas.aEntrada(new Date(), zona()).slice(0, 10);")
+        ->and($tabla)->toContain('return window.Fechas.mostrar(new Date(), zona());')
+        ->and($tabla)->not->toContain('toLocaleString')
+        ->and($tabla)->not->toContain('getFullYear')
+        ->and(File::get(resource_path('views/layouts/app.blade.php')))->toContain('data-zona="{{ config(\'app.zona_presentacion\') }}"');
+
+    foreach (File::allFiles(resource_path('views/modulos')) as $vista) {
+        $contenido = File::get($vista->getPathname());
+        if (! str_contains($contenido, 'dataTables.buttons.min.js')) {
+            continue;
+        }
+        // tabla.js usa Fechas solo al descargar, así que basta con que la página lo cargue.
+        expect(str_contains($contenido, '/assets/js/comun/fechas.js'))->toBeTrue($vista->getRelativePathname());
+    }
+});
+
+test('FRONT-AUDITORIA AF-06: «Descargar todo» de las pruebas físicas usa el tipo de prueba del filtro aplicado, no el que quedó elegido sin aplicar', function () {
+    $ficha = scriptDeAuditoria('modulos/jugadores/ver.js');
+
+    expect($ficha)->toMatch("/filtrosPruebas\.addEventListener\('submit', function \(evento\) \{\s*evento\.preventDefault\(\);\s*tipoDePruebaAplicado = filtrosPruebas\.elements\['filtro\[tipo_prueba_id\]'\]\.value;/")
+        ->and($ficha)->toContain("return { 'filtro[tipo_prueba_id]': tipoDePruebaAplicado };")
+        ->and($ficha)->not->toContain("return { 'filtro[tipo_prueba_id]': filtrosPruebas.elements");
+});
+
+test('FRONT-AUDITORIA AF-15: las descargas piden el dato «exportar» de cada columna; una columna puede dar su propio texto para la descarga y la pantalla no cambia', function () {
+    $tabla = scriptDeAuditoria('comun/tabla.js');
+
+    expect($tabla)->toContain("exportOptions: { columns: exportable, orthogonal: 'exportar' }")
+        ->and($tabla)->toMatch("/var valor = tipo === 'exportar' && columna\.exportar \? columna\.exportar\(dato, fila\) : columna\.texto\(dato, fila\);\s*return tipo === 'display' \|\| tipo === 'exportar' \? escapar\(valor\) : valor;/")
+        ->and($tabla)->toContain("var texto = window.DataTable.render.text();\n            definicion.render = Object.assign({ exportar: texto.display }, texto);");
+});
+
+test('FRONT-AUDITORIA AF-15: el estatus descarga la disponibilidad solo como «Disponible» o «No disponible» (con molestia cuenta como disponible) y no descarga el aviso pendiente', function () {
+    $estatus = scriptDeAuditoria('comun/estatus.js');
+    $pagina = scriptDeAuditoria('modulos/estatus/index.js');
+
+    expect($estatus)->toMatch("/function textoParaDescargar\(estado\) \{\s*return estado\.estado === 'lesionado' \? te\.no_disponible : te\.disponible;\s*\}/")
+        ->and($estatus)->toContain('textoParaDescargar: textoParaDescargar')
+        ->and($pagina)->toContain("{ data: 'estado_oficial', texto: window.Estatus.textoDeEstado, exportar: window.Estatus.textoParaDescargar },")
+        ->and($pagina)->toContain("{ data: 'aviso_pendiente', clase: 'no-exportar', texto: function (pendiente) { return pendiente ? tj.si : tj.no; } },")
+        ->and(__('interfaz.js.estatus.disponible'))->toBe('Disponible')
+        ->and(__('interfaz.js.estatus.no_disponible'))->toBe('No disponible');
+});
+
+test('FRONT-AUDITORIA AF-15: «para convocar» y los convocados descargan la disponibilidad solo como «Disponible» o «No disponible» y el estado físico sin peso, estatura ni IMC; la pantalla sigue igual', function () {
+    $convocar = scriptDeAuditoria('comun/convocar.js');
+
+    expect($convocar)->toMatch("/disponibilidad: function \(valor\) \{ return window\.Estatus\.textoParaDescargar\(valor\); \},\s*estado_fisico: function \(valor, zona\) \{ return textoDeEstadoFisico\(valor, zona, false\); \}/")
+        ->and($convocar)->toMatch("/function textoDeEstadoFisico\(estado, zona, conMedicion\) \{\s*var partes = \[\];\s*var medicion = estado\.ultima_medicion;\s*if \(conMedicion !== false\) \{/")
+        ->and($convocar)->toMatch("/if \(paraDescargar\[dimension\]\) \{\s*columna\.exportar = function \(valor\) \{ return paraDescargar\[dimension\]\(valor, zona\); \};\s*\}/")
+        ->and(__('interfaz.js.convocar.sin_pruebas'))->not->toBe('interfaz.js.convocar.sin_pruebas');
+
+    foreach (['modulos/equipos/ver.blade.php', 'modulos/partidos/ver.blade.php', 'modulos/jugadores/ver.blade.php'] as $archivo) {
+        $vista = File::get(resource_path('views/'.$archivo));
+        $estatus = strpos($vista, '/assets/js/comun/estatus.js');
+        expect($estatus)->not->toBeFalse($archivo)
+            ->and($estatus)->toBeLessThan(strpos($vista, '/assets/js/comun/convocar.js'));
+    }
 });

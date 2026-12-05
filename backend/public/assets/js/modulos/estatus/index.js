@@ -73,8 +73,9 @@
             columnas: [
                 { data: 'jugador', texto: function (jugador) { return jugador.apellidos + ', ' + jugador.nombres; } },
                 { data: 'jugador.matricula' },
-                { data: 'estado_oficial', texto: window.Estatus.textoDeEstado },
-                { data: 'aviso_pendiente', texto: function (pendiente) { return pendiente ? tj.si : tj.no; } },
+                // Las descargas llevan solo «Disponible» o «No disponible», sin el aviso pendiente (FRONT-AUDITORIA, AF-15).
+                { data: 'estado_oficial', texto: window.Estatus.textoDeEstado, exportar: window.Estatus.textoParaDescargar },
+                { data: 'aviso_pendiente', clase: 'no-exportar', texto: function (pendiente) { return pendiente ? tj.si : tj.no; } },
                 {
                     data: 'alertas',
                     texto: function (alertas) {

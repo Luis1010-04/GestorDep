@@ -64,7 +64,7 @@
         }
         // 419 (FRONT-AUDITORIA, AF-01): la sesión venció y la API rechazó la escritura sin guardar nada.
         if (detalle && detalle.status === 419) {
-            return mostrar({ icon: 'warning', text: textos.sesion_vencida, allowOutsideClick: false }).then(function () {
+            return mostrar({ icon: 'error', text: textos.sesion_vencida, allowOutsideClick: false }).then(function () {
                 window.location.assign('/ingreso?expirada=1');
             });
         }

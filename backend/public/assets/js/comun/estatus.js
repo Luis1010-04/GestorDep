@@ -54,10 +54,19 @@
         return partes.join(' · ');
     }
 
+    /**
+     * El estado oficial en las descargas (FRONT-AUDITORIA, AF-15, decisión del responsable del 05/12/2026): solo
+     * «Disponible» o «No disponible», sin fecha de regreso ni notas. Con molestia cuenta como disponible.
+     */
+    function textoParaDescargar(estado) {
+        return estado.estado === 'lesionado' ? te.no_disponible : te.disponible;
+    }
+
     window.Estatus = {
         textoDeCausa: textoDeCausa,
         textoDeTipo: textoDeTipo,
         textoDeAlerta: textoDeAlerta,
-        textoDeEstado: textoDeEstado
+        textoDeEstado: textoDeEstado,
+        textoParaDescargar: textoParaDescargar
     };
 })();

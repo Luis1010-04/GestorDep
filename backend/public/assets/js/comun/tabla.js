@@ -9,6 +9,9 @@
  * - Descarga (F4, DAF-09 ajustada): «Descargar esta página» exporta las filas que la tabla muestra; «Descargar todo»
  *   confirma cuántas filas se descargarán y, en modo servidor, pide a la API las páginas una tras otra (por_pagina=100)
  *   con los mismos filtros y orden, hasta un tope de 1000 filas. Ambas en Excel y PDF, sin endpoints nuevos.
+ *   «Generado el…» y la fecha del nombre del archivo van en la zona de presentación (DAF-18; FRONT-AUDITORIA, AF-05).
+ *   Las descargas piden el dato ortogonal «exportar»: una columna con exportar(dato, fila) da en la descarga un texto
+ *   distinto del de la pantalla (FRONT-AUDITORIA, AF-15).
  */
 (function () {
     'use strict';
@@ -17,6 +20,11 @@
     var t = textos.tabla;
     var TOPE = 1000;
     var POR_PAGINA_MAXIMA = 100;
+
+    /** La zona de presentación (DAF-18) que el layout pasa en data-zona del body. */
+    function zona() {
+        return document.body.dataset.zona;
+    }
 
     function escapar(valor) {
         var nodo = document.createElement('div');
@@ -64,7 +72,11 @@
         return pagina(1);
     }
 
-    /** Columna de DataTables a partir de la definición: texto (escapado), html (ya escapado por quien llama) o el dato tal cual. */
+    /**
+     * Columna de DataTables a partir de la definición: texto (escapado), html (ya escapado por quien llama) o el dato tal cual.
+     * En las descargas (dato «exportar») va escapado como en la pantalla, y Buttons lo devuelve a texto plano; una columna con
+     * texto y exportar lleva en la descarga el texto de exportar.
+     */
     function columnaDeDataTables(columna) {
         var definicion = {
             data: columna.data,
@@ -77,11 +89,12 @@
             definicion.render = function (dato, tipo, fila) { return columna.html(dato, fila); };
         } else if (columna.texto) {
             definicion.render = function (dato, tipo, fila) {
-                var valor = columna.texto(dato, fila);
-                return tipo === 'display' ? escapar(valor) : valor;
+                var valor = tipo === 'exportar' && columna.exportar ? columna.exportar(dato, fila) : columna.texto(dato, fila);
+                return tipo === 'display' || tipo === 'exportar' ? escapar(valor) : valor;
             };
         } else {
-            definicion.render = window.DataTable.render.text();
+            var texto = window.DataTable.render.text();
+            definicion.render = Object.assign({ exportar: texto.display }, texto);
         }
         return definicion;
     }
@@ -123,8 +136,7 @@
         }
 
         function fechaDeHoy() {
-            var hoy = new Date();
-            return hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+            return window.Fechas.aEntrada(new Date(), zona()).slice(0, 10);
         }
 
         function nombreDeArchivo() {
@@ -136,7 +148,7 @@
         }
 
         function generado() {
-            return new Date().toLocaleString('es-MX');
+            return window.Fechas.mostrar(new Date(), zona());
         }
 
         function mensajeDePagina() {
@@ -176,7 +188,7 @@
                 title: titulo,
                 messageTop: mensaje,
                 filename: nombreDeArchivo,
-                exportOptions: { columns: exportable }
+                exportOptions: { columns: exportable, orthogonal: 'exportar' }
             };
             if (soloPagina) {
                 opciones.exportOptions.modifier = { page: 'current' };

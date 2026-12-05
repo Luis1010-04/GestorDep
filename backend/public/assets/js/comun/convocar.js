@@ -99,13 +99,16 @@
         ].join('; ');
     }
 
-    function textoDeEstadoFisico(estado, zona) {
+    /** Con conMedicion en false (las descargas, FRONT-AUDITORIA AF-15) no lleva peso, estatura ni IMC. */
+    function textoDeEstadoFisico(estado, zona, conMedicion) {
         var partes = [];
         var medicion = estado.ultima_medicion;
-        if (medicion) {
-            partes.push(tv.peso.replace(':valor', medicion.peso_kg), tv.estatura.replace(':valor', medicion.estatura_cm), tv.imc.replace(':valor', medicion.imc));
-        } else {
-            partes.push(tv.sin_medicion);
+        if (conMedicion !== false) {
+            if (medicion) {
+                partes.push(tv.peso.replace(':valor', medicion.peso_kg), tv.estatura.replace(':valor', medicion.estatura_cm), tv.imc.replace(':valor', medicion.imc));
+            } else {
+                partes.push(tv.sin_medicion);
+            }
         }
         estado.pruebas.forEach(function (prueba) {
             var tipo = tiposDePrueba[prueba.tipo_prueba_id];
@@ -114,6 +117,9 @@
                 .replace(':resultado', prueba.resultado)
                 .replace(':unidad', tipo ? tipo.unidad : '').trim());
         });
+        if (partes.length === 0) {
+            partes.push(tv.sin_pruebas);
+        }
         return conActualizacion(partes, estado, zona);
     }
 
@@ -145,9 +151,22 @@
         return resultado;
     }
 
+    /**
+     * Lo que llevan las descargas en vez del texto de la pantalla (FRONT-AUDITORIA, AF-15, decisión del responsable del
+     * 05/12/2026): la disponibilidad solo como «Disponible» o «No disponible» y el estado físico sin peso, estatura ni IMC.
+     */
+    var paraDescargar = {
+        disponibilidad: function (valor) { return window.Estatus.textoParaDescargar(valor); },
+        estado_fisico: function (valor, zona) { return textoDeEstadoFisico(valor, zona, false); }
+    };
+
     function columnas(zona) {
         return [{ data: 'jugador', texto: nombre }, { data: 'jugador.matricula' }].concat(Object.keys(textoDe).map(function (dimension) {
-            return { data: dimension, texto: function (valor) { return textoDe[dimension](valor, zona); } };
+            var columna = { data: dimension, texto: function (valor) { return textoDe[dimension](valor, zona); } };
+            if (paraDescargar[dimension]) {
+                columna.exportar = function (valor) { return paraDescargar[dimension](valor, zona); };
+            }
+            return columna;
         }));
     }
 

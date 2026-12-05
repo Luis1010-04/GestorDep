@@ -773,6 +773,9 @@ return [
                 'faltas_en_ventana' => 'Faltas en la ventana',
             ],
             'regreso' => 'regreso estimado :fecha',
+            // Las descargas solo dicen si está disponible (FRONT-AUDITORIA, AF-15).
+            'disponible' => 'Disponible',
+            'no_disponible' => 'No disponible',
             'requiere_actualizacion' => 'Requiere actualización',
             'es_implicito' => 'Sin registros: apto por omisión',
             'registrado' => 'Registrado',
@@ -970,6 +973,7 @@ return [
             'estatura' => 'Estatura :valor cm',
             'imc' => 'IMC :valor',
             'sin_medicion' => 'Sin medición',
+            'sin_pruebas' => 'Sin pruebas físicas',
             'prueba' => ':tipo :resultado :unidad',
             'primero' => 'Primero: :valor (:fecha)',
             'ultimo' => 'Último: :valor (:fecha)',

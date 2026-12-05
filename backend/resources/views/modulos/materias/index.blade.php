@@ -79,6 +79,7 @@
     <script src="/assets/vendor/jszip/jszip.min.js"></script>
     <script src="/assets/vendor/pdfmake/pdfmake.min.js"></script>
     <script src="/assets/vendor/pdfmake/vfs_fonts.js"></script>
+    <script src="/assets/js/comun/fechas.js"></script>
     <script src="/assets/js/comun/tabla.js"></script>
     <script src="/assets/js/modulos/materias/index.js"></script>
 @endpush

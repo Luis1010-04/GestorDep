@@ -476,6 +476,7 @@
     <script src="/assets/js/comun/graficas.js"></script>
     <script src="/assets/js/comun/fechas.js"></script>
     <script src="/assets/js/comun/partidos.js"></script>
+    <script src="/assets/js/comun/estatus.js"></script>
     <script src="/assets/js/comun/convocar.js"></script>
     <script src="/assets/js/comun/posiciones.js"></script>
     <script src="/assets/js/modulos/equipos/ver.js"></script>

@@ -740,6 +740,8 @@
     var historialDePruebas = null;
     var tablaDelPeriodo = null;
     var periodoMostrado = '';
+    // El tipo de prueba del filtro aplicado (FRONT-AUDITORIA, AF-06): la tabla y «Descargar todo» usan este, no el elegido sin aplicar.
+    var tipoDePruebaAplicado = '';
 
     /** Con un solo equipo queda ya elegido, también después de limpiar el formulario (defaultSelected). */
     function opcionesDeEquipo(select) {
@@ -885,6 +887,7 @@
 
     filtrosPruebas.addEventListener('submit', function (evento) {
         evento.preventDefault();
+        tipoDePruebaAplicado = filtrosPruebas.elements['filtro[tipo_prueba_id]'].value;
         if (tablaDePruebas) {
             tablaDePruebas.recargar();
         }
@@ -955,7 +958,7 @@
                 archivo: 'pruebas-fisicas',
                 titulo: function () { return document.getElementById('titulo-ficha').textContent; },
                 filtros: function () {
-                    return { 'filtro[tipo_prueba_id]': filtrosPruebas.elements['filtro[tipo_prueba_id]'].value };
+                    return { 'filtro[tipo_prueba_id]': tipoDePruebaAplicado };
                 },
                 columnas: [
                     { data: 'periodo' },

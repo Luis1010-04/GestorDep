@@ -11,7 +11,7 @@
     <link href="/NiceAdmin/assets/css/style.css" rel="stylesheet">
     @stack('estilos')
 </head>
-<body data-textos="{{ json_encode(__('interfaz.js'), JSON_UNESCAPED_UNICODE) }}">
+<body data-textos="{{ json_encode(__('interfaz.js'), JSON_UNESCAPED_UNICODE) }}" data-zona="{{ config('app.zona_presentacion') }}">
     @include('parciales.cabecera')
     @include('parciales.menu')
     <main id="main" class="main">
