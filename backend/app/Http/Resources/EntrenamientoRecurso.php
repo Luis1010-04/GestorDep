@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Src\Compartido\Aplicacion\JugadorDelEquipo;
 use Src\Competencia\Aplicacion\EntrenamientoConJugadores;
-use Src\Competencia\Dominio\Entrenamiento;
+use Src\Competencia\Aplicacion\EntrenamientoConNombres;
 
 /**
- * Un entrenamiento, con los jugadores del equipo cuando se da con ellos (alta, detalle y cambio; no en el listado).
- * Los instantes van en UTC (RNF-04).
+ * Un entrenamiento, con el nombre de su lugar (aunque esté eliminado) y de su responsable (PT-21), y con los jugadores
+ * del equipo cuando se da con ellos (alta, detalle y cambio; no en el listado). Los instantes van en UTC (RNF-04).
  *
- * @property Entrenamiento|EntrenamientoConJugadores $resource
+ * @property EntrenamientoConNombres $resource
  */
 class EntrenamientoRecurso extends JsonResource
 {
@@ -23,8 +23,9 @@ class EntrenamientoRecurso extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $conJugadores = $this->resource instanceof EntrenamientoConJugadores;
-        $entrenamiento = $conJugadores ? $this->resource->entrenamiento : $this->resource;
+        $leido = $this->resource->entrenamiento;
+        $conJugadores = $leido instanceof EntrenamientoConJugadores;
+        $entrenamiento = $conJugadores ? $leido->entrenamiento : $leido;
         $utc = new DateTimeZone('UTC');
         $datos = [
             'id' => $entrenamiento->id()->valor(),
@@ -33,6 +34,8 @@ class EntrenamientoRecurso extends JsonResource
             'inicia_en' => $entrenamiento->iniciaEn()->setTimezone($utc)->format(DateTimeInterface::ATOM),
             'termina_en' => $entrenamiento->terminaEn()->setTimezone($utc)->format(DateTimeInterface::ATOM),
             'responsable_id' => $entrenamiento->responsableId()->valor(),
+            'lugar' => ['id' => $entrenamiento->lugarId()->valor(), 'nombre' => $this->resource->lugarNombre],
+            'responsable' => ['id' => $entrenamiento->responsableId()->valor(), 'nombre' => $this->resource->responsableNombre],
             'estado' => $entrenamiento->estado()->value,
             'actualizado_en' => $entrenamiento->actualizadoEn()->format(DateTimeInterface::ATOM),
         ];
@@ -41,7 +44,7 @@ class EntrenamientoRecurso extends JsonResource
                 'id' => $jugador->id->valor(),
                 'nombres' => $jugador->nombres,
                 'apellidos' => $jugador->apellidos,
-            ], $this->resource->jugadores);
+            ], $leido->jugadores);
         }
 
         return $datos;

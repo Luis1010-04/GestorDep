@@ -7740,10 +7740,21 @@ components:
         actualizado_en:
           type: string
           format: date-time
+    ReferenciaConNombre:
+      type: object
+      additionalProperties: false
+      description: Identificador de otro registro con su nombre legible (PT-21).
+      required: [id, nombre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
     Entrenamiento:
       type: object
       additionalProperties: false
-      required: [id, equipo_id, lugar_id, inicia_en, termina_en, responsable_id, estado, actualizado_en]
+      required: [id, equipo_id, lugar_id, inicia_en, termina_en, responsable_id, lugar, responsable, estado, actualizado_en]
       properties:
         id:
           type: string
@@ -7763,6 +7774,14 @@ components:
         responsable_id:
           type: string
           format: uuid
+        lugar:
+          allOf:
+            - $ref: '#/components/schemas/ReferenciaConNombre'
+          description: El lugar del entrenamiento con su nombre, aunque este eliminado (PT-21).
+        responsable:
+          allOf:
+            - $ref: '#/components/schemas/ReferenciaConNombre'
+          description: El usuario responsable con su nombre, aunque este desactivado (PT-21).
         estado:
           type: string
           enum: [programado, realizado, cancelado]
@@ -7839,8 +7858,10 @@ components:
     Partido:
       type: object
       additionalProperties: false
-      description: Sin categoria, que se toma del equipo (DD-18).
-      required: [id, equipo_id, temporada_id, torneo_id, rival_id, lugar_id, inicia_en, tipo, condicion, estado, goles_favor, goles_contra, actualizado_en]
+      description: >-
+        Sin categoria, que se toma del equipo (DD-18). Torneo, rival y lugar van tambien con su nombre, aunque esten
+        eliminados (PT-21).
+      required: [id, equipo_id, temporada_id, torneo_id, rival_id, lugar_id, torneo, rival, lugar, inicia_en, tipo, condicion, estado, goles_favor, goles_contra, actualizado_en]
       properties:
         id:
           type: string
@@ -7861,6 +7882,22 @@ components:
         lugar_id:
           type: string
           format: uuid
+        torneo:
+          type: object
+          nullable: true
+          additionalProperties: false
+          description: Nulo cuando el partido no es de un torneo, igual que torneo_id.
+          required: [id, nombre]
+          properties:
+            id:
+              type: string
+              format: uuid
+            nombre:
+              type: string
+        rival:
+          $ref: '#/components/schemas/ReferenciaConNombre'
+        lugar:
+          $ref: '#/components/schemas/ReferenciaConNombre'
         inicia_en:
           type: string
           format: date-time
