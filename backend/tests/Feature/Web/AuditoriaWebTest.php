@@ -258,3 +258,21 @@ test('FRONT-AUDITORIA, orden anterior: en las páginas del equipo, del entrenami
         }
     }
 });
+
+/** Dentro del contenedor los guiones se montan en /scripts; fuera (integración continua), están junto a backend/. */
+function guionDeDemo(): string
+{
+    $carpeta = is_dir('/scripts/demo') ? '/scripts/demo' : dirname(__DIR__, 4).'/scripts/demo';
+
+    return File::get($carpeta.'/datos-demo.php');
+}
+
+test('FRONT-AUDITORIA AF-08: datos-demo.php tiene su propia guardia: antes de crear cuentas o llamar a la API, se detiene si la base (db) no es el contenedor de gestordep-front', function () {
+    $guion = guionDeDemo();
+    $llamada = strpos($guion, "\nexigirEntornoDelFront();\n");
+
+    expect($guion)->toContain("const CONTENEDOR_DE_LA_BASE = 'gestordep-front-db-1';")
+        ->and($guion)->toMatch('/function exigirEntornoDelFront\(\): void\s*\{\s*\$base = gethostbyname\(\'db\'\);\s*\$delFront = gethostbyname\(CONTENEDOR_DE_LA_BASE\);\s*if \(\$delFront === CONTENEDOR_DE_LA_BASE \|\| \$base !== \$delFront\) \{\s*fallar\(/')
+        ->and($llamada)->not->toBeFalse()
+        ->and($llamada)->toBeLessThan((int) strpos($guion, "match (\$argv[1] ?? '')"));
+});

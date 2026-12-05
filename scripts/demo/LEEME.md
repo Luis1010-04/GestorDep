@@ -16,7 +16,7 @@ Requisitos:
 bash scripts/demo/reiniciar.sh
 ```
 
-> **Borra todos los datos de gestordep-front.** El guion lee el nombre del proyecto con `docker compose config` y se detiene si no es `gestordep-front`, así que nunca toca el proyecto `gestordep`.
+> **Borra todos los datos de gestordep-front.** El guion lee el nombre del proyecto con `docker compose config` y se detiene si no es `gestordep-front`, así que nunca toca el proyecto `gestordep`. `datos-demo.php` tiene además su propia guardia: si se corre a mano y la base (`db`) no es el contenedor `gestordep-front-db-1`, se detiene sin escribir nada.
 
 El guion hace cinco pasos:
 1. Detiene el worker y el scheduler.

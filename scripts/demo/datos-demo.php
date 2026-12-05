@@ -18,6 +18,8 @@ declare(strict_types=1);
  *   los vigentes, los partidos jugados quedan en el pasado y el próximo, en el futuro.
  * - Nombres ficticios: nombres y apellidos mexicanos comunes combinados al azar con una semilla fija. Cada reinicio
  *   produce los mismos. Solo desarrollo: la contraseña es de demostración.
+ * - Tiene su propia guardia (FRONT-AUDITORIA, AF-08), además de la de reiniciar.sh: antes de hacer nada, se detiene si
+ *   no corre en el entorno gestordep-front (ver exigirEntornoDelFront()).
  */
 
 const RAIZ_APP = '/var/www/html';
@@ -34,6 +36,9 @@ const CONTRASENA = 'halcones-demo-2026';
 
 /** Lo que la fase `crear` deja a la fase `comprobar` (identificadores de los jugadores de cada escenario y totales). */
 const ARCHIVO_ESTADO = '/tmp/datos-demo-estado.json';
+
+/** El contenedor de la base del entorno gestordep-front, con el nombre que le da Docker Compose (proyecto-servicio-1). */
+const CONTENEDOR_DE_LA_BASE = 'gestordep-front-db-1';
 
 const CUENTAS = [
     'entrenador_sub17' => ['correo' => 'arturo.mendez@halcones.test', 'nombre' => 'Arturo Méndez Villalobos', 'rol' => 'entrenador'],
@@ -162,6 +167,20 @@ function fallar(string $mensaje): never
 {
     fwrite(STDERR, 'ERROR: '.$mensaje.PHP_EOL);
     exit(1);
+}
+
+/**
+ * Guardia del entorno (FRONT-AUDITORIA, AF-08). La aplicación escribe en la base del servicio `db`. En la red de Docker
+ * Compose del proyecto gestordep-front, `db` y el contenedor CONTENEDOR_DE_LA_BASE tienen la misma dirección; en la de
+ * gestordep (o de cualquier otro proyecto) ese nombre no resuelve. Si no coinciden, se detiene sin escribir nada.
+ */
+function exigirEntornoDelFront(): void
+{
+    $base = gethostbyname('db');
+    $delFront = gethostbyname(CONTENEDOR_DE_LA_BASE);
+    if ($delFront === CONTENEDOR_DE_LA_BASE || $base !== $delFront) {
+        fallar('este guion solo corre en el entorno gestordep-front, y aquí la base (db) no es el contenedor '.CONTENEDOR_DE_LA_BASE.'. No se escribió nada.');
+    }
 }
 
 /** Ejecuta un comando de Artisan en la aplicación, sin shell, y devuelve su código de salida. */
@@ -917,6 +936,8 @@ function recalcularYComprobar(): void
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+
+exigirEntornoDelFront();
 
 match ($argv[1] ?? '') {
     'crear' => crearDatos(),
