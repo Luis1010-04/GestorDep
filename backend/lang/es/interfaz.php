@@ -924,6 +924,7 @@ return [
             'resultado_texto' => 'A favor: :favor. En contra: :contra. El partido pasa a «Jugado» y el resultado ya no se puede corregir.',
             'resultado_boton' => 'Sí, registrarlo',
             'resultado_registrado' => 'Resultado registrado.',
+            'resultado_partido_futuro' => 'El partido empieza el :inicio; todavía no se puede registrar el resultado.',
             'quitar' => 'Quitar',
             'quitar_titulo' => '¿Quitar a :jugador de la convocatoria?',
             'quitar_texto' => 'Si ya tenía lugar en la alineación, también se quita de ella.',

@@ -1,9 +1,9 @@
 /*
  * Un entrenamiento (FRONT-R7b, entrenador): GET y PATCH /entrenamientos/{entrenamiento} (HU-10), GET y POST
  * /entrenamientos/{entrenamiento}/asistencias y PATCH /asistencias-entrenamiento/{asistencia} (HU-11).
- * - Datos en la zona de data-zona (comun/fechas.js, DAF-18). El lugar sale de GET /lugares y el equipo de GET /equipos
- *   (no hay GET /equipos/{id}, PB-04); lo que ya no se puede nombrar se muestra «no disponible» (PB-02). El responsable
- *   es el propio usuario o «otro entrenador» (PB-03).
+ * - Datos en la zona de data-zona (comun/fechas.js, DAF-18). El lugar y el responsable llegan con su nombre, aunque el
+ *   lugar esté eliminado o el responsable desactivado (FRONT-NOMBRES, PB-02, PT-21); el equipo sale de GET
+ *   /equipos/{equipo} (PB-04, PT-20). GET /lugares llena el selector del formulario, que no ofrece un lugar eliminado.
  * - Mientras está programado se modifica, y se marca realizado o cancelado: las dos transiciones son irreversibles y
  *   piden confirmación (cancelar, de peligro). La API decide si el cambio procede (409) y avisa del empalme de lugar.
  * - La asistencia se registra cuando está realizado, para los jugadores del equipo que aún no la tienen
@@ -35,7 +35,6 @@
     var entrenamiento = null;
     var nombresDeLugar = {};
     var nombresDeJugador = {};
-    var usuario = null;
     var tablaAsistencias = null;
     var asistenciaACorregir = null;
 
@@ -79,8 +78,8 @@
         });
         poner('inicia_en', window.Fechas.mostrar(entrenamiento.inicia_en, zona));
         poner('termina_en', window.Fechas.mostrar(entrenamiento.termina_en, zona));
-        poner('lugar_id', conNombre(nombresDeLugar, entrenamiento.lugar_id, tc.lugar_no_disponible));
-        poner('responsable_id', usuario && entrenamiento.responsable_id === usuario.id ? usuario.nombre : tc.responsable_otro);
+        poner('lugar_id', entrenamiento.lugar.nombre);
+        poner('responsable_id', entrenamiento.responsable.nombre);
         poner('estado', tc.estados_entrenamiento[entrenamiento.estado] || entrenamiento.estado);
 
         var programado = entrenamiento.estado === 'programado';
@@ -187,20 +186,21 @@
         });
     }
 
+    /** El enlace y el título con el nombre del equipo; si no se puede consultar (404), quedan los genéricos. */
     function nombrarEquipo(equipoId) {
-        window.Tabla.todas('/equipos', { orden: 'nombre' }, Infinity).then(function (equipos) {
-            var equipo = equipos.find(function (candidato) { return candidato.id === equipoId; });
-            var enlace = document.getElementById('enlace-equipo');
-            enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
-            if (equipo) {
-                enlace.textContent = equipo.nombre;
-                document.getElementById('titulo-entrenamiento').textContent = tc.titulo_entrenamiento.replace(':equipo', equipo.nombre);
-            }
+        var enlace = document.getElementById('enlace-equipo');
+        enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
+        window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(equipoId)).then(function (respuesta) {
+            enlace.textContent = respuesta.datos.nombre;
+            document.getElementById('titulo-entrenamiento').textContent = tc.titulo_entrenamiento.replace(':equipo', respuesta.datos.nombre);
         }, function (error) {
-            window.Avisos.error(error);
+            if (error.status !== 404) {
+                window.Avisos.error(error);
+            }
         });
     }
 
+    /** Los lugares antes del entrenamiento: el selector del formulario solo ofrece los que siguen en el catálogo. */
     var lugares = window.Tabla.todas('/lugares', { orden: 'nombre' }, Infinity).then(function (elementos) {
         elementos.forEach(function (lugar) {
             formularioModificar.elements.lugar_id.add(new Option(lugar.nombre, lugar.id));
@@ -209,13 +209,8 @@
     }, function (error) {
         window.Avisos.error(error);
     });
-    var sesion = window.Sesion.usuario.then(function (datosDeSesion) {
-        usuario = datosDeSesion;
-    }, function () {
-        return null;
-    });
 
-    Promise.all([lugares, sesion]).then(cargar).then(function (cargado) {
+    lugares.then(cargar).then(function (cargado) {
         if (cargado) {
             nombrarEquipo(cargado.equipo_id);
         }

@@ -2,8 +2,9 @@
  * Partidos y jugadores para convocar del equipo (FRONT-R7c, entrenador), en la página del equipo.
  * - Partidos: GET y POST /equipos/{equipo}/partidos (HU-12), con los filtros de temporada y estado y el orden por
  *   inicia_en. La fecha y la hora se escriben y se muestran en la zona de data-zona (comun/fechas.js, DAF-18); lugar,
- *   rival, torneo y temporada salen de sus catálogos (comun/partidos.js). La API decide la temporada por la fecha y si
- *   el torneo procede (422 sin_temporada, torneo_obligatorio, torneo_de_otra_temporada).
+ *   rival y torneo llegan con su nombre (FRONT-NOMBRES, PB-02) y los catálogos (comun/partidos.js) llenan el formulario
+ *   y los filtros. La API decide la temporada por la fecha y si el torneo procede (422 sin_temporada,
+ *   torneo_obligatorio, torneo_de_otra_temporada).
  * - Para convocar: GET /equipos/{equipo}/jugadores/para-convocar (HU-24), en el orden de la API (por desempeño, DA-106),
  *   con la disponibilidad y las cinco dimensiones de cada jugador (comun/convocar.js).
  */

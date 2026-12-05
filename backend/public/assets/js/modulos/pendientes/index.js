@@ -1,8 +1,9 @@
 /*
  * Pendientes de captura (FRONT-R8a, entrenador): GET /partidos/pendientes-de-rendimiento (HU-14 c3). La API decide qué
  * partidos están pendientes para el usuario y los entrega del más reciente al más antiguo; la ruta no admite orden, así
- * que la tabla no ofrece ordenar. El nombre del equipo sale de GET /equipos (no hay GET /equipos/{id}, PB-04) y la fecha
- * se muestra en la zona de data-zona (comun/fechas.js, DAF-18). Cada fila lleva a la pestaña Rendimientos del partido.
+ * que la tabla no ofrece ordenar. El nombre del equipo sale de GET /equipos, una sola petición para todas las filas (no
+ * una de GET /equipos/{equipo} por fila), y la fecha se muestra en la zona de data-zona (comun/fechas.js, DAF-18). Cada
+ * fila lleva a la pestaña Rendimientos del partido.
  */
 (function () {
     'use strict';

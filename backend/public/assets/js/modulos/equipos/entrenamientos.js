@@ -2,8 +2,9 @@
  * Entrenamientos y asistencia del equipo (FRONT-R7b, entrenador), en la página del equipo.
  * - Entrenamientos: GET y POST /equipos/{equipo}/entrenamientos (HU-10), con los filtros desde y hasta (día local, DA-10)
  *   y el orden por inicia_en. Las fechas con hora se escriben y se muestran en la zona de data-zona (comun/fechas.js,
- *   DAF-18). Los lugares salen de GET /lugares; uno eliminado ya no se puede nombrar (PB-02) y se muestra «no disponible».
- *   El responsable es el propio usuario, porque no hay listado de entrenadores (PB-03). La API decide el horario, el
+ *   DAF-18). El lugar y el responsable de cada entrenamiento llegan con su nombre, aunque el lugar esté eliminado o el
+ *   responsable desactivado (FRONT-NOMBRES, PB-02, PT-21). Al programar, los lugares salen de GET /lugares y el
+ *   responsable es el propio usuario, porque no hay listado de entrenadores (PB-03). La API decide el horario, el
  *   lugar y el responsable (422) y avisa del empalme de lugar (advertencia empalme_de_lugar: guarda igual).
  * - Asistencia: GET /equipos/{equipo}/asistencia-entrenamientos (HU-11), con el resumen y el detalle por jugador tal como
  *   llegan.
@@ -20,13 +21,7 @@
     var formulario = document.getElementById('formulario-entrenamiento');
     var aviso = document.getElementById('aviso-entrenamiento');
     var filtros = document.getElementById('filtros-entrenamientos');
-    var nombresDeLugar = {};
-    var usuario = null;
     var lista = null;
-
-    function conNombre(nombres, id, sinNombre) {
-        return Object.prototype.hasOwnProperty.call(nombres, id) ? nombres[id] : sinNombre;
-    }
 
     function crearLista() {
         lista = window.Tabla.crear(document.getElementById('tabla-entrenamientos'), {
@@ -39,11 +34,8 @@
             columnas: [
                 { data: 'inicia_en', orden: 'inicia_en', texto: function (instante) { return window.Fechas.mostrar(instante, zona); } },
                 { data: 'termina_en', texto: function (instante) { return window.Fechas.mostrar(instante, zona); } },
-                { data: 'lugar_id', texto: function (id) { return conNombre(nombresDeLugar, id, tc.lugar_no_disponible); } },
-                {
-                    data: 'responsable_id',
-                    texto: function (id) { return usuario && id === usuario.id ? usuario.nombre : tc.responsable_otro; }
-                },
+                { data: 'lugar_id', texto: function (id, entrenamiento) { return entrenamiento.lugar.nombre; } },
+                { data: 'responsable_id', texto: function (id, entrenamiento) { return entrenamiento.responsable.nombre; } },
                 { data: 'estado', texto: function (estado) { return tc.estados_entrenamiento[estado] || estado; } },
                 {
                     data: 'id',
@@ -57,25 +49,23 @@
         });
     }
 
-    /** Lugares y usuario antes de la tabla, para no mostrar «no disponible» mientras llegan. */
+    /** La tabla no espera a nada: los nombres llegan con cada entrenamiento. Los lugares y el usuario son del formulario. */
     function prepararEntrenamientos() {
-        var lugares = window.Tabla.todas('/lugares', { orden: 'nombre' }, Infinity).then(function (elementos) {
+        window.Tabla.todas('/lugares', { orden: 'nombre' }, Infinity).then(function (elementos) {
             var selector = formulario.elements.lugar_id;
             elementos.forEach(function (lugar) {
                 selector.add(new Option(lugar.nombre, lugar.id));
-                nombresDeLugar[lugar.id] = lugar.nombre;
             });
         }, function (error) {
             window.Avisos.error(error);
         });
-        var sesion = window.Sesion.usuario.then(function (datos) {
-            usuario = datos;
+        window.Sesion.usuario.then(function (datos) {
             formulario.elements.responsable_id.value = datos.id;
             document.getElementById('responsable-nombre').textContent = datos.nombre;
         }, function () {
             return null;
         });
-        Promise.all([lugares, sesion]).then(crearLista);
+        crearLista();
     }
 
     formulario.addEventListener('submit', function (evento) {

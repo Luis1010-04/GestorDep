@@ -2,11 +2,12 @@
  * Un partido (FRONT-R7c, entrenador): GET y PATCH /partidos/{partido} (HU-12), PUT /partidos/{partido}/resultado (HU-13),
  * GET y POST /partidos/{partido}/convocatoria, DELETE /convocatorias/{convocatoria}, GET
  * /partidos/{partido}/convocatoria/vista (HU-12, HU-24) y PUT /partidos/{partido}/alineacion (HU-13; FRONT-POSICIONES).
- * - Datos en la zona de data-zona (comun/fechas.js, DAF-18); lugar, rival, torneo y temporada salen de sus catálogos
- *   (comun/partidos.js) y el equipo de GET /equipos (no hay GET /equipos/{id}, PB-04).
+ * - Datos en la zona de data-zona (comun/fechas.js, DAF-18); lugar, rival y torneo llegan con su nombre (FRONT-NOMBRES,
+ *   PB-02), la temporada sale de su catálogo (comun/partidos.js) y el equipo de GET /equipos/{equipo} (PB-04, PT-20).
  * - Mientras está programado se modifica, se cancela (irreversible, de peligro), se registra el resultado (pasa a jugado y
  *   no se corrige) y se cambia la convocatoria; todo pide confirmación salvo modificar y convocar. La API decide si
- *   procede (409 partido_no_programado). Al modificar, «Sin torneo» envía torneo_id null, que lo quita.
+ *   procede (409 partido_no_programado). Al modificar, «Sin torneo» envía torneo_id null, que lo quita. El resultado de
+ *   un partido que todavía no empieza (409 partido_futuro) se explica con su fecha y hora de inicio.
  * - La convocatoria no trae datos del jugador (DA-29): los nombres salen de la vista de los convocados, y uno que no está
  *   en ella se muestra «no disponible». Para convocar se ofrecen los jugadores del equipo que aún no están convocados.
  *   La advertencia jugador_lesionado no impide convocar (RN-18): sale después de guardar, con el nombre del jugador.
@@ -267,17 +268,17 @@
         });
     }
 
+    /** El enlace y el título con el nombre del equipo; si no se puede consultar (404), quedan los genéricos. */
     function nombrarEquipo(equipoId) {
-        window.Tabla.todas('/equipos', { orden: 'nombre' }, Infinity).then(function (equipos) {
-            var equipo = equipos.find(function (candidato) { return candidato.id === equipoId; });
-            var enlace = document.getElementById('enlace-equipo');
-            enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
-            if (equipo) {
-                enlace.textContent = equipo.nombre;
-                document.getElementById('titulo-partido').textContent = tc.titulo_partido.replace(':equipo', equipo.nombre);
-            }
+        var enlace = document.getElementById('enlace-equipo');
+        enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
+        window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(equipoId)).then(function (respuesta) {
+            enlace.textContent = respuesta.datos.nombre;
+            document.getElementById('titulo-partido').textContent = tc.titulo_partido.replace(':equipo', respuesta.datos.nombre);
         }, function (error) {
-            window.Avisos.error(error);
+            if (error.status !== 404) {
+                window.Avisos.error(error);
+            }
         });
     }
 
@@ -390,6 +391,11 @@
                     pintar(respuesta.datos);
                     window.Avisos.advertencias(respuesta.advertencias, tc.resultado_registrado);
                 }, function (error) {
+                    if (error.status === 409 && error.codigo === 'partido_futuro') {
+                        avisoResultado.textContent = tc.resultado_partido_futuro.replace(':inicio', window.Fechas.mostrar(partido.inicia_en, zona));
+                        avisoResultado.classList.remove('d-none');
+                        return null;
+                    }
                     return window.Formularios.mostrarError(formularioResultado, avisoResultado, error);
                 })
                 .then(function () {

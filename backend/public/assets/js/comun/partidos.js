@@ -1,10 +1,11 @@
 /*
  * Partidos (FRONT-R7c): lo que comparten la página del equipo y la del partido.
- * - catalogos(): pide completos GET /lugares, /rivales, /torneos y /temporadas y resuelve con un objeto que nombra cada
- *   id; lo que ya no está en su catálogo (eliminado) se muestra «no disponible» (PB-02). llenar(formulario) pone sus
- *   opciones en los selectores de lugar, rival y torneo. El torneo lleva su temporada, porque la API pide que sea de la
- *   temporada de la fecha del partido (torneo_de_otra_temporada).
- * - texto(campo, partido, catalogo): el texto de un dato del partido tal como llega de la API, sin recalcular nada.
+ * - catalogos(): pide completos GET /lugares, /rivales, /torneos y /temporadas para los formularios: llenar(formulario)
+ *   pone sus opciones en los selectores de lugar, rival y torneo, y existe(campo, id) dice si un registro sigue en su
+ *   catálogo. El torneo lleva su temporada, porque la API pide que sea de la temporada de la fecha del partido
+ *   (torneo_de_otra_temporada). La temporada del partido se nombra con su catálogo.
+ * - texto(campo, partido, catalogo): el texto de un dato del partido tal como llega de la API, sin recalcular nada. El
+ *   lugar, el rival y el torneo llegan con su nombre, aunque estén eliminados (FRONT-NOMBRES, PB-02, PT-21).
  */
 (function () {
     'use strict';
@@ -12,6 +13,11 @@
     var textos = window.Api.textos();
     var tc = textos.competencia;
     var tj = textos.jugadores;
+
+    /** «Torneo (Temporada)», en los datos del partido y en las opciones del selector. */
+    function nombreDeTorneo(torneo, temporada) {
+        return tc.torneo_con_temporada.replace(':torneo', torneo).replace(':temporada', temporada);
+    }
 
     function porId(elementos) {
         var mapa = {};
@@ -37,21 +43,8 @@
                 return temporadas[id] ? temporadas[id].nombre : tc.temporada_no_disponible;
             }
 
-            function nombreDeTorneo(id) {
-                if (id === null) {
-                    return tc.sin_torneo;
-                }
-                if (!torneos[id]) {
-                    return tc.torneo_no_disponible;
-                }
-                return tc.torneo_con_temporada.replace(':torneo', torneos[id].nombre).replace(':temporada', nombreDeTemporada(torneos[id].temporada_id));
-            }
-
             return {
                 temporadas: listas[3],
-                lugar: function (id) { return lugares[id] ? lugares[id].nombre : tc.lugar_no_disponible; },
-                rival: function (id) { return rivales[id] ? rivales[id].nombre : tc.rival_no_disponible; },
-                torneo: nombreDeTorneo,
                 temporada: nombreDeTemporada,
                 existe: function (campo, id) {
                     return Boolean({ lugar_id: lugares, rival_id: rivales, torneo_id: torneos }[campo][id]);
@@ -59,7 +52,9 @@
                 llenar: function (formulario) {
                     listas[0].forEach(function (lugar) { formulario.elements.lugar_id.add(new Option(lugar.nombre, lugar.id)); });
                     listas[1].forEach(function (rival) { formulario.elements.rival_id.add(new Option(rival.nombre, rival.id)); });
-                    listas[2].forEach(function (torneo) { formulario.elements.torneo_id.add(new Option(nombreDeTorneo(torneo.id), torneo.id)); });
+                    listas[2].forEach(function (torneo) {
+                        formulario.elements.torneo_id.add(new Option(nombreDeTorneo(torneo.nombre, nombreDeTemporada(torneo.temporada_id)), torneo.id));
+                    });
                 }
             };
         });
@@ -77,11 +72,11 @@
         var valor = partido[campo];
         switch (campo) {
         case 'lugar_id':
-            return catalogo.lugar(valor);
+            return partido.lugar.nombre;
         case 'rival_id':
-            return catalogo.rival(valor);
+            return partido.rival.nombre;
         case 'torneo_id':
-            return catalogo.torneo(valor);
+            return partido.torneo === null ? tc.sin_torneo : nombreDeTorneo(partido.torneo.nombre, catalogo.temporada(partido.temporada_id));
         case 'temporada_id':
             return catalogo.temporada(valor);
         case 'tipo':

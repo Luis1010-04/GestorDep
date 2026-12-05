@@ -1,6 +1,7 @@
 /*
- * Página de un equipo (FRONT-R6, entrenador). No existe GET /equipos/{id} (PB-04): el nombre y la categoría salen de
- * GET /equipos. Los jugadores, de GET /jugadores con filtro[equipo_id]; la posición en este equipo, de su arreglo equipos.
+ * Página de un equipo (FRONT-R6, entrenador). El nombre y la categoría salen de GET /equipos/{equipo} (FRONT-NOMBRES,
+ * PB-04, PT-20); su 404 (ajeno, eliminado o inexistente) se muestra «no disponible». Los jugadores, de GET /jugadores
+ * con filtro[equipo_id]; la posición en este equipo, de su arreglo equipos.
  * Escrituras: PATCH /equipos/{equipo}/jugadores/{jugador} (posición) y POST /equipos/{equipo}/jugadores (asignar por
  * matrícula, RN-20). La API autoriza y valida; aquí solo se muestran sus respuestas. «Rendimiento», en cada fila, abre el
  * desempeño y el umbral del jugador (modulos/equipos/rendimiento.js, FRONT-R8a).
@@ -32,17 +33,14 @@
         document.getElementById('contenido-equipo').hidden = true;
     }
 
-    window.Tabla.todas('/equipos', { orden: 'nombre' }, Infinity).then(function (equipos) {
-        var equipo = equipos.find(function (candidato) { return candidato.id === id; });
-        if (!equipo) {
-            noDisponible();
-            return;
-        }
-        document.getElementById('titulo-equipo').textContent = equipo.nombre;
-        document.getElementById('categoria-equipo').textContent = equipo.categoria.nombre;
+    window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(id)).then(function (respuesta) {
+        document.getElementById('titulo-equipo').textContent = respuesta.datos.nombre;
+        document.getElementById('categoria-equipo').textContent = respuesta.datos.categoria.nombre;
     }, function (error) {
         noDisponible();
-        window.Avisos.error(error);
+        if (error.status !== 404) {
+            window.Avisos.error(error);
+        }
     });
 
     var lista = window.Tabla.crear(document.getElementById('tabla-jugadores-equipo'), {
