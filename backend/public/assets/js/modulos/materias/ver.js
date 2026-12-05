@@ -294,6 +294,7 @@
         reiniciar(formularioCorreccionCalificacion, avisoCorreccionCalificacion);
         document.getElementById('calificacion-a-corregir').textContent = textoDeCalificacion(calificacionACorregir) + ' (' + calificacionACorregir.valor + ')';
         formularioCorreccionCalificacion.elements.valor.value = calificacionACorregir.valor;
+        window.Formularios.recordarAbridor(tarjetaCorreccionCalificacion);
         tarjetaCorreccionCalificacion.hidden = false;
         formularioCorreccionCalificacion.elements.valor.focus();
     });
@@ -307,16 +308,19 @@
         reiniciar(formularioCorreccionAsistencia, avisoCorreccionAsistencia);
         document.getElementById('asistencia-a-corregir').textContent = asistenciaACorregir.fecha + ' (' + textoDeEstado(asistenciaACorregir.estado) + ')';
         formularioCorreccionAsistencia.elements.estado.value = asistenciaACorregir.estado;
+        window.Formularios.recordarAbridor(tarjetaCorreccionAsistencia);
         tarjetaCorreccionAsistencia.hidden = false;
         formularioCorreccionAsistencia.elements.estado.focus();
     });
 
     document.getElementById('cancelar-correccion-calificacion').addEventListener('click', function () {
         tarjetaCorreccionCalificacion.hidden = true;
+        window.Formularios.devolverFoco(tarjetaCorreccionCalificacion);
     });
 
     document.getElementById('cancelar-correccion-asistencia').addEventListener('click', function () {
         tarjetaCorreccionAsistencia.hidden = true;
+        window.Formularios.devolverFoco(tarjetaCorreccionAsistencia);
     });
 
     formularioCorreccionCalificacion.addEventListener('submit', function (evento) {
@@ -337,6 +341,7 @@
                 window.Api.solicitar('PATCH', '/calificaciones/' + encodeURIComponent(calificacion.id), window.Formularios.datos(formularioCorreccionCalificacion)),
                 function () {
                     tarjetaCorreccionCalificacion.hidden = true;
+                    window.Formularios.devolverFoco(tarjetaCorreccionCalificacion);
                     window.Avisos.aviso(ta.calificacion_corregida);
                     tablaCalificaciones.recargar();
                 });
@@ -361,6 +366,7 @@
                 window.Api.solicitar('PATCH', '/asistencias-clase/' + encodeURIComponent(asistencia.id), window.Formularios.datos(formularioCorreccionAsistencia)),
                 function () {
                     tarjetaCorreccionAsistencia.hidden = true;
+                    window.Formularios.devolverFoco(tarjetaCorreccionAsistencia);
                     window.Avisos.aviso(ta.asistencia_corregida);
                     tablaAsistencias.recargar();
                 });

@@ -298,6 +298,7 @@
         tituloCaptura.textContent = window.Tabla.reemplazar(tr.correccion_titulo, { jugador: nombreDeJugador(rendimiento.jugador_id) });
         botonGuardar.textContent = tr.guardar_correccion;
         botonCancelarCorreccion.hidden = false;
+        window.Formularios.recordarAbridor(formularioRendimiento);
         formularioRendimiento.elements.minutos.focus();
     }
 
@@ -351,6 +352,7 @@
                 window.Formularios.liberar(botonGuardar);
                 if (guardado) {
                     reiniciar();
+                    window.Formularios.devolverFoco(formularioRendimiento);
                     cargarConvocados().then(function () {
                         tabla.recargar();
                     });
@@ -381,7 +383,10 @@
         });
     });
 
-    botonCancelarCorreccion.addEventListener('click', reiniciar);
+    botonCancelarCorreccion.addEventListener('click', function () {
+        reiniciar();
+        window.Formularios.devolverFoco(formularioRendimiento);
+    });
 
     formularioRendimiento.elements.jugador_id.addEventListener('change', function () {
         mostrarMetricasDe(posicionDelElegido());

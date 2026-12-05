@@ -184,12 +184,14 @@
     document.getElementById('boton-baja').addEventListener('click', function () {
         window.Formularios.limpiar(formularioBaja);
         window.Formularios.ocultarAviso(avisoBaja);
+        window.Formularios.recordarAbridor(tarjetaBaja);
         mostrarBaja(true);
         formularioBaja.elements.motivo.focus();
     });
 
     document.getElementById('cancelar-baja').addEventListener('click', function () {
         mostrarBaja(false);
+        window.Formularios.devolverFoco(tarjetaBaja);
     });
 
     formularioBaja.addEventListener('submit', function (evento) {
@@ -459,6 +461,7 @@
     }
 
     function abrirTarjeta(id, formulario) {
+        window.Formularios.recordarAbridor(document.getElementById(id));
         ['tarjeta-confirmar-aviso', 'tarjeta-descartar-aviso'].forEach(function (otra) {
             document.getElementById(otra).hidden = otra !== id;
         });
@@ -488,7 +491,9 @@
 
     document.querySelectorAll('[data-cerrar]').forEach(function (boton) {
         boton.addEventListener('click', function () {
-            document.getElementById(boton.dataset.cerrar).hidden = true;
+            var tarjeta = document.getElementById(boton.dataset.cerrar);
+            tarjeta.hidden = true;
+            window.Formularios.devolverFoco(tarjeta);
         });
     });
 
@@ -514,6 +519,7 @@
             window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/confirmacion', datos)
                 .then(function () {
                     document.getElementById('tarjeta-confirmar-aviso').hidden = true;
+                    window.Formularios.devolverFoco(document.getElementById('tarjeta-confirmar-aviso'));
                     window.Avisos.aviso(te.aviso_confirmado);
                     refrescarSalud();
                 }, function (error) {
@@ -548,6 +554,7 @@
             window.Api.solicitar('POST', '/avisos-lesion/' + encodeURIComponent(avisoElegido.id) + '/descarte', datos)
                 .then(function () {
                     document.getElementById('tarjeta-descartar-aviso').hidden = true;
+                    window.Formularios.devolverFoco(document.getElementById('tarjeta-descartar-aviso'));
                     window.Avisos.aviso(te.aviso_descartado);
                     refrescarSalud();
                 }, function (error) {
@@ -641,6 +648,7 @@
 
     function verLesion(id) {
         lesionElegida = id;
+        window.Formularios.recordarAbridor(tarjetaLesion);
         window.Formularios.limpiar(formularioLesion);
         window.Formularios.ocultarAviso(document.getElementById('aviso-correccion-lesion'));
         window.Api.solicitar('GET', '/lesiones/' + encodeURIComponent(id)).then(function (respuesta) {

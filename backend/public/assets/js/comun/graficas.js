@@ -15,8 +15,10 @@
     'use strict';
 
     var tg = window.Api.textos().graficas;
-    // Orden fijo, validado sobre fondo blanco: cada serie conserva su color aunque otra llegue vacía.
-    var COLORES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+    // Orden fijo, validado sobre fondo blanco: cada serie conserva su color aunque otra llegue vacía. Naranja, aqua, ámbar
+    // y rosa van oscurecidos para llegar a 3:1 contra el blanco (FRONT-AUDITORIA, AF-13); la paleta pasa el validador de
+    // dataviz en pares adyacentes, que es lo que pide para líneas y barras.
+    var COLORES = ['#257de0', '#d4581b', '#00876c', '#a37700', '#d0458a', '#008a17', '#6a4ce2', '#ec4647'];
     var dibujadas = new WeakMap();
 
     function escapar(valor) {

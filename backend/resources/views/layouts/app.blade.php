@@ -9,6 +9,7 @@
     <link href="/NiceAdmin/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="/NiceAdmin/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
     <link href="/NiceAdmin/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/comun/foco.css" rel="stylesheet">
     @stack('estilos')
 </head>
 <body data-textos="{{ json_encode(__('interfaz.js'), JSON_UNESCAPED_UNICODE) }}" data-zona="{{ config('app.zona_presentacion') }}">

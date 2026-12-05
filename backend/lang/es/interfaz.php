@@ -33,6 +33,7 @@ return [
         'materias' => 'Mis materias',
         'cambiar_contrasena' => 'Cambiar contraseña',
         'cerrar_sesion' => 'Cerrar sesión',
+        'alternar' => 'Mostrar u ocultar el menú',
     ],
 
     // Opciones fijas de las listas: sus valores son los del enum del contrato (FRONT-R6 10); aquí solo va el texto visible.

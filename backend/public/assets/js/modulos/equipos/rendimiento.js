@@ -184,6 +184,7 @@
         formularioUmbral.reset();
         alCambiarModo();
         cargarPlantillasDeLaPosicion();
+        window.Formularios.recordarAbridor(tarjeta);
         tarjeta.hidden = false;
         document.getElementById('cerrar-rendimiento').focus();
         cargarCriterio();
@@ -199,6 +200,7 @@
 
     document.getElementById('cerrar-rendimiento').addEventListener('click', function () {
         tarjeta.hidden = true;
+        window.Formularios.devolverFoco(tarjeta);
         jugador = null;
     });
 

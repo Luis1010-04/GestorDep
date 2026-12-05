@@ -304,12 +304,14 @@
         window.Formularios.ocultarAviso(avisoCorreccion);
         document.getElementById('asistencia-a-corregir').textContent = nombreDeJugador(asistenciaACorregir.jugador_id) + ' (' + estadoDeAsistencia(asistenciaACorregir.estado) + ')';
         formularioCorreccion.elements.estado.value = asistenciaACorregir.estado;
+        window.Formularios.recordarAbridor(tarjetaCorreccion);
         tarjetaCorreccion.hidden = false;
         formularioCorreccion.elements.estado.focus();
     });
 
     document.getElementById('cancelar-correccion').addEventListener('click', function () {
         tarjetaCorreccion.hidden = true;
+        window.Formularios.devolverFoco(tarjetaCorreccion);
         asistenciaACorregir = null;
     });
 
@@ -335,6 +337,7 @@
             window.Api.solicitar('PATCH', '/asistencias-entrenamiento/' + encodeURIComponent(asistencia.id), window.Formularios.datos(formularioCorreccion))
                 .then(function () {
                     tarjetaCorreccion.hidden = true;
+                    window.Formularios.devolverFoco(tarjetaCorreccion);
                     asistenciaACorregir = null;
                     window.Avisos.aviso(tc.asistencia_corregida);
                     tablaAsistencias.recargar();

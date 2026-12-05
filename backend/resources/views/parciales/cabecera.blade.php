@@ -4,7 +4,7 @@
             <img src="/NiceAdmin/assets/img/logo.png" alt="">
             <span class="d-none d-lg-block">{{ __('interfaz.aplicacion') }}</span>
         </a>
-        <i class="bi bi-list toggle-sidebar-btn"></i>
+        <button type="button" class="toggle-sidebar-btn" aria-label="{{ __('interfaz.menu.alternar') }}" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
     </div>
     <nav class="header-nav ms-auto">
         <ul class="d-flex align-items-center">

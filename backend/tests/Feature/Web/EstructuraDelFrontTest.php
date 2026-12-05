@@ -79,7 +79,7 @@ test('FRONT-R2 13: solo comun/avisos.js usa SweetAlert2; ninguna vista ni otro s
     }
 });
 
-test('FRONT-R2 14: comun/avisos.js ofrece exito, error, aviso y confirmar; el aviso va arriba a la derecha, sin botón y dura 1,5 s; los errores usan icon error (enmienda FRONT-R7b: y advertencias, como pide el plan §3)', function () {
+test('FRONT-R2 14: comun/avisos.js ofrece exito, error, aviso y confirmar; el aviso va arriba a la derecha, sin botón y dura 1,5 s; los errores usan icon error (enmienda FRONT-R7b: y advertencias, como pide el plan §3; enmienda FRONT-AUDITORIA, AF-14: el aviso dura 5 s y se detiene con el cursor encima)', function () {
     $avisos = File::get(public_path('assets/js/comun/avisos.js'));
     preg_match('/\n    function error\(detalle\) \{\n.*?\n    \}\n/s', $avisos, $funcionError);
     preg_match_all("/icon: '([a-z]+)'/", $funcionError[0] ?? '', $iconosDeError);
@@ -87,7 +87,7 @@ test('FRONT-R2 14: comun/avisos.js ofrece exito, error, aviso y confirmar; el av
     expect($avisos)->toContain('window.Avisos = { exito: exito, error: error, aviso: aviso, confirmar: confirmar, advertencias: advertencias };')
         ->and($avisos)->toContain("position: 'top-end'")
         ->and($avisos)->toContain('showConfirmButton: false')
-        ->and($avisos)->toContain('timer: 1500')
+        ->and($avisos)->toContain('timer: 5000')
         ->and($iconosDeError[1])->not->toBeEmpty()
         ->and(array_unique($iconosDeError[1]))->toBe(['error']);
 });

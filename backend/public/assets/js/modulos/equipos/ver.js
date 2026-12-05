@@ -85,12 +85,14 @@
         formularioPosicion.elements.posicion.value = posicionEnEsteEquipo(fila.equipos) || '';
         window.Formularios.limpiar(formularioPosicion);
         window.Formularios.ocultarAviso(avisoPosicion);
+        window.Formularios.recordarAbridor(tarjetaPosicion);
         tarjetaPosicion.hidden = false;
         formularioPosicion.elements.posicion.focus();
     });
 
     document.getElementById('cancelar-posicion').addEventListener('click', function () {
         tarjetaPosicion.hidden = true;
+        window.Formularios.devolverFoco(tarjetaPosicion);
         jugadorDeLaPosicion = null;
     });
 
@@ -106,6 +108,7 @@
         window.Api.solicitar('PATCH', ruta + '/jugadores/' + encodeURIComponent(jugadorDeLaPosicion), window.Formularios.datos(formularioPosicion))
             .then(function () {
                 tarjetaPosicion.hidden = true;
+                window.Formularios.devolverFoco(tarjetaPosicion);
                 jugadorDeLaPosicion = null;
                 window.Avisos.aviso(tp.posicion_cambiada);
                 lista.recargar();

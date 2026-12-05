@@ -6,7 +6,8 @@
  * - error(detalle): un 401 lleva al ingreso; un 419 (sesión vencida) avisa que el cambio no se guardó y, al aceptar, lleva
  *   al ingreso; cualquier otro error abre una ventana con icon: 'error' y el mensaje que corresponde a su código
  *   (CA-GEN-003), sin trazas ni detalles internos. Acepta un error de Api o un texto.
- * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 1,5 s.
+ * - aviso(texto, icono): aviso breve en la esquina superior derecha, sin botón, que se cierra solo a los 5 s y se detiene
+ *   mientras el cursor está encima (FRONT-AUDITORIA, AF-14; antes duraba 1,5 s).
  * - confirmar(opciones): resuelve con true solo si el usuario confirma; peligro pinta el botón de rojo. Con motivo: true
  *   (FRONT-R8c, corrección de docs/convenciones-api.md §4.1) pide además el motivo, que no puede quedar vacío, y resuelve
  *   con ese texto, o con null si el usuario cancela.
@@ -78,8 +79,12 @@
             icon: icono || 'success',
             text: texto,
             showConfirmButton: false,
-            timer: 1500,
-            timerProgressBar: true
+            timer: 5000,
+            timerProgressBar: true,
+            didOpen: function (ventana) {
+                ventana.addEventListener('mouseenter', window.Swal.stopTimer);
+                ventana.addEventListener('mouseleave', window.Swal.resumeTimer);
+            }
         });
     }
 

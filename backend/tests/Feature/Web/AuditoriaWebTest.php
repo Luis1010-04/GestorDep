@@ -83,7 +83,7 @@ test('FRONT-AUDITORIA AF-05: «Generado el…» y la fecha del nombre del archiv
     $tabla = scriptDeAuditoria('comun/tabla.js');
 
     expect($tabla)->toContain("function zona() {\n        return document.body.dataset.zona;\n    }")
-        ->and($tabla)->toContain("return window.Fechas.aEntrada(new Date(), zona()).slice(0, 10);")
+        ->and($tabla)->toContain('return window.Fechas.aEntrada(new Date(), zona()).slice(0, 10);')
         ->and($tabla)->toContain('return window.Fechas.mostrar(new Date(), zona());')
         ->and($tabla)->not->toContain('toLocaleString')
         ->and($tabla)->not->toContain('getFullYear')
@@ -158,6 +158,76 @@ test('FRONT-AUDITORIA AF-07: ningún script sustituye marcadores con String.repl
         $usaReemplazar = collect($scripts[1])->contains(fn (string $script) => str_contains(File::get(public_path($script)), 'window.Tabla.reemplazar('));
         if ($usaReemplazar) {
             expect(in_array('/assets/js/comun/tabla.js', $scripts[1], true))->toBeTrue($vista->getRelativePathname());
+        }
+    }
+});
+
+test('FRONT-AUDITORIA AF-11: un error 422 marca su campo con aria-invalid, lo enlaza con su mensaje por aria-describedby y lleva el foco al primer campo con error; limpiar quita las dos marcas', function () {
+    $formularios = scriptDeAuditoria('comun/formularios.js');
+
+    expect($formularios)->toMatch("/control\.classList\.add\('is-invalid'\);\s*control\.setAttribute\('aria-invalid', 'true'\);\s*control\.setAttribute\('aria-describedby', idDelError\(formulario, nodo, detalle\.campo\)\);/")
+        ->and($formularios)->toMatch("/function idDelError\(formulario, nodo, campo\) \{\s*if \(!nodo\.id\) \{\s*nodo\.id = \(formulario\.id \|\| 'formulario'\) \+ '-error-' \+ campo\.replace\(\/\[\^A-Za-z0-9_-\]\/g, '-'\);\s*\}\s*return nodo\.id;\s*\}/")
+        ->and($formularios)->toMatch("/if \(primero\) \{\s*primero\.focus\(\);\s*\}\s*return sinCampo;/")
+        ->and($formularios)->toMatch("/nodo\.classList\.remove\('is-invalid'\);\s*nodo\.removeAttribute\('aria-invalid'\);\s*nodo\.removeAttribute\('aria-describedby'\);/");
+});
+
+test('FRONT-AUDITORIA AF-12: el botón del menú lateral es un button con nombre de lang/es, que se alcanza con teclado; una hoja propia devuelve el foco visible a .btn-close', function () {
+    /** @var TestCase $this */
+    usuarioDeAuditoria($this);
+    $html = (string) $this->get('/panel')->assertOk()->getContent();
+    $layout = File::get(resource_path('views/layouts/app.blade.php'));
+
+    expect($html)->toContain('<button type="button" class="toggle-sidebar-btn" aria-label="'.e(__('interfaz.menu.alternar')).'" aria-controls="sidebar">')
+        ->and($html)->toContain('<i class="bi bi-list" aria-hidden="true"></i>')
+        ->and($html)->not->toContain('<i class="bi bi-list toggle-sidebar-btn">')
+        ->and(__('interfaz.menu.alternar'))->not->toBe('interfaz.menu.alternar')
+        ->and(strpos($layout, '/assets/css/comun/foco.css'))->toBeGreaterThan(strpos($layout, '/NiceAdmin/assets/css/style.css'))
+        ->and(File::get(public_path('assets/css/comun/foco.css')))->toMatch('/\.btn-close:focus-visible \{\s*box-shadow: var\(--bs-btn-close-focus-shadow\);\s*opacity: var\(--bs-btn-close-focus-opacity\);\s*\}/');
+});
+
+test('FRONT-AUDITORIA AF-13: los ocho colores de serie de las gráficas tienen contraste de al menos 3:1 sobre el fondo blanco (WCAG 1.4.11)', function () {
+    preg_match('/var COLORES = \[([^\]]+)\];/', scriptDeAuditoria('comun/graficas.js'), $lista);
+    preg_match_all("/'(#[0-9a-f]{6})'/", $lista[1] ?? '', $colores);
+    $luminancia = function (string $hex): float {
+        $canales = array_map(function (string $par): float {
+            $valor = hexdec($par) / 255;
+
+            return $valor <= 0.04045 ? $valor / 12.92 : (($valor + 0.055) / 1.055) ** 2.4;
+        }, str_split(substr($hex, 1), 2));
+
+        return 0.2126 * $canales[0] + 0.7152 * $canales[1] + 0.0722 * $canales[2];
+    };
+
+    expect($colores[1])->toHaveCount(8);
+    foreach ($colores[1] as $color) {
+        expect(1.05 / ($luminancia($color) + 0.05))->toBeGreaterThanOrEqual(3.0, $color);
+    }
+});
+
+test('FRONT-AUDITORIA AF-14: al cerrar una tarjeta en línea el foco vuelve al botón que la abrió, si sigue en la página; el aviso breve dura 5 s y se pausa con el cursor', function () {
+    $formularios = scriptDeAuditoria('comun/formularios.js');
+    $avisos = scriptDeAuditoria('comun/avisos.js');
+
+    expect($formularios)->toContain('var abridores = new WeakMap();')
+        ->and($formularios)->toMatch("/function recordarAbridor\(tarjeta\) \{\s*abridores\.set\(tarjeta, document\.activeElement\);\s*\}/")
+        ->and($formularios)->toMatch("/function devolverFoco\(tarjeta\) \{\s*var abridor = abridores\.get\(tarjeta\);\s*abridores\.delete\(tarjeta\);\s*if \(abridor && abridor\.isConnected && abridor\.getClientRects\(\)\.length > 0\) \{\s*abridor\.focus\(\);\s*\}\s*\}/")
+        ->and($avisos)->toContain('timer: 5000,')
+        ->and($avisos)->not->toContain('timer: 1500')
+        ->and($avisos)->toMatch("/didOpen: function \(ventana\) \{\s*ventana\.addEventListener\('mouseenter', window\.Swal\.stopTimer\);\s*ventana\.addEventListener\('mouseleave', window\.Swal\.resumeTimer\);\s*\}/");
+
+    $tarjetas = [
+        'modulos/entrenamientos/ver.js' => [['tarjetaCorreccion', 'tarjetaCorreccion']],
+        'modulos/equipos/ver.js' => [['tarjetaPosicion', 'tarjetaPosicion']],
+        'modulos/equipos/rendimiento.js' => [['tarjeta', 'tarjeta']],
+        'modulos/materias/ver.js' => [['tarjetaCorreccionCalificacion', 'tarjetaCorreccionCalificacion'], ['tarjetaCorreccionAsistencia', 'tarjetaCorreccionAsistencia']],
+        'modulos/partidos/rendimientos.js' => [['formularioRendimiento', 'formularioRendimiento']],
+        'modulos/jugadores/ver.js' => [['tarjetaBaja', 'tarjetaBaja'], ['document.getElementById(id)', 'tarjeta'], ['tarjetaLesion', 'tarjeta']],
+    ];
+    foreach ($tarjetas as $archivo => $pares) {
+        $script = scriptDeAuditoria($archivo);
+        foreach ($pares as [$alAbrir, $alCerrar]) {
+            expect(str_contains($script, 'window.Formularios.recordarAbridor('.$alAbrir.');'))->toBeTrue($archivo.': abre '.$alAbrir)
+                ->and(str_contains($script, 'window.Formularios.devolverFoco('.$alCerrar.');'))->toBeTrue($archivo.': cierra '.$alCerrar);
         }
     }
 });

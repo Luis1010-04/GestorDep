@@ -1,6 +1,8 @@
 /*
  * Ayudas de formulario: cada error 422 junto a su campo (CA-FOR-002) y el botón ocupado mientras dura la solicitud,
  * para no enviar dos veces la misma operación (CA-GEN-002). La validación la hace la API; aquí no se duplica.
+ * El campo con error lleva aria-invalid y aria-describedby hacia su mensaje, y el foco va al primero (FRONT-AUDITORIA,
+ * AF-11). Las tarjetas en línea devuelven el foco al botón que las abrió (recordarAbridor y devolverFoco, AF-14).
  */
 (function () {
     'use strict';
@@ -12,24 +14,62 @@
     }
 
     function limpiar(formulario) {
-        formulario.querySelectorAll('.is-invalid').forEach(function (nodo) { nodo.classList.remove('is-invalid'); });
+        formulario.querySelectorAll('.is-invalid').forEach(function (nodo) {
+            nodo.classList.remove('is-invalid');
+            nodo.removeAttribute('aria-invalid');
+            nodo.removeAttribute('aria-describedby');
+        });
         formulario.querySelectorAll('[data-error-de]').forEach(function (nodo) { nodo.textContent = ''; });
     }
 
-    /** Coloca cada error junto a su control; devuelve los errores sin campo o cuyo campo no está en el formulario. */
+    /** El id del mensaje de error de un campo, para aria-describedby; si el mensaje no tiene id, se le pone uno. */
+    function idDelError(formulario, nodo, campo) {
+        if (!nodo.id) {
+            nodo.id = (formulario.id || 'formulario') + '-error-' + campo.replace(/[^A-Za-z0-9_-]/g, '-');
+        }
+        return nodo.id;
+    }
+
+    /**
+     * Coloca cada error junto a su control, enlazado para los lectores de pantalla, y lleva el foco al primer control con
+     * error; devuelve los errores sin campo o cuyo campo no está en el formulario.
+     */
     function mostrarErrores(formulario, errores) {
         var sinCampo = [];
+        var primero = null;
         errores.forEach(function (detalle) {
             var control = detalle.campo ? formulario.querySelector(selectorDeCampo('name', detalle.campo)) : null;
             var nodo = detalle.campo ? formulario.querySelector(selectorDeCampo('data-error-de', detalle.campo)) : null;
             if (control && nodo) {
                 control.classList.add('is-invalid');
+                control.setAttribute('aria-invalid', 'true');
+                control.setAttribute('aria-describedby', idDelError(formulario, nodo, detalle.campo));
                 nodo.textContent = detalle.mensaje;
+                primero = primero || control;
             } else {
                 sinCampo.push(detalle);
             }
         });
+        if (primero) {
+            primero.focus();
+        }
         return sinCampo;
+    }
+
+    var abridores = new WeakMap();
+
+    /** Al abrir una tarjeta en línea: recuerda el control que tiene el foco, que es el botón que la abrió. */
+    function recordarAbridor(tarjeta) {
+        abridores.set(tarjeta, document.activeElement);
+    }
+
+    /** Al cerrarla: el foco vuelve a ese botón si sigue en la página y visible (una tabla recargada ya no lo tiene). */
+    function devolverFoco(tarjeta) {
+        var abridor = abridores.get(tarjeta);
+        abridores.delete(tarjeta);
+        if (abridor && abridor.isConnected && abridor.getClientRects().length > 0) {
+            abridor.focus();
+        }
     }
 
     /** Tras un envío fallido, las contraseñas escritas no se conservan. */
@@ -104,6 +144,8 @@
         liberar: liberar,
         datos: datos,
         ocultarAviso: ocultarAviso,
-        mostrarError: mostrarError
+        mostrarError: mostrarError,
+        recordarAbridor: recordarAbridor,
+        devolverFoco: devolverFoco
     };
 })();
