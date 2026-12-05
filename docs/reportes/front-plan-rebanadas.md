@@ -347,16 +347,20 @@ Ninguna se debilita: las listas siguen siendo exactas y solo crecen con lo aprob
 | **PB-03** | Entrenadores asignados a un equipo | Elegir el `responsable_id` de un entrenamiento | El responsable es siempre el propio usuario |
 | **PB-04** | `GET /equipos/{equipo}` | Cabecera de la página del equipo | Se busca en `GET /equipos` (hasta 100 por página) |
 | **PB-05** | Documentar el 419 en OpenAPI (deuda H-05 de PT-12) | Contrato completo de los errores de sesión | El front lo trata como error de sesión, igual que en R1 |
+| **PB-09** | Encabezados de seguridad en las páginas web: `Content-Security-Policy`, `X-Frame-Options` (o `frame-ancestors`) y `X-Content-Type-Options: nosniff`. Hoy no llega ninguno: observado con `curl -I` a `/ingreso` y a las demás páginas del entorno del front (FRONT-AUDITORIA, AF-10). Todo el JS del front es local y sin scripts en línea, así que `script-src 'self'` sería viable. Los valores los define el backend; conviene probarlos con las páginas del front en el navegador antes de fijarlos | Defensa en profundidad contra la inyección de scripts, el enmarcado de las páginas y la detección de tipo por el navegador | Las páginas siguen sin esos encabezados |
+| **PB-10** | Rol en las rutas web: que una página que el rol del usuario no usa no se sirva (el código, 403 o 404, lo define el backend). Hoy las rutas web solo piden `auth:web` (DAF-10). Observado: un docente que escribe a mano `/plantel/equipos`, `/competencia/lugares`, `/rendimiento/pendientes` o `/jugadores/crear` recibe 200, con formularios vacíos, y después un modal 403 de la API (FRONT-AUDITORIA, AF-16) | Que no se abra una página fuera del rol. Cuando el backend lo haga, DAF-10 cambia | La página abre vacía y la API responde 403 `sin_permiso`. No se filtran datos |
 
 Nota: la convocatoria va sin datos del jugador por decisión (DA-29); no se pide cambiarla.
 
+Nota: PB-06 y PB-08 están en `front-rebanadas-reporte-final.md`, «Peticiones al backend»; PB-07 es del backend (`f1-h7-reporte.md`). PB-09 y PB-10 se anotaron el 05/12/2026, por la orden del responsable de esa fecha, 10:58 (hallazgos AF-10 y AF-16 de `front-auditoria.md`).
+
 ## 9. Decisiones del front (DAF)
 
-Numeración propia del front. Estados al 24/11/2026, tras la aprobación de §0.
+Numeración propia del front. Estados al 24/11/2026, tras la aprobación de §0, salvo DAF-01, actualizada el 05/12/2026.
 
 | N.º | Decisión | Estado |
 |---|---|---|
-| DAF-01 | Entorno aparte: carpeta `..\GestorDep-front`, proyecto `gestordep-front` (también en `COMPOSE_PROJECT_NAME` del `.env` local, para que `make` no toque el del backend), imagen `gestordep-front-app` (la del backend, `gestordep-app`, no se vuelve a etiquetar), web en `127.0.0.1:8001` y base sin publicar; `worker` y `scheduler` apagados por orden del responsable. `docker-compose.override.yml` y los `.env` son locales y no se versionan | Tomada |
+| DAF-01 | Entorno aparte: carpeta `..\GestorDep-front`, proyecto `gestordep-front` (también en `COMPOSE_PROJECT_NAME` del `.env` local, para que `make` no toque el del backend), imagen `gestordep-front-app` (la del backend, `gestordep-app`, no se vuelve a etiquetar), web en `127.0.0.1:8001` y base sin publicar. `docker-compose.override.yml` y los `.env` son locales y no se versionan. **`worker` y `scheduler`:** apagados por orden del responsable del 24/11/2026 (§0.7) hasta FRONT-DEMO. Desde el 04/12/2026, `scripts/demo/reiniciar.sh` los enciende y quedan encendidos. El 05/12/2026 el responsable decidió dejarlos encendidos en el entorno del front, porque la demo necesita los recálculos de alertas y del resumen académico (FRONT-AUDITORIA, AF-09); esto sustituye a §0.7. `make levantar` solo arranca `db` y `app`: el worker y el scheduler los arranca `reiniciar.sh` | Tomada; actualizada el 05/12/2026 (AF-09) |
 | DAF-02 | La fusión de `main` en la rama del front fue por avance rápido: la rama no tenía commits propios (0 por delante, 65 por detrás). No se forzó un commit de fusión | Tomada |
 | DAF-03 | DataTables 3.1.6 sin jQuery (§1) | Aprobada |
 | DAF-04 | ApexCharts 4.4.0 de la plantilla (MIT), sin actualizar a una versión con la «ApexCharts License»; se añade su `LICENSE` | Aprobada |
