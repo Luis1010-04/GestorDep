@@ -74,7 +74,10 @@ test('HU-12 (§7.4 fila 1): E1 crea un partido oficial en T1 con TO1; temporada_
     $id = $respuesta->json('datos.id');
     expect($respuesta->json())->toBe(['datos' => [
         'id' => $id, 'equipo_id' => $m['a'], 'temporada_id' => $m['t1'], 'torneo_id' => $m['to1'], 'rival_id' => $m['r1'],
-        'lugar_id' => $m['l1'], 'inicia_en' => '2026-09-12T23:00:00+00:00', 'tipo' => 'oficial', 'condicion' => 'local',
+        'lugar_id' => $m['l1'],
+        'torneo' => ['id' => $m['to1'], 'nombre' => 'TO1'], 'rival' => ['id' => $m['r1'], 'nombre' => 'R1'],
+        'lugar' => ['id' => $m['l1'], 'nombre' => 'Cancha norte'],
+        'inicia_en' => '2026-09-12T23:00:00+00:00', 'tipo' => 'oficial', 'condicion' => 'local',
         'estado' => 'programado', 'goles_favor' => null, 'goles_contra' => null, 'actualizado_en' => '2026-09-01T15:00:00+00:00',
     ]]);
     $historial = DB::table('partidos_historial')->where('partido_id', $id)->get();

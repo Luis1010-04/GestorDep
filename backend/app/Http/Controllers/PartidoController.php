@@ -19,6 +19,7 @@ use Src\Competencia\Aplicacion\CambiosDePartido;
 use Src\Competencia\Aplicacion\ComprobarEquipoEntrenado;
 use Src\Competencia\Aplicacion\ListarPartidos;
 use Src\Competencia\Aplicacion\ModificarPartido;
+use Src\Competencia\Aplicacion\NombrarPartidos;
 use Src\Competencia\Aplicacion\ProgramarPartido;
 use Src\Competencia\Dominio\CondicionDePartido;
 use Src\Competencia\Dominio\EstadoDePartido;
@@ -30,7 +31,7 @@ class PartidoController extends Controller
     private const POR_PAGINA_PREDETERMINADO = 15;
 
     /** Un `filtro[temporada_id]` que no es de ninguna temporada da una lista vacía, no 404 (DA-26). */
-    public function listar(Request $solicitud, string $equipo, ComprobarEquipoEntrenado $comprobarEquipo, ListarPartidos $listarPartidos): ColeccionPaginada
+    public function listar(Request $solicitud, string $equipo, ComprobarEquipoEntrenado $comprobarEquipo, ListarPartidos $listarPartidos, NombrarPartidos $nombrarPartidos): ColeccionPaginada
     {
         $equipoId = IdentificadorDeRuta::desde($equipo);
         $comprobarEquipo->ejecutar($equipoId);
@@ -59,14 +60,14 @@ class PartidoController extends Controller
         }
 
         return new ColeccionPaginada(new LengthAwarePaginator(
-            array_map(fn ($partido) => new PartidoRecurso($partido), $listado['elementos']),
+            array_map(fn ($partido) => new PartidoRecurso($partido), $nombrarPartidos->ejecutar($listado['elementos'])),
             $listado['total'],
             $porPagina,
             $pagina,
         ));
     }
 
-    public function crear(SolicitudDeNuevoPartido $solicitud, string $equipo, ProgramarPartido $programarPartido): JsonResponse
+    public function crear(SolicitudDeNuevoPartido $solicitud, string $equipo, ProgramarPartido $programarPartido, NombrarPartidos $nombrarPartidos): JsonResponse
     {
         $datos = $solicitud->validated();
 
@@ -80,15 +81,17 @@ class PartidoController extends Controller
             CondicionDePartido::from($datos['condicion']),
         );
 
-        return Respuesta::conDatos((new PartidoRecurso($partido))->resolve($solicitud), estado: 201);
+        return Respuesta::conDatos((new PartidoRecurso($nombrarPartidos->uno($partido)))->resolve($solicitud), estado: 201);
     }
 
-    public function ver(Request $solicitud, string $partido, BuscarPartidoDelEntrenador $buscarPartido): JsonResponse
+    public function ver(Request $solicitud, string $partido, BuscarPartidoDelEntrenador $buscarPartido, NombrarPartidos $nombrarPartidos): JsonResponse
     {
-        return Respuesta::conDatos((new PartidoRecurso($buscarPartido->ejecutar(IdentificadorDeRuta::desde($partido))))->resolve($solicitud));
+        $encontrado = $buscarPartido->ejecutar(IdentificadorDeRuta::desde($partido));
+
+        return Respuesta::conDatos((new PartidoRecurso($nombrarPartidos->uno($encontrado)))->resolve($solicitud));
     }
 
-    public function modificar(SolicitudDeCambioDePartido $solicitud, string $partido, ModificarPartido $modificarPartido): JsonResponse
+    public function modificar(SolicitudDeCambioDePartido $solicitud, string $partido, ModificarPartido $modificarPartido, NombrarPartidos $nombrarPartidos): JsonResponse
     {
         $datos = $solicitud->validated();
 
@@ -103,7 +106,7 @@ class PartidoController extends Controller
             cancelar: isset($datos['estado']),
         ));
 
-        return Respuesta::conDatos((new PartidoRecurso($modificado))->resolve($solicitud));
+        return Respuesta::conDatos((new PartidoRecurso($nombrarPartidos->uno($modificado)))->resolve($solicitud));
     }
 
     /** @return Identificador|false|null nulo sin filtro; falso si el texto no es un UUID v7 y ninguna temporada puede tenerlo */

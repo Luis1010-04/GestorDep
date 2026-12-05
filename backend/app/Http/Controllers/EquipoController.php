@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SolicitudDeNuevoEquipo;
 use App\Http\Resources\ColeccionPaginada;
 use App\Http\Resources\EquipoRecurso;
+use App\Http\Respuestas\IdentificadorDeRuta;
 use App\Http\Respuestas\Respuesta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Src\Compartido\Dominio\Identificador;
 use Src\Plantel\Aplicacion\CrearEquipo;
 use Src\Plantel\Aplicacion\ListarEquipos;
+use Src\Plantel\Aplicacion\VerEquipo;
 
 class EquipoController extends Controller
 {
@@ -36,6 +38,12 @@ class EquipoController extends Controller
             $porPagina,
             $pagina,
         ));
+    }
+
+    /** PT-20: la cabecera de la página del equipo, con el mismo alcance que el listado. */
+    public function ver(Request $solicitud, string $equipo, VerEquipo $verEquipo): JsonResponse
+    {
+        return Respuesta::conDatos((new EquipoRecurso($verEquipo->ejecutar(IdentificadorDeRuta::desde($equipo))))->resolve($solicitud));
     }
 
     public function crear(SolicitudDeNuevoEquipo $solicitud, CrearEquipo $crearEquipo): JsonResponse
