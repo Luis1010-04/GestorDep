@@ -156,6 +156,37 @@ test('HU-13 (§2.3): el resultado de un partido jugado no se corrige', function 
     expect(DB::table('partidos')->where('id', $partido)->value('goles_favor'))->toBe(3);
 });
 
+test('HU-13 (PT-18, PB-08): el resultado de un partido que todavía no empieza da 409 partido_futuro y no cambia el partido', function () {
+    /** @var TestCase $this */
+    $m = mundoDeCompetencia();
+    $partido = alineacionPartido($m, atributos: ['inicia_en' => '2026-09-13 01:00:01+00']);
+
+    alineacionPeticion($this, 'PUT', "/partidos/$partido/resultado", ['goles_favor' => 3, 'goles_contra' => 1])
+        ->assertStatus(409)
+        ->assertExactJson(['codigo' => 'partido_futuro', 'mensaje' => 'Todavía no se puede capturar el resultado: el partido no ha empezado.', 'errores' => []]);
+    expect(DB::table('partidos')->where('id', $partido)->first())->toMatchArray(['estado' => 'programado', 'goles_favor' => null, 'goles_contra' => null])
+        ->and(DB::table('partidos_historial')->count())->toBe(0);
+});
+
+test('HU-13 (PT-18): a la hora de inicio exacta el resultado se acepta', function () {
+    /** @var TestCase $this */
+    $m = mundoDeCompetencia();
+    $partido = alineacionPartido($m, atributos: ['inicia_en' => '2026-09-13 01:00:00+00']);
+
+    alineacionPeticion($this, 'PUT', "/partidos/$partido/resultado", ['goles_favor' => 0, 'goles_contra' => 0])->assertOk()->assertJsonPath('datos.estado', 'jugado');
+});
+
+test('HU-13 (PT-18, DA-33): en un partido futuro, el estado va antes que la hora de inicio y la hora antes que el rango', function (array $atributos, array $cuerpo, string $codigo) {
+    /** @var TestCase $this */
+    $m = mundoDeCompetencia();
+    $partido = alineacionPartido($m, atributos: ['inicia_en' => '2026-09-20 23:00:00+00', ...$atributos]);
+
+    alineacionPeticion($this, 'PUT', "/partidos/$partido/resultado", $cuerpo)->assertStatus(409)->assertJsonPath('codigo', $codigo);
+})->with([
+    'cancelado' => [['estado' => 'cancelado'], ['goles_favor' => 1, 'goles_contra' => 0], 'partido_no_programado'],
+    'goles fuera de rango' => [[], ['goles_favor' => 100, 'goles_contra' => 0], 'partido_futuro'],
+]);
+
 test('HU-13 (DA-33): goles fuera de rango, negativos o con forma inválida', function (array $cuerpo, int $estado, string $codigo, string $campo) {
     /** @var TestCase $this */
     $m = mundoDeCompetencia();

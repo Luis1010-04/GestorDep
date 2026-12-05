@@ -30,7 +30,8 @@ sin_sesion="${HUMO_TMP}/anonimo.cookies"
 
 # Fechas e instantes relativos al dia de negocio (America/Mexico_City), para que el periodo y la temporada contengan hoy.
 fecha() { php -r 'echo (new DateTimeImmutable("now", new DateTimeZone("America/Mexico_City")))->modify($argv[1])->format("Y-m-d");' -- "$1"; }
-instante() { php -r 'echo (new DateTimeImmutable("today ".$argv[1], new DateTimeZone("America/Mexico_City")))->format(DATE_ATOM);' -- "$1"; }
+# Los partidos son de ayer: el resultado solo se captura desde la hora de inicio del partido (PT-18).
+instante_de_ayer() { php -r 'echo (new DateTimeImmutable("yesterday ".$argv[1], new DateTimeZone("America/Mexico_City")))->format(DATE_ATOM);' -- "$1"; }
 hoy=$(fecha "+0 days")
 matricula="HUMO-H6-001"
 
@@ -113,7 +114,7 @@ metricas() {
 captura_de_f() { printf '{"jugador_id":"%s","minutos":90,"fue_titular":true,"tarjetas_amarillas":0,"tarjetas_rojas":0,"calificacion_general":4,"observacion":"Humo H6","metricas":%s}' "$f" "$(metricas goles asistencias tiros_a_porteria)"; }
 for hora in 08:00 10:00 12:00 14:00 16:00; do
     humo_peticion "$e1" POST "/api/v1/equipos/$equipo_a/partidos" \
-        "{\"inicia_en\":\"$(instante "$hora")\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"tipo\":\"amistoso\",\"condicion\":\"local\"}"
+        "{\"inicia_en\":\"$(instante_de_ayer "$hora")\",\"lugar_id\":\"$lugar\",\"rival_id\":\"$rival\",\"tipo\":\"amistoso\",\"condicion\":\"local\"}"
     humo_paso 3 "E1 crea el partido de las $hora" 201
     partido=$(humo_campo datos.id)
     humo_peticion "$e1" POST "/api/v1/partidos/$partido/convocatoria" "{\"jugador_id\":\"$f\"}"

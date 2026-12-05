@@ -76,14 +76,18 @@ final class Partido
     }
 
     /**
-     * El resultado pasa el partido a `jugado`; un partido jugado o cancelado no lo admite (§3.4). Primero el estado y
-     * después el rango, con `goles_favor` antes que `goles_contra` (DA-33).
+     * El resultado pasa el partido a `jugado`; un partido jugado o cancelado no lo admite (§3.4), y uno que todavía no
+     * empieza tampoco (PT-18): HU-13 captura el resultado de un partido finalizado. Primero el estado, después la hora
+     * de inicio y al final el rango, con `goles_favor` antes que `goles_contra` (DA-33).
      *
-     * @throws PartidoNoProgramado|ValorFueraDeRango
+     * @throws PartidoNoProgramado|PartidoFuturo|ValorFueraDeRango
      */
     public function conResultado(int $golesFavor, int $golesContra, DateTimeImmutable $instante): self
     {
         $this->exigirProgramado();
+        if ($instante < $this->iniciaEn) {
+            throw new PartidoFuturo;
+        }
         foreach (['goles_favor' => $golesFavor, 'goles_contra' => $golesContra] as $campo => $goles) {
             if ($goles < self::GOLES_MINIMOS || $goles > self::GOLES_MAXIMOS) {
                 throw new ValorFueraDeRango($campo);

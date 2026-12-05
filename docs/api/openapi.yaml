@@ -4439,7 +4439,9 @@ paths:
       summary: Captura el resultado de un partido programado
       description: >-
         Solo entrenadores del equipo del partido (HU-13). El partido pasa a jugado. Un partido jugado o cancelado no
-        admite resultado (409); el resultado no se corrige (§2.3). Primero el estado y despues el rango (DA-33).
+        admite resultado (409); el resultado no se corrige (§2.3). Tampoco lo admite un partido que todavia no empieza:
+        el resultado se captura desde la hora de inicio (inicia_en) del partido (409, PT-18). Primero el estado, despues
+        la hora de inicio y al final el rango (DA-33).
       tags: [Partidos]
       parameters:
         - name: partido
@@ -4494,7 +4496,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: El partido no esta programado (partido_no_programado).
+          description: >-
+            El partido no esta programado (partido_no_programado) o todavia no empieza (partido_futuro).
           content:
             application/json:
               schema:

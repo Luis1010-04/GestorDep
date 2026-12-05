@@ -6,6 +6,7 @@ use Src\Compartido\Dominio\Identificador;
 use Src\Compartido\Dominio\Instante;
 use Src\Compartido\Dominio\Reloj;
 use Src\Competencia\Dominio\Partido;
+use Src\Competencia\Dominio\PartidoFuturo;
 use Src\Competencia\Dominio\PartidoNoProgramado;
 use Src\Competencia\Dominio\RepositorioDePartidos;
 use Src\Competencia\Dominio\ValorFueraDeRango;
@@ -22,7 +23,7 @@ final class CapturarResultado
         private readonly Reloj $reloj,
     ) {}
 
-    /** @throws RecursoNoEncontrado|PartidoNoProgramado|ValorFueraDeRango */
+    /** @throws RecursoNoEncontrado|PartidoNoProgramado|PartidoFuturo|ValorFueraDeRango */
     public function ejecutar(Identificador $partidoId, int $golesFavor, int $golesContra): Partido
     {
         $anterior = $this->buscarPartido->ejecutar($partidoId);
