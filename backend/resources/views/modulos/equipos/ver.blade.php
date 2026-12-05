@@ -160,6 +160,13 @@
                                         <option value="propio">{{ __('interfaz.equipos.modo_propio') }}</option>
                                     </select>
                                 </div>
+                                <div class="col-sm-6 col-lg-4" data-plantilla>
+                                    <label for="plantilla-umbral" class="form-label">{{ __('interfaz.equipos.plantilla_umbral') }}</label>
+                                    <select class="form-select" id="plantilla-umbral" name="plantilla_id" data-opcional>
+                                        <option value="">{{ __('interfaz.equipos.plantilla_de_fabrica') }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" data-error-de="plantilla_id"></div>
+                                </div>
                                 <div class="col-sm-6 col-lg-4" data-valor-propio hidden>
                                     <label for="calificacion-minima-umbral" class="form-label">{{ __('interfaz.equipos.calificacion_minima') }}</label>
                                     <input type="text" inputmode="decimal" class="form-control" id="calificacion-minima-umbral" name="calificacion_minima" autocomplete="off" disabled>
@@ -469,6 +476,7 @@
     <script src="/assets/js/comun/fechas.js"></script>
     <script src="/assets/js/comun/partidos.js"></script>
     <script src="/assets/js/comun/convocar.js"></script>
+    <script src="/assets/js/comun/posiciones.js"></script>
     <script src="/assets/js/modulos/equipos/ver.js"></script>
     <script src="/assets/js/modulos/equipos/entrenamientos.js"></script>
     <script src="/assets/js/modulos/equipos/partidos.js"></script>

@@ -5,10 +5,12 @@
  *   porque el resultado se puede registrar en la pestaña Partido.
  * - Se ofrecen los convocados a los que el usuario aún no les capturó; sus nombres salen de la vista de la convocatoria,
  *   porque la convocatoria y el rendimiento no traen datos del jugador (DA-29).
- * - Métricas: se ofrecen todas las del catálogo y se envían solo las que tienen valor. Mientras ninguna ruta publique el
- *   catálogo de cada posición (PB-01), no se sabe cuáles son de la del jugador: la API lo decide
- *   (metrica_no_aplica_a_posicion, metrica_obligatoria_faltante; decisión del responsable del 04/12/2026). Los errores
- *   metricas.N van junto a la métrica que se envió en la posición N.
+ * - Métricas (FRONT-POSICIONES, PB-01): se ven solo las de la posición del jugador en el equipo del partido, en el orden
+ *   de esa posición; es la posición con que la API valida la captura (DD-05). Esa posición sale de Jugador.equipos[] (GET
+ *   /jugadores del equipo) y se traduce a posicion_id con el catálogo (comun/posiciones.js). La corrección usa la
+ *   posición con que se capturó (posicion_id del rendimiento). Sin jugador elegido no se ve ninguna; si no se conoce su
+ *   posición, todas, y la API decide (metrica_no_aplica_a_posicion). Las que se ocultan se vacían, así que solo se
+ *   envían las visibles con valor. Los errores metricas.N van junto a la métrica que se envió en la posición N.
  * - Corregir pide confirmación, no envía jugador_id y reemplaza la lista completa de métricas. La categoría la calcula la
  *   API (RN-06): aquí solo se muestra.
  */
@@ -25,6 +27,7 @@
     var mensajeRendimiento = document.getElementById('mensaje-rendimiento');
     var todosCapturados = document.getElementById('todos-capturados');
     var bloqueDeMetricas = document.getElementById('metricas-rendimiento');
+    var metricasSinJugador = document.getElementById('metricas-sin-jugador');
     var errorDeMetricas = formularioRendimiento.querySelector('[data-error-de="metricas"]');
     var tituloCaptura = document.getElementById('titulo-captura');
     var botonGuardar = formularioRendimiento.querySelector('button[type="submit"]');
@@ -32,6 +35,8 @@
     var textoDeCaptura = tituloCaptura.textContent;
     var textoDeGuardar = botonGuardar.textContent;
     var controlesDeMetrica = [];
+    var campos = [];
+    var posicionDeJugador = {};
     var nombresDeMetrica = {};
     var nombresDeJugador = {};
     var capturados = {};
@@ -84,8 +89,10 @@
                     rango.className = 'form-text';
                     rango.textContent = tr.rango.replace(':minimo', metrica.minimo).replace(':maximo', metrica.maximo);
                     columna.append(etiqueta, control, error, rango);
+                    columna.hidden = true;
                     bloqueDeMetricas.appendChild(columna);
                     controlesDeMetrica.push(control);
+                    campos.push({ control: control, columna: columna, posiciones: metrica.posiciones });
                     nombresDeMetrica[metrica.id] = metrica.nombre;
                 });
             }, function (error) {
@@ -94,6 +101,54 @@
             });
         }
         return metricasCargadas;
+    }
+
+    /**
+     * Solo las métricas de la posición, en su orden (metricas_posicion.orden); las demás se ocultan y se vacían. Sin
+     * jugador elegido no se ve ninguna; con un jugador de posición desconocida (null), todas, en el orden del catálogo.
+     */
+    function mostrarMetricasDe(posicionId) {
+        var sinJugador = formularioRendimiento.elements.jugador_id.value === '';
+        var visibles = [];
+        metricasSinJugador.hidden = !sinJugador;
+        campos.forEach(function (campo) {
+            var enLaPosicion = campo.posiciones.find(function (posicion) {
+                return posicion.posicion_id === posicionId;
+            });
+            var visible = !sinJugador && (posicionId === null || enLaPosicion !== undefined);
+            campo.columna.hidden = !visible;
+            if (!visible) {
+                campo.control.value = '';
+            } else {
+                visibles.push({ columna: campo.columna, orden: enLaPosicion ? enLaPosicion.orden : 0 });
+            }
+        });
+        visibles.sort(function (a, b) {
+            return a.orden - b.orden;
+        }).forEach(function (visible) {
+            bloqueDeMetricas.appendChild(visible.columna);
+        });
+    }
+
+    /** El posicion_id del jugador elegido en el equipo del partido, o null si no se conoce. */
+    function posicionDelElegido() {
+        var elegido = formularioRendimiento.elements.jugador_id.value;
+        return Object.prototype.hasOwnProperty.call(posicionDeJugador, elegido) ? posicionDeJugador[elegido] : null;
+    }
+
+    /** La posición de cada jugador del equipo del partido (Jugador.equipos[]), como posicion_id. */
+    function cargarPosicionesDelEquipo(equipoId) {
+        return Promise.all([
+            window.Posiciones.cargar(),
+            window.Tabla.todas('/jugadores', { 'filtro[equipo_id]': equipoId }, Infinity)
+        ]).then(function (resultados) {
+            posicionDeJugador = {};
+            resultados[1].forEach(function (jugadorDelEquipo) {
+                posicionDeJugador[jugadorDelEquipo.id] = resultados[0].idDeCodigo(window.Posiciones.codigoEnEquipo(jugadorDelEquipo, equipoId));
+            });
+        }, function (error) {
+            window.Avisos.error(error);
+        });
     }
 
     function metricasConValor() {
@@ -143,7 +198,7 @@
             var jugado = partido.estado === 'jugado';
             formularioRendimiento.hidden = !jugado;
             mensajeRendimiento.hidden = jugado;
-            return jugado ? cargarConvocados() : null;
+            return jugado ? Promise.all([cargarConvocados(), cargarPosicionesDelEquipo(partido.equipo_id)]) : null;
         }, function (error) {
             // El 404 ya lo avisa la pestaña Partido (modulos/partidos/ver.js): el partido no está disponible.
             if (error.status !== 404) {
@@ -186,6 +241,7 @@
      */
     function alAbrir() {
         Promise.all([prepararMetricas(), cargarCaptura()]).then(function () {
+            mostrarMetricasDe(enCorreccion ? enCorreccion.posicion_id : posicionDelElegido());
             if (tabla) {
                 tabla.recargar();
             } else {
@@ -211,6 +267,7 @@
     function reiniciar() {
         terminarCorreccion();
         formularioRendimiento.reset();
+        mostrarMetricasDe(null);
         window.Formularios.limpiar(formularioRendimiento);
         window.Formularios.ocultarAviso(avisoRendimiento);
     }
@@ -233,6 +290,7 @@
         rendimiento.metricas.forEach(function (metrica) {
             valores[metrica.metrica_id] = metrica.valor;
         });
+        mostrarMetricasDe(rendimiento.posicion_id);
         controlesDeMetrica.forEach(function (control) {
             control.value = conNombre(valores, control.dataset.metrica, '');
         });
@@ -323,6 +381,10 @@
     });
 
     botonCancelarCorreccion.addEventListener('click', reiniciar);
+
+    formularioRendimiento.elements.jugador_id.addEventListener('change', function () {
+        mostrarMetricasDe(posicionDelElegido());
+    });
 
     document.getElementById('tabla-rendimientos').addEventListener('click', function (evento) {
         var boton = evento.target.closest('.boton-corregir');

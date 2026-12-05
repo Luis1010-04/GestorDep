@@ -6,10 +6,11 @@
  *   es el de un jugador sin posición en el equipo o fuera del alcance (mismo cuerpo); el 409 sin_umbral_aplicable, el de
  *   una posición sin plantilla de fábrica: se avisa en el lugar del dato. El nombre de la plantilla sale de GET
  *   /plantillas-evaluacion.
- * - Fijar el umbral: con la plantilla de fábrica de su posición (cuerpo vacío) o con valores propios (la calificación
- *   mínima va como texto, con hasta dos decimales, y la ventana). Sin selector de plantilla: mientras ninguna ruta
- *   publique el catálogo de cada posición (PB-01), las plantillas no se distinguen. Pide confirmación porque cierra el
- *   umbral vigente; después se recargan el umbral y el desempeño.
+ * - Fijar el umbral: con una plantilla o con valores propios (la calificación mínima va como texto, con hasta dos
+ *   decimales, y la ventana). La plantilla (FRONT-POSICIONES, PB-01): la de fábrica de su posición (opción vacía, cuerpo
+ *   vacío) o una propia de la posición del jugador en este equipo (su arreglo equipos, traducido con comun/posiciones.js,
+ *   y GET /plantillas-evaluacion con filtro[posicion_id]), como plantilla_id; la API rechaza la de otra posición. Pide
+ *   confirmación porque cierra el umbral vigente; después se recargan el umbral y el desempeño.
  */
 (function () {
     'use strict';
@@ -28,6 +29,7 @@
     var avisoUmbral = document.getElementById('aviso-umbral');
     var modo = document.getElementById('modo-umbral');
     var valoresPropios = formularioUmbral.querySelectorAll('[data-valor-propio]');
+    var grupoPlantilla = formularioUmbral.querySelector('[data-plantilla]');
     var jugador = null;
     var nombresDePlantilla = null;
 
@@ -129,8 +131,35 @@
     }
 
     /**
-     * Con la plantilla de fábrica, los valores propios quedan ocultos y deshabilitados, y no se envían (cuerpo vacío).
-     * Se ocultan sin borrarlos (FRONT-PULIDO): al volver a «Valores propios», siguen ahí.
+     * Las plantillas propias de la posición del jugador en el equipo, después de la opción vacía (la de fábrica). Sin
+     * posición conocida solo queda esa: la API responde como corresponda.
+     */
+    function cargarPlantillasDeLaPosicion() {
+        var pedido = jugador;
+        var selector = formularioUmbral.elements.plantilla_id;
+        selector.length = 1;
+        window.Posiciones.cargar().then(function (posiciones) {
+            var posicionId = posiciones.idDeCodigo(pedido.posicion);
+            return posicionId === null ? [] : window.Tabla.todas('/plantillas-evaluacion', { 'filtro[posicion_id]': posicionId }, Infinity);
+        }).then(function (lista) {
+            if (jugador !== pedido) {
+                return;
+            }
+            lista.filter(function (plantilla) {
+                return !plantilla.es_de_fabrica;
+            }).forEach(function (plantilla) {
+                selector.add(new Option(plantilla.nombre, plantilla.id));
+            });
+        }, function (error) {
+            if (jugador === pedido) {
+                window.Avisos.error(error);
+            }
+        });
+    }
+
+    /**
+     * Con una plantilla, los valores propios quedan ocultos y deshabilitados, y no se envían; con valores propios, el
+     * selector de plantilla. Se ocultan sin borrarlos (FRONT-PULIDO): al volver al otro modo, siguen ahí.
      */
     function alCambiarModo() {
         var propio = modo.value === 'propio';
@@ -139,15 +168,22 @@
         valoresPropios.forEach(function (grupo) {
             grupo.hidden = !propio;
         });
+        formularioUmbral.elements.plantilla_id.disabled = propio;
+        grupoPlantilla.hidden = propio;
         window.Formularios.limpiar(formularioUmbral);
         window.Formularios.ocultarAviso(avisoUmbral);
     }
 
     function abrir(fila) {
-        jugador = { id: fila.id, nombre: fila.apellidos + ', ' + fila.nombres };
+        jugador = {
+            id: fila.id,
+            nombre: fila.apellidos + ', ' + fila.nombres,
+            posicion: window.Posiciones.codigoEnEquipo(fila, seccion.dataset.equipo)
+        };
         document.getElementById('jugador-del-rendimiento').textContent = jugador.nombre;
         formularioUmbral.reset();
         alCambiarModo();
+        cargarPlantillasDeLaPosicion();
         tarjeta.hidden = false;
         document.getElementById('cerrar-rendimiento').focus();
         cargarCriterio();

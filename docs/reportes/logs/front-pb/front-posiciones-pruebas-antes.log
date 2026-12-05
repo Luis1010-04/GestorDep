@@ -1,0 +1,242 @@
+# FRONT-POSICIONES: pruebas antes de implementar — 2026-12-05 14:29:50 UTC, commit base 59f3733
+
+  ⨯⨯⨯⨯⨯⨯⨯...⨯.⨯....⨯..⨯.
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRON…  FileNotFoundException   
+  File does not exist at path /var/www/html/public/assets/js/comun/posiciones.js.
+
+  at vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem.php:62
+     58▕         if ($this->isFile($path)) {
+     59▕             return $lock ? $this->sharedGet($path) : file_get_contents($path);
+     60▕         }
+     61▕ 
+  ➜  62▕         throw new FileNotFoundException("File does not exist at path {$path}.");
+     63▕     }
+     64▕ 
+     65▕     /**
+     66▕      * Get the contents of a file as decoded JSON.
+
+      +2 vendor frames 
+  3   tests/Feature/Web/PosicionesWebTest.php:87
+  4   tests/Feature/Web/PosicionesWebTest.php:114
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 2: la pest…   
+  .//div[@id="tarjeta-alineacion"]
+Failed asserting that null is an instance of class DOMElement.
+
+  at tests/Feature/Web/PosicionesWebTest.php:46
+     42▕ function nodoDePosicionesWeb(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     43▕ {
+     44▕     $resultado = $xpath->query($consulta, $contexto);
+     45▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  46▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     47▕ 
+     48▕     /** @var DOMElement $nodo */
+     49▕     return $nodo;
+     50▕ }
+
+  1   tests/Feature/Web/PosicionesWebTest.php:46
+  2   tests/Feature/Web/PosicionesWebTest.php:145
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 3: la alin…   
+  Expected: /*\n
+   * Un partido (FRONT-R7c, entrenador): GET y PATCH /partidos/{partido} (HU-12), PUT /partidos/{partido}/resultado (HU-13),\n
+   * GET y POST /partidos/{partido}/convocatoria, DELETE /convocatorias/{convocatoria} y GET\n
+  ... (340 more lines)
+
+  To contain: tarjetaAlineacion.hidden = !programado;
+
+  at tests/Feature/Web/PosicionesWebTest.php:160
+    156▕ 
+    157▕ test('FRONT-POSICIONES 3: la alineación arma una fila por convocado con su posición (del catálogo) y su rol (los del contrato); envía solo los convocados con posición o rol, como jugador_id, posicion_id y rol_alineacion, y quien queda sin ninguno sale de la alineación; los errores alineacion.N van en la fila N; tras guardar se pintan la convocatoria que responde la API y la tabla; solo mientras está programado (R7c, HU-13, partido_no_programado)', function () {
+    158▕     $script = scriptDePosicionesWeb('modulos/partidos/ver.js');
+    159▕ 
+  ➜ 160▕     expect($script)->toContain('tarjetaAlineacion.hidden = !programado;')
+    161▕         ->and($script)->toContain('pintarAlineacion(listas[1]);')
+    162▕         ->and($script)->toContain('fila.dataset.jugador = convocatoria.jugador_id;')
+    163▕         ->and($script)->toContain("posiciones.lista.map(function (posicion) { return [posicion.id, posicion.nombre]; })")
+    164▕         ->and($script)->toContain("['titular', 'suplente'].map(function (rol) { return [rol, tc.roles_alineacion[rol]]; })")
+
+  1   tests/Feature/Web/PosicionesWebTest.php:160
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 4: la pági…   
+  //form[@id="formulario-plantilla"]
+Failed asserting that null is an instance of class DOMElement.
+
+  at tests/Feature/Web/PosicionesWebTest.php:46
+     42▕ function nodoDePosicionesWeb(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     43▕ {
+     44▕     $resultado = $xpath->query($consulta, $contexto);
+     45▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  46▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     47▕ 
+     48▕     /** @var DOMElement $nodo */
+     49▕     return $nodo;
+     50▕ }
+
+  1   tests/Feature/Web/PosicionesWebTest.php:46
+  2   tests/Feature/Web/PosicionesWebTest.php:183
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 5: al fija…   
+  //form[@id="formulario-umbral"]//div[@data-plantilla]
+Failed asserting that null is an instance of class DOMElement.
+
+  at tests/Feature/Web/PosicionesWebTest.php:46
+     42▕ function nodoDePosicionesWeb(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     43▕ {
+     44▕     $resultado = $xpath->query($consulta, $contexto);
+     45▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  46▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     47▕ 
+     48▕     /** @var DOMElement $nodo */
+     49▕     return $nodo;
+     50▕ }
+
+  1   tests/Feature/Web/PosicionesWebTest.php:46
+  2   tests/Feature/Web/PosicionesWebTest.php:200
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 6: la capt…   
+  //form[@id="formulario-rendimiento"]//div[@id="metricas-sin-jugador"]
+Failed asserting that null is an instance of class DOMElement.
+
+  at tests/Feature/Web/PosicionesWebTest.php:46
+     42▕ function nodoDePosicionesWeb(DOMXPath $xpath, string $consulta, ?DOMNode $contexto = null): DOMElement
+     43▕ {
+     44▕     $resultado = $xpath->query($consulta, $contexto);
+     45▕     $nodo = $resultado === false ? null : $resultado->item(0);
+  ➜  46▕     expect($nodo)->toBeInstanceOf(DOMElement::class, $consulta);
+     47▕ 
+     48▕     /** @var DOMElement $nodo */
+     49▕     return $nodo;
+     50▕ }
+
+  1   tests/Feature/Web/PosicionesWebTest.php:46
+  2   tests/Feature/Web/PosicionesWebTest.php:223
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\PosicionesWebTest > FRONT-POSICIONES 7: los tex…   
+  Expecting 'interfaz.partidos.alineacion_titulo' not to be 'interfaz.partidos.alineacion_titulo'.
+
+  at tests/Feature/Web/PosicionesWebTest.php:246
+    242▕         'interfaz.js.competencia.campos_alineacion.posicion_id', 'interfaz.js.competencia.campos_alineacion.rol_alineacion',
+    243▕         'interfaz.js.competencia.posicion_no_disponible', 'interfaz.js.rendimiento.plantilla_creada',
+    244▕     ];
+    245▕     foreach ($claves as $clave) {
+  ➜ 246▕         expect(__($clave))->not->toBe($clave);
+    247▕     }
+    248▕ });
+    249▕
+
+  1   tests/Feature/Web/PosicionesWebTest.php:246
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\RendimientoTest > FRONT-R8a 4: las plantillas m…   
+  Failed asserting that two arrays are identical.
+   Array &0 [
+       0 => 'nombre',
+  -    1 => 'posicion_id',
+  -    2 => 'calificacion_minima',
+  -    3 => 'ventana_partidos',
+  -    4 => 'es_de_fabrica',
+  +    1 => 'calificacion_minima',
+  +    2 => 'ventana_partidos',
+  +    3 => 'es_de_fabrica',
+   ]
+  
+
+  at tests/Feature/Web/RendimientoTest.php:145
+    141▕     $metricas = nodoDeRendimiento($xpath, '//table[@id="tabla-metricas"]');
+    142▕     $script = scriptDeRendimiento('modulos/plantillas/index.js');
+    143▕ 
+    144▕     expect($plantillas->getAttribute('data-endpoint'))->toBe('GET /plantillas-evaluacion')
+  ➜ 145▕         ->and(atributosDeRendimiento($xpath, './/th', 'data-campo', $plantillas))->toBe(['nombre', 'posicion_id', 'calificacion_minima', 'ventana_partidos', 'es_de_fabrica'])
+    146▕         ->and(atributosDeRendimiento($xpath, './/*[@data-orden]', 'data-orden', $plantillas))->toBe([])
+    147▕         ->and($metricas->getAttribute('data-endpoint'))->toBe('GET /metricas')
+    148▕         ->and(atributosDeRendimiento($xpath, './/th', 'data-campo', $metricas))->toBe(['nombre', 'tipo_dato', 'minimo', 'maximo'])
+    149▕         ->and(atributosDeRendimiento($xpath, '//form', 'id'))->toBe(['formulario-plantilla'])
+
+  1   tests/Feature/Web/RendimientoTest.php:145
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\RendimientoTest > FRONT-R8a 6: la captura arma…    
+  Expected: /*\n
+   * Rendimientos de un partido (FRONT-R8a, entrenador), en la pestaña Rendimientos de la página del partido: GET /metricas,\n
+   * GET y POST /partidos/{partido}/rendimientos y PATCH /rendimientos/{rendimiento} (HU-14). La API autoriza y valida.\n
+  ... (338 more lines)
+
+  To contain: campos.push({ control: control, columna: columna, posiciones: metrica.posiciones });
+
+  at tests/Feature/Web/RendimientoTest.php:192
+    188▕     expect($script)->toContain("window.Api.solicitar('GET', '/metricas')")
+    189▕         ->and($script)->toMatch('/function metricasConValor\(\) \{\s*return controlesDeMetrica\.filter\(function \(control\) \{\s*return control\.value !== \'\';\s*\}\);\s*\}/')
+    190▕         ->and($script)->toContain('return { metrica_id: control.dataset.metrica, valor: Number(control.value) };')
+    191▕         ->and($script)->toContain('datos.observacion = datos.observacion || null;')
+  ➜ 192▕         ->and($script)->toContain('campos.push({ control: control, columna: columna, posiciones: metrica.posiciones });');
+    193▕ });
+    194▕ 
+    195▕ test('FRONT-R8a 7: los errores de las métricas se muestran junto a la métrica enviada en esa posición (metricas.N.valor y metricas.N.metrica_id) y la obligatoria faltante junto al bloque de métricas; el resto, como en los demás formularios (CA-FOR-002, metrica_no_aplica_a_posicion, metrica_obligatoria_faltante)', function () {
+    196▕     $script = scriptDeRendimiento('modulos/partidos/rendimientos.js');
+
+  1   tests/Feature/Web/RendimientoTest.php:192
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\RendimientoTest > FRONT-R8a 11: en la página de…   
+  Failed asserting that two arrays are identical.
+           1 => 'select',
+       ],
+       1 => Array &2 [
+  -        0 => 'plantilla_id',
+  -        1 => 'select',
+  -    ],
+  -    2 => Array &3 [
+           0 => 'calificacion_minima',
+           1 => 'text',
+       ],
+  -    3 => Array &4 [
+  +    2 => Array &3 [
+           0 => 'ventana_partidos',
+           1 => 'number',
+       ],
+   ]
+  
+
+  at tests/Feature/Web/RendimientoTest.php:250
+    246▕         ->and(atributosDeRendimiento($xpath, './/dd[@data-campo]', 'data-campo', $umbral))->toBe([
+    247▕             'origen', 'plantilla_id', 'calificacion_minima', 'ventana_partidos', 'vigente_desde',
+    248▕         ])
+    249▕         ->and($formulario->getAttribute('data-endpoint'))->toBe('PUT /equipos/{equipo}/jugadores/{jugador}/umbral')
+  ➜ 250▕         ->and(controlesDeRendimiento($xpath, 'formulario-umbral'))->toBe([['', 'select'], ['plantilla_id', 'select'], ['calificacion_minima', 'text'], ['ventana_partidos', 'number']])
+    251▕         ->and(atributosDeRendimiento($xpath, '//select[@id="modo-umbral"]/option', 'value'))->toBe(['plantilla', 'propio'])
+    252▕         ->and(nodoDeRendimiento($xpath, '//input[@name="calificacion_minima"]')->getAttribute('inputmode'))->toBe('decimal')
+    253▕         ->and(scriptDeRendimiento('modulos/equipos/ver.js'))->toContain('<button type="button" class="btn btn-sm btn-outline-secondary boton-rendimiento"');
+    254▕ });
+
+  1   tests/Feature/Web/RendimientoTest.php:250
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\Web\RendimientoTest > FRONT-R8a 14: cada página car…   
+  /rendimiento/plantillas
+Failed asserting that true is false.
+
+  at tests/Feature/Web/RendimientoTest.php:285
+    281▕     foreach ($casos as $ruta => $archivos) {
+    282▕         $html = paginaDeRendimiento($this, $ruta);
+    283▕         $orden = array_map(fn (string $archivo) => strpos($html, '<script src="'.$archivo.'"></script>'), $archivos);
+    284▕ 
+  ➜ 285▕         expect(in_array(false, $orden, true))->toBeFalse($ruta)
+    286▕             ->and($orden)->toBe(collect($orden)->sort()->values()->all(), $ruta);
+    287▕     }
+    288▕ });
+    289▕
+
+  1   tests/Feature/Web/RendimientoTest.php:285
+
+
+  Tests:    11 failed, 11 passed (142 assertions)
+  Duration: 4.49s
+

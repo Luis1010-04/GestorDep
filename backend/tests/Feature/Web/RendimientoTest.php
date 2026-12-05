@@ -132,7 +132,7 @@ test('FRONT-R8a 3: los pendientes muestran fecha, equipo (por su nombre) y convo
         ->and($script)->not->toContain('descargas: false');
 });
 
-test('FRONT-R8a 4: las plantillas muestran nombre, calificación mínima, ventana y si son de fábrica, con descarga; no hay formulario para crearlas ni columna de posición, porque no hay catálogo de posiciones (PB-01); las métricas son un catálogo de consulta en modo cliente sin descarga (HU-15, plan R8a)', function () {
+test('FRONT-R8a 4: las plantillas muestran nombre, posición, calificación mínima, ventana y si son de fábrica, con descarga; el único formulario es el de crearlas (enmienda FRONT-POSICIONES: llegó el catálogo de posiciones, PB-01); las métricas son un catálogo de consulta en modo cliente sin descarga (HU-15, plan R8a)', function () {
     /** @var TestCase $this */
     usuarioDeRendimiento($this);
     $html = paginaDeRendimiento($this, '/rendimiento/plantillas');
@@ -142,12 +142,11 @@ test('FRONT-R8a 4: las plantillas muestran nombre, calificación mínima, ventan
     $script = scriptDeRendimiento('modulos/plantillas/index.js');
 
     expect($plantillas->getAttribute('data-endpoint'))->toBe('GET /plantillas-evaluacion')
-        ->and(atributosDeRendimiento($xpath, './/th', 'data-campo', $plantillas))->toBe(['nombre', 'calificacion_minima', 'ventana_partidos', 'es_de_fabrica'])
+        ->and(atributosDeRendimiento($xpath, './/th', 'data-campo', $plantillas))->toBe(['nombre', 'posicion_id', 'calificacion_minima', 'ventana_partidos', 'es_de_fabrica'])
         ->and(atributosDeRendimiento($xpath, './/*[@data-orden]', 'data-orden', $plantillas))->toBe([])
         ->and($metricas->getAttribute('data-endpoint'))->toBe('GET /metricas')
         ->and(atributosDeRendimiento($xpath, './/th', 'data-campo', $metricas))->toBe(['nombre', 'tipo_dato', 'minimo', 'maximo'])
-        ->and(cuentaDeRendimiento($xpath, '//form'))->toBe(0)
-        ->and($html)->not->toContain('posicion_id')
+        ->and(atributosDeRendimiento($xpath, '//form', 'id'))->toBe(['formulario-plantilla'])
         ->and(substr_count($script, 'descargas: false'))->toBe(1)
         ->and($script)->toMatch("/window\.Tabla\.crear\(document\.getElementById\('tabla-metricas'\), \{[^}]*datos: metricas,[^}]*descargas: false/")
         ->and($script)->toMatch("/window\.Tabla\.crear\(document\.getElementById\('tabla-plantillas'\), \{\s*ruta: '\/plantillas-evaluacion',/");
@@ -183,15 +182,14 @@ test('FRONT-R8a 5: la página del partido separa en pestañas «Partido» (lo de
         ->and(atributosDeRendimiento($xpath, './/th[@class="no-exportar"]', 'data-campo', $tabla))->toBe(['id']);
 });
 
-test('FRONT-R8a 6: la captura ofrece todas las métricas del catálogo y envía solo las que tienen valor, como metrica_id y valor entero; sin catálogo de posiciones, la API decide cuáles aplican (PB-01, decisión del responsable del 04/12/2026); la observación vacía va como null (HU-14)', function () {
+test('FRONT-R8a 6: la captura arma un campo por métrica del catálogo y envía solo las que tienen valor, como metrica_id y valor entero; la observación vacía va como null (HU-14) (enmienda FRONT-POSICIONES: solo se ven las métricas de la posición del jugador, PB-01, orden del responsable del 05/12/2026)', function () {
     $script = scriptDeRendimiento('modulos/partidos/rendimientos.js');
 
     expect($script)->toContain("window.Api.solicitar('GET', '/metricas')")
         ->and($script)->toMatch('/function metricasConValor\(\) \{\s*return controlesDeMetrica\.filter\(function \(control\) \{\s*return control\.value !== \'\';\s*\}\);\s*\}/')
         ->and($script)->toContain('return { metrica_id: control.dataset.metrica, valor: Number(control.value) };')
         ->and($script)->toContain('datos.observacion = datos.observacion || null;')
-        ->and($script)->not->toContain('posiciones')
-        ->and($script)->not->toContain('posicion_id');
+        ->and($script)->toContain('campos.push({ control: control, columna: columna, posiciones: metrica.posiciones });');
 });
 
 test('FRONT-R8a 7: los errores de las métricas se muestran junto a la métrica enviada en esa posición (metricas.N.valor y metricas.N.metrica_id) y la obligatoria faltante junto al bloque de métricas; el resto, como en los demás formularios (CA-FOR-002, metrica_no_aplica_a_posicion, metrica_obligatoria_faltante)', function () {
@@ -231,7 +229,7 @@ test('FRONT-R8a 10: la tabla de rendimientos muestra el jugador por su nombre, t
         ->and($script)->not->toMatch('/\{ data: \'[^\']*\', orden: \'/');
 });
 
-test('FRONT-R8a 11: en la página del equipo, cada jugador tiene «Rendimiento», que muestra su desempeño y su umbral y permite fijar el umbral con la plantilla de fábrica de su posición o con valores propios; sin selector de plantilla, porque sin catálogo de posiciones no se distinguen (HU-15, HU-16, PB-01)', function () {
+test('FRONT-R8a 11: en la página del equipo, cada jugador tiene «Rendimiento», que muestra su desempeño y su umbral y permite fijar el umbral con una plantilla de su posición o con valores propios (HU-15, HU-16) (enmienda FRONT-POSICIONES: con el catálogo de posiciones hay selector de plantilla, PB-01)', function () {
     /** @var TestCase $this */
     usuarioDeRendimiento($this);
     $xpath = documentoDeRendimiento(paginaDeRendimiento($this, '/plantel/equipos/'.Identificador::generar()->valor()));
@@ -249,7 +247,7 @@ test('FRONT-R8a 11: en la página del equipo, cada jugador tiene «Rendimiento»
             'origen', 'plantilla_id', 'calificacion_minima', 'ventana_partidos', 'vigente_desde',
         ])
         ->and($formulario->getAttribute('data-endpoint'))->toBe('PUT /equipos/{equipo}/jugadores/{jugador}/umbral')
-        ->and(controlesDeRendimiento($xpath, 'formulario-umbral'))->toBe([['', 'select'], ['calificacion_minima', 'text'], ['ventana_partidos', 'number']])
+        ->and(controlesDeRendimiento($xpath, 'formulario-umbral'))->toBe([['', 'select'], ['plantilla_id', 'select'], ['calificacion_minima', 'text'], ['ventana_partidos', 'number']])
         ->and(atributosDeRendimiento($xpath, '//select[@id="modo-umbral"]/option', 'value'))->toBe(['plantilla', 'propio'])
         ->and(nodoDeRendimiento($xpath, '//input[@name="calificacion_minima"]')->getAttribute('inputmode'))->toBe('decimal')
         ->and(scriptDeRendimiento('modulos/equipos/ver.js'))->toContain('<button type="button" class="btn btn-sm btn-outline-secondary boton-rendimiento"');
@@ -270,12 +268,12 @@ test('FRONT-R8a 13: un enlace con #rendimientos abre la pestaña Rendimientos de
     expect(scriptDeRendimiento('modulos/partidos/rendimientos.js'))->toMatch("/if \(window\.location\.hash === '#rendimientos'\) \{\s*botonRendimientos\.click\(\);\s*\}/");
 });
 
-test('FRONT-R8a 14: cada página carga sus scripts en orden: las nuevas, tabla.js y fechas.js antes del suyo; la del partido, rendimientos.js después de ver.js; la del equipo, rendimiento.js después de ver.js (DAF-07, DAF-18)', function () {
+test('FRONT-R8a 14: cada página carga sus scripts en orden: las nuevas, tabla.js y fechas.js antes del suyo; la del partido, rendimientos.js después de ver.js; la del equipo, rendimiento.js después de ver.js (DAF-07, DAF-18) (enmienda FRONT-POSICIONES: plantillas carga formularios.js y posiciones.js, porque ahora crea plantillas)', function () {
     /** @var TestCase $this */
     usuarioDeRendimiento($this);
     $casos = [
         '/rendimiento/pendientes' => ['/assets/js/comun/avisos.js', '/assets/js/comun/tabla.js', '/assets/js/comun/fechas.js', '/assets/js/modulos/pendientes/index.js'],
-        '/rendimiento/plantillas' => ['/assets/js/comun/avisos.js', '/assets/js/comun/tabla.js', '/assets/js/modulos/plantillas/index.js'],
+        '/rendimiento/plantillas' => ['/assets/js/comun/avisos.js', '/assets/js/comun/formularios.js', '/assets/js/comun/tabla.js', '/assets/js/comun/posiciones.js', '/assets/js/modulos/plantillas/index.js'],
         '/partidos/'.Identificador::generar()->valor() => ['/assets/js/comun/fechas.js', '/assets/js/modulos/partidos/ver.js', '/assets/js/modulos/partidos/rendimientos.js'],
         '/plantel/equipos/'.Identificador::generar()->valor() => ['/assets/js/comun/fechas.js', '/assets/js/modulos/equipos/ver.js', '/assets/js/modulos/equipos/rendimiento.js'],
     ];

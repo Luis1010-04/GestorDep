@@ -179,6 +179,8 @@
                                 <thead>
                                     <tr>
                                         <th data-campo="jugador_id">{{ __('interfaz.partidos.jugador') }}</th>
+                                        <th data-campo="posicion_id">{{ __('interfaz.partidos.posicion') }}</th>
+                                        <th data-campo="rol_alineacion">{{ __('interfaz.partidos.rol') }}</th>
                                         <th data-campo="actualizado_en">{{ __('interfaz.partidos.actualizado_en') }}</th>
                                         <th class="no-exportar" data-campo="id">{{ __('interfaz.partidos.acciones') }}</th>
                                     </tr>
@@ -195,6 +197,20 @@
                                     </tr>
                                 </thead>
                             </table>
+                        </div>
+                    </div>
+
+                    <div class="card" id="tarjeta-alineacion" hidden>
+                        <div class="card-body pt-3">
+                            <h2 class="card-title">{{ __('interfaz.partidos.alineacion_titulo') }}</h2>
+                            <p class="text-muted small">{{ __('interfaz.partidos.alineacion_ayuda') }}</p>
+                            <div id="aviso-alineacion" class="alert alert-danger d-none" role="alert"></div>
+                            <form id="formulario-alineacion" data-endpoint="PUT /partidos/{partido}/alineacion" novalidate>
+                                <p class="text-muted" id="alineacion-sin-convocados">{{ __('interfaz.partidos.alineacion_sin_convocados') }}</p>
+                                <div id="filas-alineacion"></div>
+                                <div class="text-danger small mb-2" data-error-de="alineacion"></div>
+                                <button type="submit" class="btn btn-primary" hidden>{{ __('interfaz.partidos.guardar_alineacion') }}</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -252,6 +268,7 @@
                                     <div class="text-danger small" data-error-de="metricas"></div>
                                 </div>
                                 <div class="col-12">
+                                    <div class="form-text" id="metricas-sin-jugador">{{ __('interfaz.rendimientos.metricas_sin_jugador') }}</div>
                                     <div class="row g-2" id="metricas-rendimiento"></div>
                                 </div>
                                 <div class="col-12">
@@ -305,6 +322,7 @@
     <script src="/assets/js/comun/fechas.js"></script>
     <script src="/assets/js/comun/partidos.js"></script>
     <script src="/assets/js/comun/convocar.js"></script>
+    <script src="/assets/js/comun/posiciones.js"></script>
     <script src="/assets/js/modulos/partidos/ver.js"></script>
     <script src="/assets/js/modulos/partidos/rendimientos.js"></script>
 @endpush

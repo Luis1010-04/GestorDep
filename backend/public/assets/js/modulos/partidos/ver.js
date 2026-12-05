@@ -1,8 +1,7 @@
 /*
  * Un partido (FRONT-R7c, entrenador): GET y PATCH /partidos/{partido} (HU-12), PUT /partidos/{partido}/resultado (HU-13),
- * GET y POST /partidos/{partido}/convocatoria, DELETE /convocatorias/{convocatoria} y GET
- * /partidos/{partido}/convocatoria/vista (HU-12, HU-24). Sin alineación: PUT /partidos/{partido}/alineacion pide
- * posicion_id y ninguna ruta publica el catálogo de posiciones (PB-01).
+ * GET y POST /partidos/{partido}/convocatoria, DELETE /convocatorias/{convocatoria}, GET
+ * /partidos/{partido}/convocatoria/vista (HU-12, HU-24) y PUT /partidos/{partido}/alineacion (HU-13; FRONT-POSICIONES).
  * - Datos en la zona de data-zona (comun/fechas.js, DAF-18); lugar, rival, torneo y temporada salen de sus catálogos
  *   (comun/partidos.js) y el equipo de GET /equipos (no hay GET /equipos/{id}, PB-04).
  * - Mientras está programado se modifica, se cancela (irreversible, de peligro), se registra el resultado (pasa a jugado y
@@ -11,6 +10,10 @@
  * - La convocatoria no trae datos del jugador (DA-29): los nombres salen de la vista de los convocados, y uno que no está
  *   en ella se muestra «no disponible». Para convocar se ofrecen los jugadores del equipo que aún no están convocados.
  *   La advertencia jugador_lesionado no impide convocar (RN-18): sale después de guardar, con el nombre del jugador.
+ * - Alineación (mientras está programado): una fila por convocado, con su posición (catálogo de GET /posiciones,
+ *   comun/posiciones.js) y su rol. Se envían solo los convocados con posición o rol; quien queda sin ninguno sale de la
+ *   alineación, como dice el contrato (lista completa). Si falta uno de los dos, la API lo indica en esa fila
+ *   (alineacion.N). Tras guardar se pinta la convocatoria que responde la API.
  */
 (function () {
     'use strict';
@@ -32,8 +35,15 @@
     var formularioConvocar = document.getElementById('formulario-convocar');
     var avisoConvocar = document.getElementById('aviso-convocar');
     var mensajeConvocatoria = document.getElementById('mensaje-convocatoria');
+    var tarjetaAlineacion = document.getElementById('tarjeta-alineacion');
+    var formularioAlineacion = document.getElementById('formulario-alineacion');
+    var avisoAlineacion = document.getElementById('aviso-alineacion');
+    var filasAlineacion = document.getElementById('filas-alineacion');
+    var sinConvocados = document.getElementById('alineacion-sin-convocados');
+    var botonAlineacion = formularioAlineacion.querySelector('button[type="submit"]');
     var partido = null;
     var catalogo = null;
+    var posiciones = null;
     var nombresDeConvocado = {};
     var tablaConvocatoria = null;
     var tablaVista = null;
@@ -78,6 +88,7 @@
         tarjetaResultado.hidden = !programado;
         formularioConvocar.hidden = !programado;
         mensajeConvocatoria.hidden = programado;
+        tarjetaAlineacion.hidden = !programado;
         if (programado) {
             formularioModificar.elements.inicia_en.value = window.Fechas.aEntrada(partido.inicia_en, zona);
             ['lugar_id', 'rival_id', 'torneo_id'].forEach(function (campo) {
@@ -125,9 +136,97 @@
             }).forEach(function (jugador) {
                 selector.add(new Option(jugador.apellidos + ', ' + jugador.nombres + ' (' + jugador.matricula + ')', jugador.id));
             });
+            pintarAlineacion(listas[1]);
         }, function (error) {
             window.Avisos.error(error);
         });
+    }
+
+    /** Un selector de la fila de un convocado: vacío, o una opción [valor, texto] por elemento, con su valor actual. */
+    function selectorDeAlineacion(convocatoria, campo, vacio, opciones) {
+        var columna = document.createElement('div');
+        var etiqueta = document.createElement('label');
+        var selector = document.createElement('select');
+        var error = document.createElement('div');
+        columna.className = 'col-sm-6 col-md-4';
+        etiqueta.className = 'visually-hidden';
+        etiqueta.htmlFor = 'alineacion-' + campo + '-' + convocatoria.jugador_id;
+        etiqueta.textContent = tc.campos_alineacion[campo] + ': ' + nombreDeConvocado(convocatoria.jugador_id);
+        selector.className = 'form-select';
+        selector.id = etiqueta.htmlFor;
+        selector.dataset.campo = campo;
+        selector.add(new Option(vacio, ''));
+        opciones.forEach(function (opcion) {
+            selector.add(new Option(opcion[1], opcion[0]));
+        });
+        selector.value = convocatoria[campo] || '';
+        error.className = 'invalid-feedback';
+        columna.append(etiqueta, selector, error);
+        return columna;
+    }
+
+    /** La fila de un convocado: su nombre, la posición (del catálogo) y el rol (los del contrato). */
+    function filaDeAlineacion(convocatoria) {
+        var fila = document.createElement('div');
+        var nombre = document.createElement('div');
+        fila.className = 'row g-2 align-items-start mb-2';
+        fila.dataset.jugador = convocatoria.jugador_id;
+        nombre.className = 'col-md-4 pt-md-2';
+        nombre.textContent = nombreDeConvocado(convocatoria.jugador_id);
+        fila.append(
+            nombre,
+            selectorDeAlineacion(convocatoria, 'posicion_id', tc.sin_posicion, posiciones.lista.map(function (posicion) { return [posicion.id, posicion.nombre]; })),
+            selectorDeAlineacion(convocatoria, 'rol_alineacion', tc.sin_rol, ['titular', 'suplente'].map(function (rol) { return [rol, tc.roles_alineacion[rol]]; }))
+        );
+        return fila;
+    }
+
+    /** Las filas de la alineación, una por convocado, con su posición y su rol actuales. */
+    function pintarAlineacion(convocatoria) {
+        filasAlineacion.textContent = '';
+        convocatoria.forEach(function (convocado) {
+            filasAlineacion.appendChild(filaDeAlineacion(convocado));
+        });
+        sinConvocados.hidden = convocatoria.length > 0;
+        botonAlineacion.hidden = convocatoria.length === 0;
+    }
+
+    function campoDeFila(fila, campo) {
+        return fila.querySelector('select[data-campo="' + campo + '"]');
+    }
+
+    /** Las filas con posición o rol entran en la alineación; las que no tienen ninguno quedan fuera de ella. */
+    function filasConDatos() {
+        return Array.prototype.filter.call(filasAlineacion.children, function (fila) {
+            return campoDeFila(fila, 'posicion_id').value !== '' || campoDeFila(fila, 'rol_alineacion').value !== '';
+        });
+    }
+
+    function entradaDeAlineacion(fila) {
+        return { jugador_id: fila.dataset.jugador, posicion_id: campoDeFila(fila, 'posicion_id').value, rol_alineacion: campoDeFila(fila, 'rol_alineacion').value };
+    }
+
+    /** Errores alineacion.N en la fila que se envió en la posición N (el del jugador, junto a su posición); el resto, como siempre. */
+    function mostrarErrorDeAlineacion(error, enviadas) {
+        var restantes = [];
+        if (error.status !== 422 && error.status !== 409) {
+            return window.Formularios.mostrarError(formularioAlineacion, avisoAlineacion, error);
+        }
+        error.errores.forEach(function (detalle) {
+            var indice = /^alineacion\.(\d+)\.(jugador_id|posicion_id|rol_alineacion)$/.exec(detalle.campo || '');
+            var fila = indice ? enviadas[Number(indice[1])] : null;
+            var control = fila ? campoDeFila(fila, indice[2] === 'rol_alineacion' ? 'rol_alineacion' : 'posicion_id') : null;
+            if (control) {
+                control.classList.add('is-invalid');
+                control.nextElementSibling.textContent = detalle.mensaje;
+            } else {
+                restantes.push(detalle);
+            }
+        });
+        if (error.errores.length > 0 && restantes.length === 0) {
+            return null;
+        }
+        return window.Formularios.mostrarError(formularioAlineacion, avisoAlineacion, { status: error.status, mensaje: error.mensaje, errores: restantes });
     }
 
     function crearTablas() {
@@ -137,6 +236,8 @@
             titulo: function () { return document.getElementById('titulo-partido').textContent; },
             columnas: [
                 { data: 'jugador_id', texto: nombreDeConvocado },
+                { data: 'posicion_id', texto: function (id) { return id === null ? tc.sin_alineacion : posiciones.nombre(id); } },
+                { data: 'rol_alineacion', texto: function (rol) { return rol === null ? tc.sin_alineacion : tc.roles_alineacion[rol] || rol; } },
                 { data: 'actualizado_en', texto: function (instante) { return window.Fechas.mostrar(instante, zona); } },
                 {
                     data: 'id',
@@ -188,7 +289,14 @@
         return Promise.reject(error);
     });
 
-    Promise.all([catalogos, window.Convocar.preparar()]).then(function () {
+    var catalogoDePosiciones = window.Posiciones.cargar().then(function (cargadas) {
+        posiciones = cargadas;
+    }, function (error) {
+        window.Avisos.error(error);
+        return Promise.reject(error);
+    });
+
+    Promise.all([catalogos, window.Convocar.preparar(), catalogoDePosiciones]).then(function () {
         return window.Api.solicitar('GET', ruta).then(function (respuesta) {
             document.getElementById('contenido-partido').hidden = false;
             pintar(respuesta.datos);
@@ -311,6 +419,28 @@
             })
             .then(function () {
                 window.Formularios.liberar(boton);
+            });
+    });
+
+    formularioAlineacion.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        if (botonAlineacion.disabled) {
+            return;
+        }
+        var enviadas = filasConDatos();
+        window.Formularios.limpiar(formularioAlineacion);
+        window.Formularios.ocultarAviso(avisoAlineacion);
+        window.Formularios.ocupar(botonAlineacion);
+        window.Api.solicitar('PUT', ruta + '/alineacion', { alineacion: enviadas.map(entradaDeAlineacion) })
+            .then(function (respuesta) {
+                pintarAlineacion(respuesta.datos);
+                tablaConvocatoria.recargar();
+                window.Avisos.aviso(tc.alineacion_guardada);
+            }, function (error) {
+                return mostrarErrorDeAlineacion(error, enviadas);
+            })
+            .then(function () {
+                window.Formularios.liberar(botonAlineacion);
             });
     });
 
