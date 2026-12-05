@@ -142,3 +142,22 @@ test('FRONT-AUDITORIA AF-15: «para convocar» y los convocados descargan la dis
             ->and($estatus)->toBeLessThan(strpos($vista, '/assets/js/comun/convocar.js'));
     }
 });
+
+test('FRONT-AUDITORIA AF-07: ningún script sustituye marcadores con String.replace (interpreta $& y similares en los valores de la API); todos usan Tabla.reemplazar, y cada página que lo usa carga tabla.js', function () {
+    $conReplace = collect(File::allFiles(public_path('assets/js')))
+        ->filter(fn ($archivo) => str_contains(File::get($archivo->getPathname()), ".replace(':"))
+        ->map(fn ($archivo) => $archivo->getRelativePathname())
+        ->values()
+        ->all();
+
+    expect($conReplace)->toBe([])
+        ->and(scriptDeAuditoria('comun/tabla.js'))->toContain('window.Tabla = { crear: crear, todas: todas, escapar: escapar, reemplazar: reemplazar };');
+
+    foreach (File::allFiles(resource_path('views')) as $vista) {
+        preg_match_all('~<script src="(/assets/js/[^"]+)"~', File::get($vista->getPathname()), $scripts);
+        $usaReemplazar = collect($scripts[1])->contains(fn (string $script) => str_contains(File::get(public_path($script)), 'window.Tabla.reemplazar('));
+        if ($usaReemplazar) {
+            expect(in_array('/assets/js/comun/tabla.js', $scripts[1], true))->toBeTrue($vista->getRelativePathname());
+        }
+    }
+});

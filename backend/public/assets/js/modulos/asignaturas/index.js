@@ -61,7 +61,7 @@
         }
         var fila = lista.dt.row(botonEliminar.closest('tr')).data();
         window.Avisos.confirmar({
-            titulo: ta.eliminar_asignatura_titulo.replace(':clave', fila.clave).replace(':nombre', fila.nombre),
+            titulo: window.Tabla.reemplazar(ta.eliminar_asignatura_titulo, { clave: fila.clave, nombre: fila.nombre }),
             texto: ta.eliminar_texto,
             boton: ta.eliminar_boton,
             peligro: true

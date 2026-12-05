@@ -137,11 +137,11 @@ test('FRONT-R7a 7: cada página de competencia carga SweetAlert2, avisos, formul
     }
 });
 
-test('FRONT-R7a 8: eliminar un lugar, un rival, una temporada o un torneo pide confirmación de peligro antes del DELETE, porque es un borrado lógico sin forma de restaurarlo (CA-FOR-003)', function () {
+test('FRONT-R7a 8: eliminar un lugar, un rival, una temporada o un torneo pide confirmación de peligro antes del DELETE, porque es un borrado lógico sin forma de restaurarlo (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el objeto de la confirmación puede llevar dentro el de Tabla.reemplazar)', function () {
     $rutas = ['lugares' => 'lugares', 'rivales' => 'rivales', 'temporadas' => 'temporadas', 'torneos' => 'torneos'];
 
     foreach ($rutas as $catalogo => $ruta) {
         expect(File::get(public_path('assets/js/modulos/'.$catalogo.'/index.js')))
-            ->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'DELETE', '\/".$ruta."\/'/");
+            ->toMatch("/window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'DELETE', '\/".$ruta."\/'/");
     }
 });

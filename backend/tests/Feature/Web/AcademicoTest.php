@@ -158,14 +158,14 @@ test('FRONT-R5a 7: cada página académica carga SweetAlert2, avisos, formulario
     }
 });
 
-test('FRONT-R5a 8: eliminar periodo y asignatura piden confirmación de peligro y definir el criterio pide confirmación antes de llamar a la API (CA-FOR-003; enmienda FRONT-R5b: la confirmación es la más cercana antes de la escritura)', function () {
+test('FRONT-R5a 8: eliminar periodo y asignatura piden confirmación de peligro y definir el criterio pide confirmación antes de llamar a la API (CA-FOR-003; enmienda FRONT-R5b: la confirmación es la más cercana antes de la escritura; enmienda FRONT-AUDITORIA, AF-07: el objeto de la confirmación puede llevar dentro el de Tabla.reemplazar)', function () {
     $periodos = File::get(public_path('assets/js/modulos/periodos/index.js'));
     $asignaturas = File::get(public_path('assets/js/modulos/asignaturas/index.js'));
     $materia = File::get(public_path('assets/js/modulos/materias/ver.js'));
-    $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
+    $confirmacion = "window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
 
-    expect($periodos)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)[\s\S]*?'DELETE', '\/periodos-escolares\/'/")
-        ->and($asignaturas)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)[\s\S]*?'DELETE', '\/asignaturas\/'/")
+    expect($periodos)->toMatch("/window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)[\s\S]*?'DELETE', '\/periodos-escolares\/'/")
+        ->and($asignaturas)->toMatch("/window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)[\s\S]*?'DELETE', '\/asignaturas\/'/")
         ->and($materia)->toMatch('/'.$confirmacion."'PUT', ruta \+ '\/criterio'/");
 });
 
@@ -242,9 +242,9 @@ test('FRONT-R5b 4: la ficha del jugador suma la pestaña Historial académico, s
         ->and($ficha)->toContain(e(__('interfaz.jugadores.pestanas.historial')));
 });
 
-test('FRONT-R5b 5: corregir una calificación o una asistencia pide confirmación antes de llamar a la API (CA-FOR-003)', function () {
+test('FRONT-R5b 5: corregir una calificación o una asistencia pide confirmación antes de llamar a la API (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el objeto de la confirmación puede llevar dentro el de Tabla.reemplazar)', function () {
     $materia = File::get(public_path('assets/js/modulos/materias/ver.js'));
-    $confirmacion = "window\.Avisos\.confirmar\(\{[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
+    $confirmacion = "window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}(?:(?!window\.Avisos\.confirmar)[\s\S])*?";
 
     expect($materia)->toMatch('/'.$confirmacion."'PATCH', '\/calificaciones\/'/")
         ->and($materia)->toMatch('/'.$confirmacion."'PATCH', '\/asistencias-clase\/'/");

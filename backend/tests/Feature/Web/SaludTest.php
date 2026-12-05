@@ -64,10 +64,13 @@ function controlesDeSalud(DOMXPath $xpath, string $id): array
     return $controles;
 }
 
-/** La acción confirma con ese título y, solo si el usuario acepta, envía la solicitud (sin otro bloque en medio). */
+/**
+ * La acción confirma con ese título y, solo si el usuario acepta, envía la solicitud (sin otro bloque en medio). Enmienda
+ * FRONT-AUDITORIA, AF-07: el título puede armarse con Tabla.reemplazar, que lleva un objeto dentro de la confirmación.
+ */
 function confirmaAntesDeEnviar(string $script, string $titulo, string $solicitud): bool
 {
-    return preg_match('/titulo: '.$titulo.'[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'.$solicitud.'/', $script) === 1;
+    return preg_match('/titulo: (?:window\.Tabla\.reemplazar\()?'.$titulo.'(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'.$solicitud.'/', $script) === 1;
 }
 
 function scriptDeLaFicha(): string
@@ -150,11 +153,11 @@ test('FRONT-R8b 4: las tablas de lesiones y de los tres historiales de salud no 
         ->and($script)->toContain("historialDeSalud('tabla-historial-lesiones', '/historial/lesiones', 'historial-de-lesiones')");
 });
 
-test('FRONT-R8b 5: descartar un aviso (de peligro), confirmarlo, cambiar el estado oficial, dar de alta y corregir una lesión piden confirmación antes de enviar (CA-FOR-003, HU-20, HU-30)', function () {
+test('FRONT-R8b 5: descartar un aviso (de peligro), confirmarlo, cambiar el estado oficial, dar de alta y corregir una lesión piden confirmación antes de enviar (CA-FOR-003, HU-20, HU-30) (enmienda FRONT-AUDITORIA, AF-07: los títulos de descartar y cambiar el estado se arman con Tabla.reemplazar)', function () {
     $script = scriptDeLaFicha();
 
     expect(confirmaAntesDeEnviar($script, 'te\.descartar_titulo', "'POST', '\/avisos-lesion\/' \+ encodeURIComponent\(avisoElegido\.id\) \+ '\/descarte'"))->toBeTrue('descartar')
-        ->and($script)->toMatch('/titulo: te\.descartar_titulo[^}]*peligro: true/')
+        ->and($script)->toMatch('/titulo: window\.Tabla\.reemplazar\(te\.descartar_titulo(?:[^{}]|\{[^{}]*\})*peligro: true/')
         ->and(confirmaAntesDeEnviar($script, 'te\.confirmar_aviso_titulo', "'POST', '\/avisos-lesion\/' \+ encodeURIComponent\(avisoElegido\.id\) \+ '\/confirmacion'"))->toBeTrue('confirmar')
         ->and(confirmaAntesDeEnviar($script, 'te\.cambiar_estado_titulo', "'PATCH', ruta \+ '\/estado-disponibilidad'"))->toBeTrue('cambiar estado')
         ->and(confirmaAntesDeEnviar($script, 'te\.alta_titulo', "'POST', ruta \+ '\/estado-disponibilidad\/alta'"))->toBeTrue('alta')

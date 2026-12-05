@@ -46,7 +46,7 @@
     function textoDeEstado(estado) {
         var partes = [te.estados[estado.estado]];
         if (estado.fecha_estimada_regreso) {
-            partes.push(te.regreso.replace(':fecha', estado.fecha_estimada_regreso));
+            partes.push(window.Tabla.reemplazar(te.regreso, { fecha: estado.fecha_estimada_regreso }));
         }
         if (estado.requiere_actualizacion) {
             partes.push(te.requiere_actualizacion);

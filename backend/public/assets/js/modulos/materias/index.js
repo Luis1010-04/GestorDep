@@ -39,7 +39,7 @@
             {
                 data: 'criterio_aplicado',
                 texto: function (criterio) {
-                    return ta.criterio_valor.replace(':valor', criterio.calificacion_minima).replace(':ambito', ta.ambitos[criterio.ambito] || criterio.ambito);
+                    return window.Tabla.reemplazar(ta.criterio_valor, { valor: criterio.calificacion_minima, ambito: ta.ambitos[criterio.ambito] || criterio.ambito });
                 }
             },
             {

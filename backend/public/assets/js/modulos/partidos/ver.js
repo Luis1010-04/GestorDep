@@ -274,7 +274,7 @@
         enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
         window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(equipoId)).then(function (respuesta) {
             enlace.textContent = respuesta.datos.nombre;
-            document.getElementById('titulo-partido').textContent = tc.titulo_partido.replace(':equipo', respuesta.datos.nombre);
+            document.getElementById('titulo-partido').textContent = window.Tabla.reemplazar(tc.titulo_partido, { equipo: respuesta.datos.nombre });
         }, function (error) {
             if (error.status !== 404) {
                 window.Avisos.error(error);
@@ -374,9 +374,10 @@
         var goles = window.Formularios.datos(formularioResultado);
         window.Avisos.confirmar({
             titulo: tc.resultado_titulo,
-            texto: tc.resultado_texto
-                .replace(':favor', formularioResultado.elements.goles_favor.value || textos.jugadores.sin_dato)
-                .replace(':contra', formularioResultado.elements.goles_contra.value || textos.jugadores.sin_dato),
+            texto: window.Tabla.reemplazar(tc.resultado_texto, {
+                favor: formularioResultado.elements.goles_favor.value || textos.jugadores.sin_dato,
+                contra: formularioResultado.elements.goles_contra.value || textos.jugadores.sin_dato
+            }),
             boton: tc.resultado_boton
         }).then(function (confirmado) {
             if (!confirmado) {
@@ -392,7 +393,7 @@
                     window.Avisos.advertencias(respuesta.advertencias, tc.resultado_registrado);
                 }, function (error) {
                     if (error.status === 409 && error.codigo === 'partido_futuro') {
-                        avisoResultado.textContent = tc.resultado_partido_futuro.replace(':inicio', window.Fechas.mostrar(partido.inicia_en, zona));
+                        avisoResultado.textContent = window.Tabla.reemplazar(tc.resultado_partido_futuro, { inicio: window.Fechas.mostrar(partido.inicia_en, zona) });
                         avisoResultado.classList.remove('d-none');
                         return null;
                     }
@@ -457,7 +458,7 @@
         }
         var convocatoria = tablaConvocatoria.dt.row(boton.closest('tr')).data();
         window.Avisos.confirmar({
-            titulo: tc.quitar_titulo.replace(':jugador', nombreDeConvocado(convocatoria.jugador_id)),
+            titulo: window.Tabla.reemplazar(tc.quitar_titulo, { jugador: nombreDeConvocado(convocatoria.jugador_id) }),
             texto: tc.quitar_texto,
             boton: tc.quitar_boton,
             peligro: true

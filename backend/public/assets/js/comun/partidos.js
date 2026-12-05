@@ -16,7 +16,7 @@
 
     /** «Torneo (Temporada)», en los datos del partido y en las opciones del selector. */
     function nombreDeTorneo(torneo, temporada) {
-        return tc.torneo_con_temporada.replace(':torneo', torneo).replace(':temporada', temporada);
+        return window.Tabla.reemplazar(tc.torneo_con_temporada, { torneo: torneo, temporada: temporada });
     }
 
     function porId(elementos) {

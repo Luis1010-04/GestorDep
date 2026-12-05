@@ -166,7 +166,7 @@ test('FRONT-R7b 5: la pestaña Asistencia muestra el resumen del equipo y el det
         ]);
 });
 
-test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entrenamientos/{entrenamiento}; marcarlo realizado o cancelado (irreversible; cancelar, de peligro) y corregir una asistencia piden confirmación antes del PATCH (CA-FOR-003)', function () {
+test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entrenamientos/{entrenamiento}; marcarlo realizado o cancelado (irreversible; cancelar, de peligro) y corregir una asistencia piden confirmación antes del PATCH (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el título y el texto de corregir se arman con Tabla.reemplazar)', function () {
     /** @var TestCase $this */
     usuarioDeEntrenamientos($this);
     $xpath = documentoDeEntrenamientos(paginaDelEntrenamiento($this));
@@ -177,7 +177,7 @@ test('FRONT-R7b 6: la página del entrenamiento muestra los datos de GET /entren
         ->and(atributosDeEntrenamientos($xpath, './/*[@data-campo]', 'data-campo', $datos))->toBe(['inicia_en', 'termina_en', 'lugar_id', 'responsable_id', 'estado'])
         ->and(atributosDeEntrenamientos($xpath, '//button[@data-estado]', 'data-estado'))->toBe(['realizado', 'cancelado'])
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: estado === 'cancelado'[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', ruta, \{ estado: estado \}/")
-        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.corregir_titulo[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', '\/asistencias-entrenamiento\/'/");
+        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: window\.Tabla\.reemplazar\(tc\.corregir_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', '\/asistencias-entrenamiento\/'/");
 });
 
 test('FRONT-R7b 7: las advertencias de la API (empalme_de_lugar al programar, modificar o cambiar el estado; jugador_lesionado al registrar asistencia, con el nombre del jugador que señala su campo registros.N) se muestran con Avisos.advertencias después de guardar, porque la API guarda igual: sin advertencias, el aviso breve de éxito; con ellas, una ventana de advertencia con el éxito de título y los mensajes como texto (plan §3)', function () {

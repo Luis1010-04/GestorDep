@@ -41,6 +41,7 @@
 
 @push('scripts')
     <script src="/assets/vendor/sweetalert2/sweetalert2.min.js"></script>
+    <script src="/assets/js/comun/tabla.js"></script>
     <script src="/assets/js/comun/avisos.js"></script>
     <script src="/assets/js/comun/formularios.js"></script>
     <script src="/assets/js/modulos/contrasena/editar.js"></script>

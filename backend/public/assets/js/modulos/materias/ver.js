@@ -44,9 +44,10 @@
     }
 
     function textoDeCriterio(criterio) {
-        return ta.criterio_valor
-            .replace(':valor', criterio.calificacion_minima)
-            .replace(':ambito', ta.ambitos[criterio.ambito] || criterio.ambito);
+        return window.Tabla.reemplazar(ta.criterio_valor, {
+            valor: criterio.calificacion_minima,
+            ambito: ta.ambitos[criterio.ambito] || criterio.ambito
+        });
     }
 
     function textoDeCalificacion(calificacion) {
@@ -115,7 +116,7 @@
             return;
         }
         window.Avisos.confirmar({
-            titulo: ta.criterio_titulo.replace(':valor', formulario.elements.calificacion_minima.value.trim()),
+            titulo: window.Tabla.reemplazar(ta.criterio_titulo, { valor: formulario.elements.calificacion_minima.value.trim() }),
             texto: ta.criterio_texto,
             boton: ta.criterio_boton
         }).then(function (confirmado) {
@@ -133,7 +134,7 @@
     var inscritos = window.Tabla.crear(document.getElementById('tabla-inscripciones'), {
         ruta: ruta + '/inscripciones',
         archivo: 'inscritos',
-        titulo: function () { return ta.inscritos_de.replace(':materia', document.getElementById('titulo-materia').textContent); },
+        titulo: function () { return window.Tabla.reemplazar(ta.inscritos_de, { materia: document.getElementById('titulo-materia').textContent }); },
         columnas: [
             { data: 'jugador', texto: nombreDelAlumno },
             { data: 'jugador.matricula' },
@@ -325,8 +326,8 @@
         }
         var calificacion = calificacionACorregir;
         window.Avisos.confirmar({
-            titulo: ta.corregir_calificacion_titulo.replace(':calificacion', textoDeCalificacion(calificacion)),
-            texto: ta.corregir_texto.replace(':antes', calificacion.valor).replace(':despues', formularioCorreccionCalificacion.elements.valor.value.trim()),
+            titulo: window.Tabla.reemplazar(ta.corregir_calificacion_titulo, { calificacion: textoDeCalificacion(calificacion) }),
+            texto: window.Tabla.reemplazar(ta.corregir_texto, { antes: calificacion.valor, despues: formularioCorreccionCalificacion.elements.valor.value.trim() }),
             boton: ta.corregir_boton
         }).then(function (confirmado) {
             if (!confirmado) {
@@ -349,8 +350,8 @@
         }
         var asistencia = asistenciaACorregir;
         window.Avisos.confirmar({
-            titulo: ta.corregir_asistencia_titulo.replace(':fecha', asistencia.fecha),
-            texto: ta.corregir_texto.replace(':antes', textoDeEstado(asistencia.estado)).replace(':despues', textoDeEstado(formularioCorreccionAsistencia.elements.estado.value)),
+            titulo: window.Tabla.reemplazar(ta.corregir_asistencia_titulo, { fecha: asistencia.fecha }),
+            texto: window.Tabla.reemplazar(ta.corregir_texto, { antes: textoDeEstado(asistencia.estado), despues: textoDeEstado(formularioCorreccionAsistencia.elements.estado.value) }),
             boton: ta.corregir_boton
         }).then(function (confirmado) {
             if (!confirmado) {

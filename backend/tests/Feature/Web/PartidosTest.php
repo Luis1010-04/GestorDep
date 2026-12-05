@@ -192,7 +192,7 @@ test('FRONT-R7c 5: la convocatoria no trae datos del jugador: sus nombres salen 
         ->and($script)->toMatch('/\.filter\(function \(jugador\) \{\s*return !convocados\[jugador\.id\];\s*\}\)/');
 });
 
-test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{partido}; cancelarlo (de peligro), registrar el resultado (pasa a jugado y no se corrige) y quitar a un jugador de la convocatoria (de peligro) piden confirmación antes de enviar (CA-FOR-003, HU-12, HU-13)', function () {
+test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{partido}; cancelarlo (de peligro), registrar el resultado (pasa a jugado y no se corrige) y quitar a un jugador de la convocatoria (de peligro) piden confirmación antes de enviar (CA-FOR-003, HU-12, HU-13) (enmienda FRONT-AUDITORIA, AF-07: el texto del resultado y el título de quitar se arman con Tabla.reemplazar)', function () {
     /** @var TestCase $this */
     usuarioDePartidos($this);
     $xpath = documentoDePartidos(paginaDelPartido($this));
@@ -204,8 +204,8 @@ test('FRONT-R7c 6: la página del partido muestra los datos de GET /partidos/{pa
             'inicia_en', 'rival_id', 'lugar_id', 'torneo_id', 'temporada_id', 'tipo', 'condicion', 'estado', 'goles_favor goles_contra',
         ])
         ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.cancelar_partido_titulo[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PATCH', ruta, \{ estado: 'cancelado' \}/")
-        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.resultado_titulo[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PUT', ruta \+ '\/resultado'/")
-        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.quitar_titulo[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'DELETE', '\/convocatorias\/'/");
+        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tc\.resultado_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'PUT', ruta \+ '\/resultado'/")
+        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: window\.Tabla\.reemplazar\(tc\.quitar_titulo(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[^}]*?'DELETE', '\/convocatorias\/'/");
 });
 
 test('FRONT-R7c 7: modificar, cancelar, registrar el resultado, convocar y quitar solo se ofrecen mientras el partido está programado (HU-13, partido_no_programado)', function () {
@@ -229,7 +229,7 @@ test('FRONT-R7c 8: al convocar, la advertencia jugador_lesionado sale con Avisos
         ->and($equipo)->toContain('window.Avisos.advertencias(respuesta.advertencias, tc.partido_programado);');
 });
 
-test('FRONT-R7c 9: la vista para convocar muestra la disponibilidad (con el aviso pendiente) y las cinco dimensiones, cada una con su fecha de actualización y, si la API la marca, «posiblemente desactualizado»; no recalcula ni reordena (HU-24, RNF-04, DA-98)', function () {
+test('FRONT-R7c 9: la vista para convocar muestra la disponibilidad (con el aviso pendiente) y las cinco dimensiones, cada una con su fecha de actualización y, si la API la marca, «posiblemente desactualizado»; no recalcula ni reordena (HU-24, RNF-04, DA-98) (enmienda FRONT-AUDITORIA, AF-07: la fecha se pone con Tabla.reemplazar)', function () {
     /** @var TestCase $this */
     usuarioDePartidos($this);
     $equipo = documentoDePartidos(paginaDelEquipoDePartidos($this));
@@ -252,7 +252,7 @@ test('FRONT-R7c 9: la vista para convocar muestra la disponibilidad (con el avis
         ->and($panel->getAttribute('data-endpoint'))->toBe('GET /jugadores/{jugador}/vista-para-convocar')
         ->and(atributosDePartidos($ficha, './/dd', 'data-campo', $panel))->toBe($dimensiones)
         ->and($convocar)->toMatch('/if \(dimension\.posiblemente_desactualizado\) \{\s*partes\.push\(tv\.desactualizado\);\s*\}/')
-        ->and($convocar)->toMatch('/dimension\.actualizado_en \? tv\.actualizado\.replace\(\':fecha\', window\.Fechas\.mostrar\(dimension\.actualizado_en, zona\)\) : tv\.sin_actualizacion/')
+        ->and($convocar)->toMatch('/dimension\.actualizado_en \? window\.Tabla\.reemplazar\(tv\.actualizado, \{ fecha: window\.Fechas\.mostrar\(dimension\.actualizado_en, zona\) \}\) : tv\.sin_actualizacion/')
         ->and($convocar)->toMatch('/if \(disponibilidad\.aviso_pendiente\) \{\s*partes\.push\(tv\.aviso_pendiente\);\s*\}/')
         ->and(str_contains($convocar, '.sort('))->toBeFalse('el orden es el de la API')
         ->and(str_contains($convocar, 'orden:'))->toBeFalse('ninguna columna de la vista ordena');

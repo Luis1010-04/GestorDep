@@ -179,12 +179,12 @@ test('FRONT-R6 7: cada página del plantel carga SweetAlert2, avisos, formulario
     }
 });
 
-test('FRONT-R6 8: eliminar una categoría y registrar una baja piden confirmación de peligro antes de llamar a la API (CA-FOR-003)', function () {
+test('FRONT-R6 8: eliminar una categoría y registrar una baja piden confirmación de peligro antes de llamar a la API (CA-FOR-003) (enmienda FRONT-AUDITORIA, AF-07: el objeto de la confirmación puede llevar dentro el de Tabla.reemplazar)', function () {
     $categorias = File::get(public_path('assets/js/modulos/categorias/index.js'));
     $ficha = File::get(public_path('assets/js/modulos/jugadores/ver.js'));
 
-    expect($categorias)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'DELETE', '\/categorias\/'/")
-        ->and($ficha)->toMatch("/window\.Avisos\.confirmar\(\{[^}]*peligro: true[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'POST', ruta \+ '\/baja'/");
+    expect($categorias)->toMatch("/window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'DELETE', '\/categorias\/'/")
+        ->and($ficha)->toMatch("/window\.Avisos\.confirmar\(\{(?:[^{}]|\{[^{}]*\})*peligro: true(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{\s*return;\s*\}[\s\S]*?'POST', ruta \+ '\/baja'/");
 });
 
 test('FRONT-R6 9: en la ficha, editar datos y registrar la baja solo se muestran al entrenador (CA-LAY-002)', function () {

@@ -32,7 +32,11 @@
         return nodo.innerHTML;
     }
 
-    /** Sustituye :clave por su valor; las claves largas primero, para que :pagina no se coma el inicio de :paginas. */
+    /**
+     * Sustituye :clave por su valor; las claves largas primero, para que :pagina no se coma el inicio de :paginas. Con
+     * split y join el valor entra tal cual: String.replace interpretaría $& y similares (FRONT-AUDITORIA, AF-07). Todos
+     * los scripts sustituyen sus marcadores con esta función (window.Tabla.reemplazar).
+     */
     function reemplazar(texto, valores) {
         return Object.keys(valores).sort(function (a, b) { return b.length - a.length; }).reduce(function (resultado, clave) {
             return resultado.split(':' + clave).join(String(valores[clave]));
@@ -341,5 +345,5 @@
         };
     }
 
-    window.Tabla = { crear: crear, todas: todas, escapar: escapar };
+    window.Tabla = { crear: crear, todas: todas, escapar: escapar, reemplazar: reemplazar };
 })();

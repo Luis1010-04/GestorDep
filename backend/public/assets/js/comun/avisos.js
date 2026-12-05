@@ -42,7 +42,7 @@
         }
         if (detalle.status === 429) {
             var minutos = detalle.retryAfter === null ? null : Math.ceil(detalle.retryAfter / 60);
-            return minutos === null ? (detalle.mensaje || textos.error_generico) : textos.bloqueada.replace(':minutos', minutos);
+            return minutos === null ? (detalle.mensaje || textos.error_generico) : window.Tabla.reemplazar(textos.bloqueada, { minutos: minutos });
         }
         if ((detalle.status === 409 || detalle.status === 422) && detalle.mensaje) {
             return detalle.mensaje;

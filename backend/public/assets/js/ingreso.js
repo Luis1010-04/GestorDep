@@ -32,7 +32,7 @@
             mostrarAviso(error.mensaje);
         } else if (error.status === 429) {
             var minutos = error.retryAfter === null ? null : Math.ceil(error.retryAfter / 60);
-            mostrarAviso(minutos === null ? error.mensaje : textos.bloqueada.replace(':minutos', minutos));
+            mostrarAviso(minutos === null ? error.mensaje : window.Tabla.reemplazar(textos.bloqueada, { minutos: minutos }));
         } else if (error.status === 403 || error.status === 419) {
             mostrarAviso(textos.error_de_sesion);
         } else if (error.status === 0) {

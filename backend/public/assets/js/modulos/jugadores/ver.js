@@ -199,7 +199,7 @@
             return;
         }
         window.Avisos.confirmar({
-            titulo: textos.plantel.baja_titulo.replace(':nombre', nombreDelJugador),
+            titulo: window.Tabla.reemplazar(textos.plantel.baja_titulo, { nombre: nombreDelJugador }),
             texto: textos.plantel.baja_texto,
             boton: textos.plantel.baja_boton,
             peligro: true
@@ -534,7 +534,7 @@
         }
         var datos = window.Formularios.datos(formularioDescartar);
         window.Avisos.confirmar({
-            titulo: te.descartar_titulo.replace(':fecha', avisoElegido.fecha_aviso),
+            titulo: window.Tabla.reemplazar(te.descartar_titulo, { fecha: avisoElegido.fecha_aviso }),
             texto: te.descartar_texto,
             boton: te.descartar_boton,
             peligro: true
@@ -568,7 +568,7 @@
         }
         var datos = window.Formularios.datos(formularioEstado);
         window.Avisos.confirmar({
-            titulo: te.cambiar_estado_titulo.replace(':estado', te.estados[datos.estado] || datos.estado),
+            titulo: window.Tabla.reemplazar(te.cambiar_estado_titulo, { estado: te.estados[datos.estado] || datos.estado }),
             texto: te.cambiar_estado_texto,
             boton: te.cambiar_estado_boton
         }).then(function (confirmado) {

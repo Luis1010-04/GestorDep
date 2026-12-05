@@ -192,7 +192,7 @@
         enlace.href = '/plantel/equipos/' + encodeURIComponent(equipoId);
         window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(equipoId)).then(function (respuesta) {
             enlace.textContent = respuesta.datos.nombre;
-            document.getElementById('titulo-entrenamiento').textContent = tc.titulo_entrenamiento.replace(':equipo', respuesta.datos.nombre);
+            document.getElementById('titulo-entrenamiento').textContent = window.Tabla.reemplazar(tc.titulo_entrenamiento, { equipo: respuesta.datos.nombre });
         }, function (error) {
             if (error.status !== 404) {
                 window.Avisos.error(error);
@@ -322,8 +322,8 @@
         var asistencia = asistenciaACorregir;
         var estadoNuevo = formularioCorreccion.elements.estado.value;
         window.Avisos.confirmar({
-            titulo: tc.corregir_titulo.replace(':jugador', nombreDeJugador(asistencia.jugador_id)),
-            texto: tc.corregir_texto.replace(':antes', estadoDeAsistencia(asistencia.estado)).replace(':despues', estadoDeAsistencia(estadoNuevo)),
+            titulo: window.Tabla.reemplazar(tc.corregir_titulo, { jugador: nombreDeJugador(asistencia.jugador_id) }),
+            texto: window.Tabla.reemplazar(tc.corregir_texto, { antes: estadoDeAsistencia(asistencia.estado), despues: estadoDeAsistencia(estadoNuevo) }),
             boton: tc.corregir_boton
         }).then(function (confirmado) {
             if (!confirmado) {

@@ -164,7 +164,7 @@
             }
             var linea = document.createElement('li');
             var texto = entrada.datos.actualizado_en
-                ? tg.actualizado.replace(':fecha', fechaHora(entrada.datos.actualizado_en, zona))
+                ? window.Tabla.reemplazar(tg.actualizado, { fecha: fechaHora(entrada.datos.actualizado_en, zona) })
                 : tg.serie_vacia;
             linea.textContent = series.length > 1 ? entrada.nombre + ' · ' + texto : texto;
             if (entrada.datos.posiblemente_desactualizado) {

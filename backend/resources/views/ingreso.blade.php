@@ -25,5 +25,6 @@
 @endsection
 
 @section('scripts')
+    <script src="/assets/js/comun/tabla.js"></script>
     <script src="/assets/js/ingreso.js"></script>
 @endsection

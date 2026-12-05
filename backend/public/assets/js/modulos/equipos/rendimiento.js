@@ -211,7 +211,7 @@
             return;
         }
         window.Avisos.confirmar({
-            titulo: tr.fijar_titulo.replace(':jugador', jugador.nombre),
+            titulo: window.Tabla.reemplazar(tr.fijar_titulo, { jugador: jugador.nombre }),
             texto: tr.fijar_texto,
             boton: tr.fijar_boton
         }).then(function (confirmado) {

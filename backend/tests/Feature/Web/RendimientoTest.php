@@ -212,10 +212,10 @@ test('FRONT-R8a 8: solo se captura en un partido jugado; se ofrecen los convocad
         ->and($script)->toMatch('/\.filter\(function \(convocado\) \{\s*return !capturados\[convocado\.jugador\.id\];\s*\}\)/');
 });
 
-test('FRONT-R8a 9: corregir un rendimiento pide confirmación antes del PATCH, no envía jugador_id (el control queda deshabilitado) y reemplaza la lista completa de métricas (HU-14, CA-FOR-003, contrato de corregirRendimiento)', function () {
+test('FRONT-R8a 9: corregir un rendimiento pide confirmación antes del PATCH, no envía jugador_id (el control queda deshabilitado) y reemplaza la lista completa de métricas (HU-14, CA-FOR-003, contrato de corregirRendimiento) (enmienda FRONT-AUDITORIA, AF-07: el título se arma con Tabla.reemplazar)', function () {
     $script = scriptDeRendimiento('modulos/partidos/rendimientos.js');
 
-    expect($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tr\.corregir_titulo[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{[^}]*\}[^}]*?'PATCH', '\/rendimientos\/' \+ encodeURIComponent\(enCorreccion\.id\)/")
+    expect($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: window\.Tabla\.reemplazar\(tr\.corregir_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{[^}]*\}[^}]*?'PATCH', '\/rendimientos\/' \+ encodeURIComponent\(enCorreccion\.id\)/")
         ->and($script)->toContain('formularioRendimiento.elements.jugador_id.disabled = true;')
         ->and($script)->toContain('datos.metricas = metricasConValor().map(');
 });
@@ -253,11 +253,11 @@ test('FRONT-R8a 11: en la página del equipo, cada jugador tiene «Rendimiento»
         ->and(scriptDeRendimiento('modulos/equipos/ver.js'))->toContain('<button type="button" class="btn btn-sm btn-outline-secondary boton-rendimiento"');
 });
 
-test('FRONT-R8a 12: con la plantilla de fábrica se envía el cuerpo vacío (los valores propios quedan deshabilitados); fijar el umbral pide confirmación porque cierra el vigente, y después se recargan el umbral y el desempeño; sin umbral aplicable o sin posición se avisa en su lugar (HU-15, HU-16, sin_umbral_aplicable)', function () {
+test('FRONT-R8a 12: con la plantilla de fábrica se envía el cuerpo vacío (los valores propios quedan deshabilitados); fijar el umbral pide confirmación porque cierra el vigente, y después se recargan el umbral y el desempeño; sin umbral aplicable o sin posición se avisa en su lugar (HU-15, HU-16, sin_umbral_aplicable) (enmienda FRONT-AUDITORIA, AF-07: el título se arma con Tabla.reemplazar)', function () {
     $script = scriptDeRendimiento('modulos/equipos/rendimiento.js');
 
     expect($script)->toMatch("/function alCambiarModo\(\) \{\s*var propio = modo\.value === 'propio';\s*formularioUmbral\.elements\.calificacion_minima\.disabled = !propio;\s*formularioUmbral\.elements\.ventana_partidos\.disabled = !propio;/")
-        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: tr\.fijar_titulo[^}]*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{[^}]*\}[^}]*?'PUT', rutaDelJugador\(\) \+ '\/umbral', window\.Formularios\.datos\(formularioUmbral\)/")
+        ->and($script)->toMatch("/window\.Avisos\.confirmar\(\{\s*titulo: window\.Tabla\.reemplazar\(tr\.fijar_titulo(?:[^{}]|\{[^{}]*\})*\}\)\.then\(function \(confirmado\) \{\s*if \(!confirmado\) \{[^}]*\}[^}]*?'PUT', rutaDelJugador\(\) \+ '\/umbral', window\.Formularios\.datos\(formularioUmbral\)/")
         ->and($script)->toMatch('/\.then\(function \(\) \{\s*window\.Avisos\.aviso\(tr\.umbral_fijado\);\s*cargarCriterio\(\);/')
         ->and($script)->toContain("window.Api.solicitar('GET', rutaDelJugador() + '/umbral')")
         ->and($script)->toContain("window.Api.solicitar('GET', rutaDelJugador() + '/desempeno')")

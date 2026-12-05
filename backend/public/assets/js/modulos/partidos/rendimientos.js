@@ -58,9 +58,10 @@
             return tr.sin_metricas;
         }
         return metricas.map(function (metrica) {
-            return tr.metrica_valor
-                .replace(':metrica', conNombre(nombresDeMetrica, metrica.metrica_id, tr.metrica_no_disponible))
-                .replace(':valor', metrica.valor);
+            return window.Tabla.reemplazar(tr.metrica_valor, {
+                metrica: conNombre(nombresDeMetrica, metrica.metrica_id, tr.metrica_no_disponible),
+                valor: metrica.valor
+            });
         }).join(' · ');
     }
 
@@ -87,7 +88,7 @@
                     control.dataset.metrica = metrica.id;
                     error.className = 'invalid-feedback';
                     rango.className = 'form-text';
-                    rango.textContent = tr.rango.replace(':minimo', metrica.minimo).replace(':maximo', metrica.maximo);
+                    rango.textContent = window.Tabla.reemplazar(tr.rango, { minimo: metrica.minimo, maximo: metrica.maximo });
                     columna.append(etiqueta, control, error, rango);
                     columna.hidden = true;
                     bloqueDeMetricas.appendChild(columna);
@@ -294,7 +295,7 @@
         controlesDeMetrica.forEach(function (control) {
             control.value = conNombre(valores, control.dataset.metrica, '');
         });
-        tituloCaptura.textContent = tr.correccion_titulo.replace(':jugador', nombreDeJugador(rendimiento.jugador_id));
+        tituloCaptura.textContent = window.Tabla.reemplazar(tr.correccion_titulo, { jugador: nombreDeJugador(rendimiento.jugador_id) });
         botonGuardar.textContent = tr.guardar_correccion;
         botonCancelarCorreccion.hidden = false;
         formularioRendimiento.elements.minutos.focus();
@@ -369,7 +370,7 @@
             return;
         }
         window.Avisos.confirmar({
-            titulo: tr.corregir_titulo.replace(':jugador', nombreDeJugador(enCorreccion.jugador_id)),
+            titulo: window.Tabla.reemplazar(tr.corregir_titulo, { jugador: nombreDeJugador(enCorreccion.jugador_id) }),
             texto: tr.corregir_texto,
             boton: tr.corregir_boton
         }).then(function (confirmado) {

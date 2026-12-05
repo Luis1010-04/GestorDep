@@ -41,12 +41,12 @@
     }
 
     function porcentaje(valor) {
-        return valor === null ? tj.sin_dato : tv.porcentaje.replace(':valor', valor);
+        return valor === null ? tj.sin_dato : window.Tabla.reemplazar(tv.porcentaje, { valor: valor });
     }
 
     /** Cierra la dimensión con su fecha de actualización y, si la API la marca, «Posiblemente desactualizado». */
     function conActualizacion(partes, dimension, zona) {
-        partes.push(dimension.actualizado_en ? tv.actualizado.replace(':fecha', window.Fechas.mostrar(dimension.actualizado_en, zona)) : tv.sin_actualizacion);
+        partes.push(dimension.actualizado_en ? window.Tabla.reemplazar(tv.actualizado, { fecha: window.Fechas.mostrar(dimension.actualizado_en, zona) }) : tv.sin_actualizacion);
         if (dimension.posiblemente_desactualizado) {
             partes.push(tv.desactualizado);
         }
@@ -56,7 +56,7 @@
     function textoDeDisponibilidad(disponibilidad, zona) {
         var partes = [te.estados[disponibilidad.estado] || disponibilidad.estado];
         if (disponibilidad.fecha_estimada_regreso) {
-            partes.push(te.regreso.replace(':fecha', disponibilidad.fecha_estimada_regreso));
+            partes.push(window.Tabla.reemplazar(te.regreso, { fecha: disponibilidad.fecha_estimada_regreso }));
         }
         if (disponibilidad.aviso_pendiente) {
             partes.push(tv.aviso_pendiente);
@@ -66,7 +66,7 @@
 
     function textoDeRendimiento(rendimiento, zona) {
         var partes = [
-            rendimiento.promedio === null ? tv.sin_evaluacion : tv.promedio.replace(':valor', rendimiento.promedio),
+            rendimiento.promedio === null ? tv.sin_evaluacion : window.Tabla.reemplazar(tv.promedio, { valor: rendimiento.promedio }),
             te.resultados[rendimiento.resultado] || rendimiento.resultado
         ];
         return conActualizacion(partes, rendimiento, zona);
@@ -76,15 +76,15 @@
         if (situacion.periodo === null) {
             return conActualizacion([tv.sin_periodo], situacion, zona);
         }
-        var partes = [situacion.periodo.nombre, tv.promedio.replace(':valor', conDato(situacion.promedio))];
+        var partes = [situacion.periodo.nombre, window.Tabla.reemplazar(tv.promedio, { valor: conDato(situacion.promedio) })];
         if (situacion.porcentaje_asistencia !== null) {
-            partes.push(tv.asistencia_clases.replace(':valor', situacion.porcentaje_asistencia));
+            partes.push(window.Tabla.reemplazar(tv.asistencia_clases, { valor: situacion.porcentaje_asistencia }));
         }
         if (situacion.nivel_riesgo) {
             partes.push(tj.niveles[situacion.nivel_riesgo] || situacion.nivel_riesgo);
         }
-        partes.push(tv.reprobadas.replace(':numero', situacion.materias_reprobadas));
-        partes.push(tv.sin_calificar.replace(':numero', situacion.materias_sin_calificar));
+        partes.push(window.Tabla.reemplazar(tv.reprobadas, { numero: situacion.materias_reprobadas }));
+        partes.push(window.Tabla.reemplazar(tv.sin_calificar, { numero: situacion.materias_sin_calificar }));
         if (situacion.dato_incompleto) {
             partes.push(tv.dato_incompleto);
         }
@@ -94,8 +94,8 @@
     /** La del equipo y la de las capturas del usuario, cada una con su propia actualización (DA-111). */
     function textoDeAsistencia(asistencia, zona) {
         return [
-            conActualizacion([tv.asistencia_equipo.replace(':valor', porcentaje(asistencia.equipo.porcentaje))], asistencia.equipo, zona),
-            conActualizacion([tv.asistencia_mis_capturas.replace(':valor', porcentaje(asistencia.de_mis_capturas.porcentaje))], asistencia.de_mis_capturas, zona)
+            conActualizacion([window.Tabla.reemplazar(tv.asistencia_equipo, { valor: porcentaje(asistencia.equipo.porcentaje) })], asistencia.equipo, zona),
+            conActualizacion([window.Tabla.reemplazar(tv.asistencia_mis_capturas, { valor: porcentaje(asistencia.de_mis_capturas.porcentaje) })], asistencia.de_mis_capturas, zona)
         ].join('; ');
     }
 
@@ -105,17 +105,18 @@
         var medicion = estado.ultima_medicion;
         if (conMedicion !== false) {
             if (medicion) {
-                partes.push(tv.peso.replace(':valor', medicion.peso_kg), tv.estatura.replace(':valor', medicion.estatura_cm), tv.imc.replace(':valor', medicion.imc));
+                partes.push(window.Tabla.reemplazar(tv.peso, { valor: medicion.peso_kg }), window.Tabla.reemplazar(tv.estatura, { valor: medicion.estatura_cm }), window.Tabla.reemplazar(tv.imc, { valor: medicion.imc }));
             } else {
                 partes.push(tv.sin_medicion);
             }
         }
         estado.pruebas.forEach(function (prueba) {
             var tipo = tiposDePrueba[prueba.tipo_prueba_id];
-            partes.push(tv.prueba
-                .replace(':tipo', tipo ? tipo.nombre : tv.tipo_no_disponible)
-                .replace(':resultado', prueba.resultado)
-                .replace(':unidad', tipo ? tipo.unidad : '').trim());
+            partes.push(window.Tabla.reemplazar(tv.prueba, {
+                tipo: tipo ? tipo.nombre : tv.tipo_no_disponible,
+                resultado: prueba.resultado,
+                unidad: tipo ? tipo.unidad : ''
+            }).trim());
         });
         if (partes.length === 0) {
             partes.push(tv.sin_pruebas);
@@ -127,9 +128,9 @@
         if (!progreso.primero) {
             return conActualizacion([tv.sin_progreso], progreso, zona);
         }
-        var partes = [tv.primero.replace(':valor', progreso.primero.valor).replace(':fecha', progreso.primero.fecha)];
+        var partes = [window.Tabla.reemplazar(tv.primero, { valor: progreso.primero.valor, fecha: progreso.primero.fecha })];
         if (progreso.ultimo) {
-            partes.push(tv.ultimo.replace(':valor', progreso.ultimo.valor).replace(':fecha', progreso.ultimo.fecha));
+            partes.push(window.Tabla.reemplazar(tv.ultimo, { valor: progreso.ultimo.valor, fecha: progreso.ultimo.fecha }));
         }
         return conActualizacion(partes, progreso, zona);
     }

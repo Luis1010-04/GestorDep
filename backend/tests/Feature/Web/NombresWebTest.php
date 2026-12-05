@@ -39,7 +39,7 @@ test('FRONT-NOMBRES 2: el lugar y el responsable de un entrenamiento se muestran
     }
 });
 
-test('FRONT-NOMBRES 3: la página del equipo y los títulos del partido y del entrenamiento piden su equipo con GET /equipos/{equipo}, no la lista de equipos; en la del equipo, el 404 (ajeno, eliminado o inexistente) muestra «no disponible» sin aviso de error (PB-04, PT-20)', function () {
+test('FRONT-NOMBRES 3: la página del equipo y los títulos del partido y del entrenamiento piden su equipo con GET /equipos/{equipo}, no la lista de equipos; en la del equipo, el 404 (ajeno, eliminado o inexistente) muestra «no disponible» sin aviso de error (PB-04, PT-20) (enmienda FRONT-AUDITORIA, AF-07: el título se arma con Tabla.reemplazar)', function () {
     $equipo = scriptDeNombresWeb('modulos/equipos/ver.js');
 
     expect($equipo)->toContain("window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(id)).then(function (respuesta) {")
@@ -48,15 +48,15 @@ test('FRONT-NOMBRES 3: la página del equipo y los títulos del partido y del en
     foreach (['modulos/partidos/ver.js' => 'titulo_partido', 'modulos/entrenamientos/ver.js' => 'titulo_entrenamiento'] as $archivo => $titulo) {
         $script = scriptDeNombresWeb($archivo);
         expect($script)->toContain("window.Api.solicitar('GET', '/equipos/' + encodeURIComponent(equipoId)).then(function (respuesta) {")
-            ->and($script)->toContain('tc.'.$titulo.".replace(':equipo', respuesta.datos.nombre)")
+            ->and($script)->toContain('window.Tabla.reemplazar(tc.'.$titulo.', { equipo: respuesta.datos.nombre })')
             ->and(str_contains($script, "window.Tabla.todas('/equipos'"))->toBeFalse($archivo);
     }
 });
 
-test('FRONT-NOMBRES 4: si el partido todavía no empieza, el 409 partido_futuro al registrar el resultado dice desde cuándo se puede, con la fecha y la hora de inicio en la zona de la aplicación, en el aviso del formulario; los demás errores siguen como antes (HU-13, PT-21)', function () {
+test('FRONT-NOMBRES 4: si el partido todavía no empieza, el 409 partido_futuro al registrar el resultado dice desde cuándo se puede, con la fecha y la hora de inicio en la zona de la aplicación, en el aviso del formulario; los demás errores siguen como antes (HU-13, PT-21) (enmienda FRONT-AUDITORIA, AF-07: el aviso se arma con Tabla.reemplazar)', function () {
     $script = scriptDeNombresWeb('modulos/partidos/ver.js');
 
-    expect($script)->toMatch("/window\.Api\.solicitar\('PUT', ruta \+ '\/resultado', goles\)[^;]*;\s*pintar\(respuesta\.datos\);[^}]*\}, function \(error\) \{\s*if \(error\.status === 409 && error\.codigo === 'partido_futuro'\) \{\s*avisoResultado\.textContent = tc\.resultado_partido_futuro\.replace\(':inicio', window\.Fechas\.mostrar\(partido\.inicia_en, zona\)\);\s*avisoResultado\.classList\.remove\('d-none'\);\s*return null;\s*\}\s*return window\.Formularios\.mostrarError\(formularioResultado, avisoResultado, error\);/")
+    expect($script)->toMatch("/window\.Api\.solicitar\('PUT', ruta \+ '\/resultado', goles\)[^;]*;\s*pintar\(respuesta\.datos\);[^}]*\}, function \(error\) \{\s*if \(error\.status === 409 && error\.codigo === 'partido_futuro'\) \{\s*avisoResultado\.textContent = window\.Tabla\.reemplazar\(tc\.resultado_partido_futuro, \{ inicio: window\.Fechas\.mostrar\(partido\.inicia_en, zona\) \}\);\s*avisoResultado\.classList\.remove\('d-none'\);\s*return null;\s*\}\s*return window\.Formularios\.mostrarError\(formularioResultado, avisoResultado, error\);/")
         ->and(__('interfaz.js.competencia.resultado_partido_futuro'))->not->toBe('interfaz.js.competencia.resultado_partido_futuro')
         ->and(__('interfaz.js.competencia.resultado_partido_futuro'))->toContain(':inicio');
 });
