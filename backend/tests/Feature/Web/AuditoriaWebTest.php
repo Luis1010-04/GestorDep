@@ -276,3 +276,16 @@ test('FRONT-AUDITORIA AF-08: datos-demo.php tiene su propia guardia: antes de cr
         ->and($llamada)->not->toBeFalse()
         ->and($llamada)->toBeLessThan((int) strpos($guion, "match (\$argv[1] ?? '')"));
 });
+
+test('FRONT-AUDITORIA AF-04: el texto de la SIL Open Font License 1.1 acompaña a vfs_fonts.js de pdfmake, con el aviso de copyright de las Roboto que incrusta, tal como lo distribuye su proyecto (googlefonts/roboto-classic)', function () {
+    $licencia = public_path('assets/vendor/pdfmake/OFL.txt');
+    $aviso = 'Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)';
+    preg_match('/"Roboto-Regular\.ttf"\s*:\s*"([A-Za-z0-9+\/=]+)"/', File::get(public_path('assets/vendor/pdfmake/vfs_fonts.js')), $fuente);
+
+    expect(File::exists($licencia))->toBeTrue()
+        ->and(hash_file('sha256', $licencia))->toBe('061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41')
+        ->and(File::get($licencia))->toStartWith($aviso."\n")
+        ->and(File::get($licencia))->toContain('SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007')
+        ->and($fuente)->toHaveCount(2)
+        ->and(str_contains((string) base64_decode($fuente[1]), mb_convert_encoding($aviso, 'UTF-16BE', 'UTF-8')))->toBeTrue();
+});

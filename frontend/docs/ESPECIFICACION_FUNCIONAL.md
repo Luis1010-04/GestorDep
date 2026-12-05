@@ -73,15 +73,15 @@ La interfaz puede adaptar el menú a los roles devueltos por la sesión, pero ca
 |---|---:|---:|
 | Panel | Sí | Sí |
 | Consulta de jugadores dentro de su ámbito | Sí | Sí |
-| Crear, editar o desactivar jugadores | No asumir | Sí, según permisos del backend |
+| Registrar, editar o dar de baja jugadores | No: la interfaz no lo ofrece | Sí: registrar desde la página del equipo; editar y dar de baja desde la ficha |
 | Información académica y asistencia | Sí, dentro de su ámbito | Según operaciones/permisos reales |
-| Periodos, materias/asignaturas, calificaciones y asistencia de clase | Sí | No asumir |
-| Equipos, categorías, entrenamientos, partidos, convocatorias y alineaciones | No asumir | Sí, según operaciones/permisos reales |
-| Rendimiento, condición física y salud | No asumir | Sí, según operaciones/permisos reales |
+| Periodos, materias/asignaturas, calificaciones y asistencia de clase | Sí | No: la interfaz no lo ofrece |
+| Equipos, categorías, entrenamientos, partidos, convocatorias y alineaciones | No: la interfaz no lo ofrece | Sí, según operaciones/permisos reales |
+| Rendimiento, condición física y salud | Rendimiento y condición física, no. De salud, registra avisos de lesión en la ficha; confirmarlos o descartarlos y las lesiones son del entrenador | Sí, según operaciones/permisos reales |
 | Alertas y estatus de jugadores | Consulta según ámbito | Consulta según ámbito |
 | Cerrar sesión y cambiar contraseña | Según API | Según API |
 
-Esta tabla es una guía inicial derivada de la auditoría; debe contrastarse con middleware, políticas, controladores, OpenAPI y pruebas antes de habilitar acciones. “No asumir” significa que el frontend no debe habilitar la acción hasta verificarla.
+La tabla nació como guía inicial derivada de la auditoría. Al 05/12/2026 describe lo que ofrece la interfaz (FRONT-AUDITORIA, AF-03): el menú, las pestañas y las acciones se muestran por rol en el cliente y la API autoriza cada operación (DAF-10). Una página que el rol no usa, escrita a mano en la barra de direcciones, abre vacía y la API responde 403 (petición PB-10 al backend).
 
 ## 7. Hito inicial del frontend
 
@@ -118,9 +118,9 @@ La auditoría identificó:
 - Prefijo API: `/api/v1`.
 - Inicio de sesión: `POST /api/v1/sesion`.
 - Cierre de sesión: `DELETE /api/v1/sesion`.
-- No se identificó inicialmente `GET /api/v1/sesion`. El responsable aprobó añadirlo en una tarea de backend (misma forma de datos que `POST /api/v1/sesion`, 401 `no_autenticado` sin sesión); el front no lo consume hasta que esa tarea esté integrada, documentada en OpenAPI y probada.
+- Sesión actual: `GET /api/v1/sesion`, con la misma forma de datos que `POST /api/v1/sesion` y 401 `no_autenticado` sin sesión. La auditoría inicial no lo identificó; lo agregó una tarea de backend aprobada, y está en OpenAPI y con pruebas. El front lo consume en cada página con sesión (`sesion.js`): pinta el nombre del usuario, muestra lo que corresponde a sus roles y, con 401, vuelve al ingreso.
 - Protección CSRF: obtener la cookie mediante `GET /sanctum/csrf-cookie`.
-- Requisito de origen: las vistas Blade y la API se sirven desde un único origen (Laravel, `http://localhost:8000` en desarrollo), y ese origen debe figurar en `SANCTUM_STATEFUL_DOMAINS`. Las peticiones a `/api/v1` deben llevar `Origin` o `Referer` de un dominio de esa lista (el navegador lo envía solo). Sin ellos Sanctum no abre sesión y hoy `POST /api/v1/sesion` responde 500; una tarea de backend aprobada lo cambia por un error controlado. No se configura CORS: no hay segundo origen.
+- Requisito de origen: las vistas Blade y la API se sirven desde un único origen (Laravel, `http://localhost:8000` en desarrollo), y ese origen debe figurar en `SANCTUM_STATEFUL_DOMAINS`. Las peticiones a `/api/v1` deben llevar `Origin` o `Referer` de un dominio de esa lista (el navegador lo envía solo). Sin ellos Sanctum no abre sesión y `POST /api/v1/sesion` responde 403 `origen_no_permitido` (antes respondía 500; lo cambió una tarea de backend aprobada). No se configura CORS: no hay segundo origen.
 - Respuesta de inicio de sesión con identidad y roles: `id`, `nombre`, `correo`, `roles`.
 - Errores con forma `{codigo, mensaje, errores}`.
 - Listados paginados con forma `{datos, meta: {pagina, por_pagina, total, total_paginas}}`.

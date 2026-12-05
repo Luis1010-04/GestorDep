@@ -71,8 +71,7 @@ Los criterios marcados como **pendientes de contrato** no autorizan a inventar c
 
 **CA-AUT-002 — Usuario autenticado**
 - La identidad y roles se obtienen de una fuente implementada y verificada.
-- No asumir que existe `GET /api/v1/sesion`: la auditoría inicial no lo identificó.
-- Si se aprueba y desarrolla ese endpoint, debe estar en OpenAPI y tener pruebas.
+- La fuente es `GET /api/v1/sesion`. La auditoría inicial no lo identificó; lo agregó una tarea de backend aprobada, y está en OpenAPI y con pruebas.
 - Al recargar la página, la interfaz recupera el estado de sesión mediante el mecanismo aprobado, sin depender únicamente de datos volátiles del navegador.
 
 **CA-AUT-003 — Cierre de sesión**
