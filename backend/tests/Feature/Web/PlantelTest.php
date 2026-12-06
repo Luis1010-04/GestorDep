@@ -2,14 +2,11 @@
 
 use Illuminate\Support\Facades\File;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 function usuarioDelPlantel(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 /**

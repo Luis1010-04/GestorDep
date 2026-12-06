@@ -1,7 +1,6 @@
 <?php
 
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /*
@@ -11,9 +10,7 @@ use Tests\TestCase;
 
 test('FRONT-PESTANAS 1: las pestañas del equipo y del partido quedan en una sola línea y, si no caben, se desplazan en horizontal, con la clase pestanas-desplazables y la hoja comun/pestanas.css de la ficha del jugador (FRONT-PULIDO 2)', function () {
     /** @var TestCase $this */
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $this->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($this);
     $paginas = [];
     foreach (['/plantel/equipos/', '/partidos/'] as $ruta) {
         $html = (string) $this->get($ruta.Identificador::generar()->valor())->assertOk()->getContent();

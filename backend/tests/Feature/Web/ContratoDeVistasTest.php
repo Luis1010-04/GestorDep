@@ -9,7 +9,6 @@ use cebe\openapi\spec\RequestBody;
 use cebe\openapi\spec\Response;
 use cebe\openapi\spec\Schema;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /**
@@ -220,9 +219,7 @@ function endpointDe(DOMElement $nodo): string
 
 function usuarioDelContrato(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 test('FRONT-R3 9: cada columna y dato de las vistas (data-campo) existe en la respuesta 200 de su endpoint en openapi.yaml (CA-GEN-001, CA-TAB-001) (enmienda FRONT-R7b: el campo se busca también en las partes de allOf) (enmienda FRONT-R8c: si la respuesta es un oneOf, en alguna de sus alternativas)', function () {

@@ -659,6 +659,13 @@ return [
         'accesos' => 'Secciones a las que tiene acceso',
     ],
 
+    // Página 403 de las rutas web (PB-10): la página pedida es de otro perfil.
+    'sin_acceso' => [
+        'titulo' => 'No tiene acceso a esta página',
+        'texto' => 'Esta página es de otro perfil de usuario y su cuenta no tiene permiso para abrirla.',
+        'volver' => 'Volver al panel',
+    ],
+
     'pie' => 'GestorDep: seguimiento académico y deportivo de futbolistas',
 
     // Mensajes que muestran los scripts (public/assets/js).

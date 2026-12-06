@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\File;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /** ApexCharts de la plantilla (F1, DAF-04): versión 4.4.0, MIT. Los SHA-256 son los del paquete npm oficial. */
@@ -14,9 +13,7 @@ const APEXCHARTS = [
 
 function usuarioDeGraficos(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 function documentoDeGraficos(string $html): DOMXPath

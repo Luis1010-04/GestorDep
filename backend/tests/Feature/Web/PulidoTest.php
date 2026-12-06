@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\File;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /*
@@ -12,9 +11,7 @@ use Tests\TestCase;
 
 function usuarioDePulido(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 function paginaDePulido(TestCase $prueba, string $ruta): string

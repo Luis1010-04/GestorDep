@@ -1,0 +1,184 @@
+base: 69068f0 (Merge pull request #38 from Luis1010-04/frontend/blade-niceadmin) con las pruebas nuevas, sin implementación
+docker compose exec -T app php artisan test --compact tests/Feature/Web/SeguridadWebTest.php --filter='PB-09|PB-10|PT-12 15'
+
+  [31;1m⨯[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SeguridadWebTest[22m [90m>[39m PB-09 1: las respuestas web…    
+[39;1m  /ingreso
+Failed asserting that null is identical to 'DENY'.[39;22m
+
+  at [32mtests/Feature/Web/SeguridadWebTest.php[39m:[32m58[39m
+     54▕ 
+     55▕ /** @param  TestResponse<Response>  $respuesta */
+     56▕ function comprobarEncabezadosDeSeguridad(TestResponse $respuesta, string $ruta): void
+     57▕ {
+  ➜  58▕     expect($respuesta->headers->get('X-Frame-Options'))->toBe('DENY', $ruta)
+     59▕         ->and($respuesta->headers->get('X-Content-Type-Options'))->toBe('nosniff', $ruta)
+     60▕         ->and($respuesta->headers->get('Content-Security-Policy'))->toBe("script-src 'self'", $ruta);
+     61▕ }
+     62▕
+
+  [33m1   [39m[39;1mtests/Feature/Web/SeguridadWebTest.php[39;22m:[39;1m58[39;22m
+  [33m2   [39m[39;1mtests/Feature/Web/SeguridadWebTest.php[39;22m:[39;1m67[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SeguridadWebTest[22m [90m>[39m PB-10 1: el docente recibe 4…   
+[39;1m  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.[39;22m
+
+  at [32mtests/Feature/Web/SeguridadWebTest.php[39m:[32m48[39m
+     44▕ 
+     45▕ /** @param  TestResponse<Response>  $respuesta */
+     46▕ function comprobarPaginaSinAcceso(TestResponse $respuesta, string $ruta): void
+     47▕ {
+  ➜  48▕     $respuesta->assertForbidden();
+     49▕     $html = (string) $respuesta->getContent();
+     50▕ 
+     51▕     expect(str_contains($html, e(__('interfaz.sin_acceso.titulo'))))->toBeTrue($ruta)
+     52▕         ->and(str_contains($html, e(__('interfaz.sin_acceso.texto'))))->toBeTrue($ruta);
+
+  [33m1   [39m[39;1mtests/Feature/Web/SeguridadWebTest.php[39;22m:[39;1m100[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SeguridadWebTest[22m [90m>[39m PB-10 2: el entrenador recib…   
+[39;1m  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.[39;22m
+
+  at [32mtests/Feature/Web/SeguridadWebTest.php[39m:[32m48[39m
+     44▕ 
+     45▕ /** @param  TestResponse<Response>  $respuesta */
+     46▕ function comprobarPaginaSinAcceso(TestResponse $respuesta, string $ruta): void
+     47▕ {
+  ➜  48▕     $respuesta->assertForbidden();
+     49▕     $html = (string) $respuesta->getContent();
+     50▕ 
+     51▕     expect(str_contains($html, e(__('interfaz.sin_acceso.titulo'))))->toBeTrue($ruta)
+     52▕         ->and(str_contains($html, e(__('interfaz.sin_acceso.texto'))))->toBeTrue($ruta);
+
+  [33m1   [39m[39;1mtests/Feature/Web/SeguridadWebTest.php[39;22m:[39;1m110[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\SeguridadWebTest[22m [90m>[39m PB-10 4: la página 403 expli…   
+[39;1m  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.[39;22m
+
+  at [32mtests/Feature/Web/SeguridadWebTest.php[39m:[32m138[39m
+    134▕     /** @var TestCase $this */
+    135▕     sesionesPrepararBase();
+    136▕     entrarConRoles($this, ['docente']);
+    137▕ 
+  ➜ 138▕     $html = (string) $this->get('/plantel/equipos')->assertForbidden()->getContent();
+    139▕ 
+    140▕     expect($html)->toContain('<html lang="es">')
+    141▕         ->and($html)->toContain(e(__('interfaz.sin_acceso.titulo')))
+    142▕         ->and($html)->toContain(e(__('interfaz.sin_acceso.texto')))
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Web\PaginasWebTest[22m [90m>[39m PT-12 15: las rutas web regist…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[32m     '/' => Array &1 [],[39m[39;1m
+  [39;22m[32m     'academico/asignaturas' => Array &2 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:docente',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'academico/materias' => Array &3 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:docente',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'academico/materias/{materia}' => Array &4 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:docente',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'academico/periodos' => Array &5 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:docente',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'competencia/lugares' => Array &6 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'competencia/rivales' => Array &7 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'competencia/temporadas' => Array &8 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'competencia/torneos' => Array &9 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'contrasena' => Array &10 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'entrenamientos/{entrenamiento}' => Array &11 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'estatus' => Array &12 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'jugadores/crear' => Array &15 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'jugadores/{jugador}' => Array &16 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'jugadores/{jugador}/editar' => Array &17 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'panel' => Array &18 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'partidos/{partido}' => Array &19 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'plantel/categorias' => Array &20 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'plantel/equipos' => Array &21 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'plantel/equipos/{equipo}' => Array &22 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'rendimiento/pendientes' => Array &23 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m     'rendimiento/plantillas' => Array &24 [[39m[39;1m
+  [39;22m[32m         0 => 'auth:web',[39m[39;1m
+  [39;22m[31m-        1 => 'rol:entrenador',[39m[39;1m
+  [39;22m[32m     ],[39m[39;1m
+  [39;22m[32m ][39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/Web/PaginasWebTest.php[39m:[32m129[39m
+    125▕         ->mapWithKeys(fn ($ruta) => [$ruta->uri() => array_values(array_diff($ruta->gatherMiddleware(), ['web']))])
+    126▕         ->sortKeys()
+    127▕         ->all();
+    128▕ 
+  ➜ 129▕     expect($rutas)->toBe([
+    130▕         '/' => [],
+    131▕         'academico/asignaturas' => ['auth:web', 'rol:docente'],
+    132▕         'academico/materias' => ['auth:web', 'rol:docente'],
+    133▕         'academico/materias/{materia}' => ['auth:web', 'rol:docente'],
+
+  [33m1   [39m[39;1mtests/Feature/Web/PaginasWebTest.php[39;22m:[39;1m129[39;22m
+
+
+  [90mTests:[39m    [31;1m5 failed[39;22m[90m,[39m[39m [39m[32;1m3 passed[39;22m[90m (392 assertions)[39m
+  [90mDuration:[39m [39m8.44s[39m
+
+codigo: 1

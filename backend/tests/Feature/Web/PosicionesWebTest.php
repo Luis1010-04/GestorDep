@@ -8,7 +8,6 @@ use cebe\openapi\spec\RequestBody;
 use cebe\openapi\spec\Schema;
 use Illuminate\Support\Facades\File;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /*
@@ -19,9 +18,7 @@ use Tests\TestCase;
 
 function usuarioDePosicionesWeb(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 function paginaDePosicionesWeb(TestCase $prueba, string $ruta): string
