@@ -158,6 +158,14 @@ const ESCENARIOS = [
 /** Calificación general del jugador en riesgo de baja deportiva en los tres partidos (umbral propio: 6.00, ventana 3). */
 const CALIFICACIONES_EN_RIESGO = [5, 4, 5];
 
+/**
+ * Escenarios de la orden del 05/12/2026, además de los cinco de jugadores: la alineación del último partido jugado de
+ * este equipo y una plantilla de evaluación propia de su entrenador. Los valores de la plantilla son de demostración:
+ * ninguno de los jugadores la tiene como umbral, así que no cambia ninguna alerta.
+ */
+const EQUIPO_CON_ALINEACION = 'sub17';
+const PLANTILLA_PROPIA = ['nombre' => 'Competencia Sub-17', 'posicion' => 'delantero', 'calificacion_minima' => '6.50', 'ventana_partidos' => 3];
+
 function informar(string $mensaje): void
 {
     fwrite(STDOUT, $mensaje.PHP_EOL);
@@ -606,6 +614,8 @@ function crearDatos(): void
         }
     }
 
+    $idDePosicion = array_column($e17->pedir('GET', '/api/v1/posiciones', null, [200])['datos'], 'id', 'codigo');
+    $partidoConAlineacion = null;
     $partidos = [];
     foreach (EQUIPOS as $clave => $equipo) {
         $cliente = $api[$equipo['entrenador']];
@@ -647,6 +657,19 @@ function crearDatos(): void
 
             foreach ([...$titulares, ...$suplentes] as $jugador) {
                 $cliente->pedir('POST', '/api/v1/partidos/'.$partido.'/convocatoria', ['jugador_id' => $jugador['id']], [201]);
+            }
+            // La alineación solo se define con el partido programado (409 partido_no_programado): va antes del resultado.
+            if ($clave === EQUIPO_CON_ALINEACION && $numero === 2) {
+                $alineacion = [];
+                foreach ([...$titulares, ...$suplentes] as $jugador) {
+                    $alineacion[] = [
+                        'jugador_id' => $jugador['id'],
+                        'posicion_id' => $idDePosicion[$jugador['posicion']],
+                        'rol_alineacion' => in_array($jugador['id'], $idsTitulares, true) ? 'titular' : 'suplente',
+                    ];
+                }
+                $cliente->pedir('PUT', '/api/v1/partidos/'.$partido.'/alineacion', ['alineacion' => $alineacion], [200]);
+                $partidoConAlineacion = $partido;
             }
             [$golesFavor, $golesContra] = $equipo['resultados'][$numero];
             $cliente->pedir('PUT', '/api/v1/partidos/'.$partido.'/resultado', ['goles_favor' => $golesFavor, 'goles_contra' => $golesContra], [200]);
@@ -759,8 +782,8 @@ function crearDatos(): void
         }
     }
 
-    // 6. Escenarios que se preparan al final: lesión confirmada, umbral propio y baja.
-    informar('9/9 Escenarios: lesión, umbral propio y baja...');
+    // 6. Escenarios que se preparan al final: lesión confirmada, umbral propio, baja y plantilla propia.
+    informar('9/9 Escenarios: lesión, umbral propio, baja y plantilla propia...');
     $lesionado = $escenario['lesionado'];
     $aviso = $e15->crear('/api/v1/jugadores/'.$lesionado['id'].'/avisos-lesion',
         ['nota' => 'Dolor en el tobillo derecho tras una entrada en el partido.', 'fecha' => dia($fechaLesion), 'reportado_por_jugador' => false]);
@@ -776,12 +799,20 @@ function crearDatos(): void
         ['calificacion_minima' => '6.00', 'ventana_partidos' => 3], [200]);
     $e15->pedir('POST', '/api/v1/jugadores/'.$escenario['baja']['id'].'/baja',
         ['motivo' => 'La familia se mudó a otra ciudad.', 'fecha' => dia($fechaBaja)], [201]);
+    $plantilla = $api[EQUIPOS[EQUIPO_CON_ALINEACION]['entrenador']]->crear('/api/v1/plantillas-evaluacion', [
+        'nombre' => PLANTILLA_PROPIA['nombre'],
+        'posicion_id' => $idDePosicion[PLANTILLA_PROPIA['posicion']],
+        'calificacion_minima' => PLANTILLA_PROPIA['calificacion_minima'],
+        'ventana_partidos' => PLANTILLA_PROPIA['ventana_partidos'],
+    ]);
 
     $peticiones = array_sum(array_map(fn (ClienteApi $c): int => $c->peticiones, $api));
     informar(sprintf('Datos creados: %d peticiones a la API en %d s.', $peticiones, (int) (microtime(true) - $inicio)));
 
     $estado = [
         'escenario' => $escenario,
+        'partido_con_alineacion' => $partidoConAlineacion,
+        'plantilla' => $plantilla,
         'resumen' => [
             'jugadores' => count($todos),
             'materias' => count($materias),
@@ -907,6 +938,23 @@ function recalcularYComprobar(): void
         $errores[] = 'la ficha del jugador dado de baja no tiene estatus baja';
     }
     $e17->pedir('GET', '/api/v1/jugadores/busqueda?matricula='.rawurlencode($escenario['baja']['matricula']), null, [200]);
+
+    // Alineación del último partido jugado y plantilla propia, con la sesión del entrenador de ese equipo.
+    $entrenadorDeLaAlineacion = $api[EQUIPOS[EQUIPO_CON_ALINEACION]['entrenador']];
+    $rutaDelPartido = '/api/v1/partidos/'.$estado['partido_con_alineacion'];
+    $roles = array_count_values(array_map(
+        fn (array $convocado): string => $convocado['posicion_id'] === null ? 'sin_posicion' : (string) $convocado['rol_alineacion'],
+        $entrenadorDeLaAlineacion->todas($rutaDelPartido.'/convocatoria')));
+    // Todos los convocados con posición y rol: 11 titulares y el resto suplentes (el segundo portero no se convoca).
+    if ($entrenadorDeLaAlineacion->pedir('GET', $rutaDelPartido, null, [200])['datos']['estado'] !== 'jugado'
+        || isset($roles['sin_posicion']) || ($roles['titular'] ?? 0) !== 11 || ($roles['suplente'] ?? 0) === 0) {
+        $errores[] = 'el último partido jugado de '.EQUIPOS[EQUIPO_CON_ALINEACION]['nombre'].' no tiene la alineación completa: '.json_encode($roles);
+    }
+    $propias = array_filter($entrenadorDeLaAlineacion->todas('/api/v1/plantillas-evaluacion'),
+        fn (array $plantilla): bool => $plantilla['id'] === $estado['plantilla'] && $plantilla['es_de_fabrica'] === false);
+    if (count($propias) !== 1) {
+        $errores[] = 'la plantilla «'.PLANTILLA_PROPIA['nombre'].'» no aparece como propia entre las plantillas de su entrenador';
+    }
     if ($errores !== []) {
         fallar("los escenarios no quedaron como se esperaba:\n - ".implode("\n - ", $errores));
     }
@@ -923,8 +971,15 @@ function recalcularYComprobar(): void
     foreach ($escenario as $nombre => $jugador) {
         informar(sprintf(' - %s: %s (%s, %s).', $descripciones[$nombre], nombreCompleto($jugador), $jugador['matricula'], EQUIPOS[$jugador['equipo']]['nombre']));
     }
+    $entrenadorConAlineacion = CUENTAS[EQUIPOS[EQUIPO_CON_ALINEACION]['entrenador']]['nombre'];
+    informar(sprintf(' - Alineación: último partido jugado de %s, con %d titulares y %d suplentes (pestaña «Partidos» del equipo).',
+        EQUIPOS[EQUIPO_CON_ALINEACION]['nombre'], $roles['titular'], $roles['suplente']));
+    informar(sprintf(' - Plantilla propia de %s: «%s» (%s, calificación mínima %s, ventana de %d partidos), en «Plantillas y métricas».',
+        $entrenadorConAlineacion, PLANTILLA_PROPIA['nombre'], PLANTILLA_PROPIA['posicion'], PLANTILLA_PROPIA['calificacion_minima'],
+        PLANTILLA_PROPIA['ventana_partidos']));
     // Ningún listado lleva a la ficha del dado de baja y su identificador cambia en cada reinicio.
     informar('Ficha del jugador dado de baja, en la web del entorno: /jugadores/'.$escenario['baja']['id']);
+    informar('Partido con la alineación, en la web del entorno: /partidos/'.$estado['partido_con_alineacion']);
     informar('');
     informar('Cuentas (contraseña de demostración para las cuatro: '.CONTRASENA.'):');
     foreach (CUENTAS as $cuenta) {

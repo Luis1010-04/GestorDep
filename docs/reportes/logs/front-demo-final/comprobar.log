@@ -1,0 +1,24 @@
+base: 530758c (FRONT: DAF-01, make levantar arranca todos los servicios) con datos-demo.php corregido (la comprobación de la alineación esperaba 5 suplentes; son 4)
+Solo la fase comprobar, sobre los datos que creó reiniciar.log: docker compose exec -T app php /scripts/demo/datos-demo.php comprobar
+Esperando a que el worker vacíe la cola...
+alertas:recalcular...
+Comprobando los escenarios por la API...
+
+Listo. Escenarios comprobados:
+ - Riesgo académico (alerta riesgo_baja_academica): Mendoza Fuentes, Uriel (HV-2026-026, Halcones del Valle Sub-17).
+ - Acumulación de tarjetas: 3 amarillas (acumulacion_sanciones_deportivas y riesgo_baja_deportiva): Contreras Acosta, Daniel (HV-2026-020, Halcones del Valle Sub-17).
+ - Riesgo de baja deportiva por desempeño (riesgo_baja_deportiva): Lara Chávez, Gael (HV-2026-029, Halcones del Valle Sub-17).
+ - Lesionado (estado oficial lesionado): Salazar Luna, Rafael (HV-2026-009, Halcones del Valle Sub-15).
+ - Dado de baja (no sale en el estatus, RN-23; se ve en su ficha y en la búsqueda por matrícula): Reyes Medina, Sebastián (HV-2026-005, Halcones del Valle Sub-15).
+ - Alineación: último partido jugado de Halcones del Valle Sub-17, con 11 titulares y 4 suplentes (pestaña «Partidos» del equipo).
+ - Plantilla propia de Arturo Méndez Villalobos: «Competencia Sub-17» (delantero, calificación mínima 6.50, ventana de 3 partidos), en «Plantillas y métricas».
+Ficha del jugador dado de baja, en la web del entorno: /jugadores/01a249a3-0390-7c29-89de-cba4eb7f2598
+Partido con la alineación, en la web del entorno: /partidos/01a249a6-c8cd-733e-a17b-61cc9fa3dff1
+
+Cuentas (contraseña de demostración para las cuatro: halcones-demo-2026):
+ - Arturo Méndez Villalobos (entrenador): arturo.mendez@halcones.test
+ - Gabriela Ríos Cervantes (entrenador): gabriela.rios@halcones.test
+ - Laura Domínguez Ibarra (docente): laura.dominguez@halcones.test
+ - Héctor Navarro Salgado (docente): hector.navarro@halcones.test
+Resumen: 2 equipos, 32 jugadores, 6 materias, 20 entrenamientos realizados y 4 programados, 6 partidos jugados y 2 próximos.
+codigo: 0 (UTC 04:42:49 a 04:43:08, 19 s)
