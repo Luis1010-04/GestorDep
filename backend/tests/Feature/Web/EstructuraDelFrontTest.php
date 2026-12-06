@@ -26,7 +26,7 @@ function vistasDeModulo(): array
         ->all());
 }
 
-test('FRONT-R2 11: las vistas nuevas viven en modulos/{modulo}/ con los nombres index, crear, editar o ver; layouts y parciales siguen donde estaban', function () {
+test('FRONT-R2 11: las vistas nuevas viven en modulos/{modulo}/ con los nombres index, crear, editar o ver; layouts y parciales siguen donde estaban (enmienda PB-10: y la página 403 en errors/, donde Laravel la busca)', function () {
     $fueraDeModulos = collect(File::allFiles(resource_path('views')))
         ->map(fn ($archivo) => str_replace('\\', '/', $archivo->getRelativePathname()))
         ->reject(fn (string $ruta) => str_starts_with($ruta, 'modulos/') || str_starts_with($ruta, 'layouts/') || str_starts_with($ruta, 'parciales/'))
@@ -34,7 +34,7 @@ test('FRONT-R2 11: las vistas nuevas viven en modulos/{modulo}/ con los nombres 
         ->values()
         ->all();
 
-    expect($fueraDeModulos)->toBe(VISTAS_DE_LA_REBANADA_1)
+    expect($fueraDeModulos)->toBe(['errors/403.blade.php', ...VISTAS_DE_LA_REBANADA_1])
         ->and(vistasDeModulo())->not->toBeEmpty();
 
     foreach (vistasDeModulo() as $vista) {

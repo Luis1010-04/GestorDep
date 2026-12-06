@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\File;
 use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /** Páginas nuevas de FRONT-R8a: ruta => script de módulo. */
@@ -13,9 +12,7 @@ const PAGINAS_DE_RENDIMIENTO = [
 
 function usuarioDeRendimiento(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 function documentoDeRendimiento(string $html): DOMXPath

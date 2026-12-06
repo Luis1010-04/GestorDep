@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\FormatoDeError;
+use App\Http\Middleware\EncabezadosDeSeguridad;
 use App\Http\Middleware\ExigirRol;
 use App\Http\Middleware\IniciarSesionSinGuardarAnonimas;
 use Illuminate\Auth\AuthenticationException;
@@ -25,7 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/ingreso');
         $middleware->redirectUsersTo('/panel');
         $middleware->alias(['rol' => ExigirRol::class]);
-        $middleware->web(replace: [StartSession::class => IniciarSesionSinGuardarAnonimas::class]);
+        $middleware->web(
+            append: [EncabezadosDeSeguridad::class],
+            replace: [StartSession::class => IniciarSesionSinGuardarAnonimas::class],
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

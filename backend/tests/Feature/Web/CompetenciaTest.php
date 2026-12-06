@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\File;
-use Src\Compartido\Dominio\Identificador;
-use Src\Identidad\Infraestructura\Modelos\UsuarioModelo;
 use Tests\TestCase;
 
 /** Páginas de FRONT-R7a: catálogo => [id de su formulario, id de su tabla, script de módulo]. */
@@ -15,9 +13,7 @@ const PAGINAS_DE_COMPETENCIA = [
 
 function usuarioDeCompetencia(TestCase $prueba): void
 {
-    $usuario = new UsuarioModelo;
-    $usuario->id = Identificador::generar()->valor();
-    $prueba->actingAs($usuario, 'web');
+    usuarioWebConLosDosRoles($prueba);
 }
 
 /**

@@ -119,7 +119,7 @@ test('FRONT-R2 10: ninguna vista usa las clases que main.js de la plantilla inic
     }
 });
 
-test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su middleware (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a, FRONT-R7a, FRONT-R7b, FRONT-R7c y FRONT-R8a)', function () {
+test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su middleware (enmiendas FRONT-R2, FRONT-R3, FRONT-R6, FRONT-R4, FRONT-R5a, FRONT-R7a, FRONT-R7b, FRONT-R7c, FRONT-R8a y PB-10: cada página exige el rol que la API exige para sus datos)', function () {
     $rutas = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($ruta) => in_array('web', $ruta->gatherMiddleware(), true) && ! str_starts_with($ruta->uri(), 'sanctum/'))
         ->mapWithKeys(fn ($ruta) => [$ruta->uri() => array_values(array_diff($ruta->gatherMiddleware(), ['web']))])
@@ -128,28 +128,28 @@ test('PT-12 15: las rutas web registradas son exactamente las aprobadas, con su 
 
     expect($rutas)->toBe([
         '/' => [],
-        'academico/asignaturas' => ['auth:web'],
-        'academico/materias' => ['auth:web'],
-        'academico/materias/{materia}' => ['auth:web'],
-        'academico/periodos' => ['auth:web'],
-        'competencia/lugares' => ['auth:web'],
-        'competencia/rivales' => ['auth:web'],
-        'competencia/temporadas' => ['auth:web'],
-        'competencia/torneos' => ['auth:web'],
+        'academico/asignaturas' => ['auth:web', 'rol:docente'],
+        'academico/materias' => ['auth:web', 'rol:docente'],
+        'academico/materias/{materia}' => ['auth:web', 'rol:docente'],
+        'academico/periodos' => ['auth:web', 'rol:docente'],
+        'competencia/lugares' => ['auth:web', 'rol:entrenador'],
+        'competencia/rivales' => ['auth:web', 'rol:entrenador'],
+        'competencia/temporadas' => ['auth:web', 'rol:entrenador'],
+        'competencia/torneos' => ['auth:web', 'rol:entrenador'],
         'contrasena' => ['auth:web'],
-        'entrenamientos/{entrenamiento}' => ['auth:web'],
+        'entrenamientos/{entrenamiento}' => ['auth:web', 'rol:entrenador'],
         'estatus' => ['auth:web'],
         'ingreso' => ['guest:web'],
         'jugadores' => ['auth:web'],
-        'jugadores/crear' => ['auth:web'],
+        'jugadores/crear' => ['auth:web', 'rol:entrenador'],
         'jugadores/{jugador}' => ['auth:web'],
-        'jugadores/{jugador}/editar' => ['auth:web'],
+        'jugadores/{jugador}/editar' => ['auth:web', 'rol:entrenador'],
         'panel' => ['auth:web'],
-        'partidos/{partido}' => ['auth:web'],
-        'plantel/categorias' => ['auth:web'],
-        'plantel/equipos' => ['auth:web'],
-        'plantel/equipos/{equipo}' => ['auth:web'],
-        'rendimiento/pendientes' => ['auth:web'],
-        'rendimiento/plantillas' => ['auth:web'],
+        'partidos/{partido}' => ['auth:web', 'rol:entrenador'],
+        'plantel/categorias' => ['auth:web', 'rol:entrenador'],
+        'plantel/equipos' => ['auth:web', 'rol:entrenador'],
+        'plantel/equipos/{equipo}' => ['auth:web', 'rol:entrenador'],
+        'rendimiento/pendientes' => ['auth:web', 'rol:entrenador'],
+        'rendimiento/plantillas' => ['auth:web', 'rol:entrenador'],
     ]);
 });

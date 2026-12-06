@@ -1,0 +1,34 @@
+17. [GET] http://127.0.0.1:8001/sanctum/csrf-cookie => [204] No Content
+18. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+31. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+61. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+62. [GET] http://127.0.0.1:8001/api/v1/jugadores?pagina=1&por_pagina=15 => [200] OK
+63. [GET] http://127.0.0.1:8001/api/v1/equipos?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+93. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+94. [GET] http://127.0.0.1:8001/api/v1/equipos?pagina=1&por_pagina=15 => [200] OK
+95. [GET] http://127.0.0.1:8001/api/v1/categorias?orden=nombre&pagina=1&por_pagina=100 => [200] OK
+136. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+137. [GET] http://127.0.0.1:8001/api/v1/equipos/01a243ae-1f12-7778-8943-b1fec2f1f537 => [200] OK
+138. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a243ae-1f12-7778-8943-b1fec2f1f537&pagina=1&por_pagina=15 => [200] OK
+139. [GET] http://127.0.0.1:8001/api/v1/jugadores?filtro%5Bequipo_id%5D=01a243ae-1f12-7778-8943-b1fec2f1f537&orden=apellidos&pagina=1&por_pagina=100 => [200] OK
+140. [GET] http://127.0.0.1:8001/api/v1/equipos/01a243ae-1f12-7778-8943-b1fec2f1f537/graficos => [200] OK
+141. [GET] http://127.0.0.1:8001/academico/periodos => [403] Forbidden
+159. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+160. [DELETE] http://127.0.0.1:8001/api/v1/sesion => [204] No Content
+169. [GET] http://127.0.0.1:8001/sanctum/csrf-cookie => [204] No Content
+170. [POST] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+183. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+184. [GET] http://127.0.0.1:8001/plantel/equipos => [403] Forbidden
+190. [GET] http://127.0.0.1:8001/jugadores/crear => [403] Forbidden
+191. [GET] http://127.0.0.1:8001/competencia/lugares => [403] Forbidden
+192. [GET] http://127.0.0.1:8001/rendimiento/pendientes => [403] Forbidden
+193. [GET] http://127.0.0.1:8001/academico/materias => [200] OK
+194. [GET] http://127.0.0.1:8001/jugadores => [200] OK
+195. [GET] http://127.0.0.1:8001/estatus => [200] OK
+196. [GET] http://127.0.0.1:8001/panel => [200] OK
+226. [GET] http://127.0.0.1:8001/api/v1/sesion => [200] OK
+227. [GET] http://127.0.0.1:8001/api/v1/materias?pagina=1&por_pagina=15 => [200] OK
+228. [GET] http://127.0.0.1:8001/api/v1/asignaturas?orden=clave&pagina=1&por_pagina=100 => [200] OK
+229. [GET] http://127.0.0.1:8001/api/v1/periodos-escolares?orden=-fecha_inicio&pagina=1&por_pagina=100 => [200] OK
+
+Note: 197 static requests not shown, run with "static" option to see them.

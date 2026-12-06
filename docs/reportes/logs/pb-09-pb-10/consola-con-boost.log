@@ -1,0 +1,1 @@
+[     504ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-usbPU32ikEZxUmStugmJuP+WRXsTYM96OMbeEJnqwdQ='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ http://127.0.0.1:8001/ingreso:12
